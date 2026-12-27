@@ -1346,3 +1346,19 @@
 3715	C64-Schrift wiederherstellen
 3716	Schrift importieren
 3717	Ein Buchstabe der Spiel-Schrift (HUD, Dialoge, Titel).
+3718	Große Figuren animiert testen
+3719	Sprites aus der Liste
+3720	Gegner-Typ %d
+3721	Aufeinanderfolgende Sprites der Liste oder eine Figur des Spiels, so wie sie dort zusammengesetzt ist
+3722	Das erste Sprite des ersten Bildes
+3723	Reihenfolge der Sprites in der Liste:
+3724	Bild für Bild
+3725	Teil für Teil
+3726	Alle Sprites von Bild 1, dann alle von Bild 2 …
+3727	Alle Bilder des ersten Sprites, dann alle des zweiten …
+3728	Pose
+3729	Wie lange jedes Bild zu sehen ist (50 = eine Sekunde)
+3730	Bild %d von %d: Sprites %s
+3731	Groß in der Mitte zeigen
+3732	Dieses Bild als Gruppe bearbeiten
+3733	Seine Sprites werden zur Sprite-Gruppe in der Mitte: über alle hinweg zeichnen

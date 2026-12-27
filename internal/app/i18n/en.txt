@@ -1351,3 +1351,19 @@
 3715	Put the C64 font back
 3716	Import a font
 3717	A letter of the game font (HUD, dialogs, titles).
+3718	Big figures in motion
+3719	Sprites from the list
+3720	Enemy type %d
+3721	Sprites in a row of the list, or a figure of the game as it is put together there
+3722	The first sprite of the first picture
+3723	Order of the sprites in the list:
+3724	Picture by picture
+3725	Part by part
+3726	All sprites of picture 1, then all of picture 2 …
+3727	All pictures of the first sprite, then all of the second …
+3728	Pose
+3729	How long each picture shows (50 = one second)
+3730	Picture %d of %d: sprites %s
+3731	Show it large in the middle
+3732	Edit this picture as a group
+3733	Its sprites become the sprite group in the middle: draw across them

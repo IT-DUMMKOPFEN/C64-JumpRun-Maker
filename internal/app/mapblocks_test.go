@@ -186,3 +186,52 @@ func TestPetsciiArea(t *testing.T) {
 	a.Frame()
 	shotIf(a, "dialogpanel")
 }
+
+// Figures of several sprites in motion: rows of the list in both orders and the figures of the game.
+func TestSpriteFigures(t *testing.T) {
+	a := newTestApp(t)
+	a.setLang("de")
+	defer a.setLang("en")
+	a.gameNewGame(false, game.HUDBottom, 2, 2)
+	a.gameApplyTemplate(tplStation)
+	a.gameEditSprites()
+	openOnly(a, "spr.Test")
+	a.Frame()
+	te := &a.spr.test
+	te.w, te.h, te.first, te.frames, te.byPart = 2, 2, 4, 3, false
+	ps, w, h := a.testPicture(1)
+	if w != 48 || h != 42 || len(ps) != 4 || ps[0].spr != 8 || ps[3].spr != 11 || ps[3].x != 24 || ps[3].y != 21 {
+		t.Fatalf("%v", ps)
+	}
+	te.byPart = true
+	if ps, _, _ = a.testPicture(1); ps[0].spr != 5 || ps[1].spr != 8 {
+		t.Fatalf("by part: %v", ps)
+	}
+	te.play, te.speed, te.start = true, 10, a.now-450 // 22 frames later: the third picture
+	if a.testAt() != 2 {
+		t.Fatalf("picture %d", a.testAt())
+	}
+	te.play = false
+	for f := 1; f < 7; f++ {
+		te.figure = f
+		for d := 0; d < game.Dirs; d++ {
+			te.dir = d
+			for n := 0; n < a.testCount(); n++ {
+				a.testPicture(n)
+			}
+		}
+		a.Frame()
+	}
+	for i, ac := range a.ge.p.Enemies {
+		if ac.Size == game.SizeBig {
+			te.figure, te.dir = i+2, 6
+		}
+	}
+	a.Resize(1360, 1000)
+	a.Frame()
+	a.Frame()
+	shotIf(a, "sprtest")
+	te.figure, te.pose, te.big = 1, game.PoseRun, true
+	a.Frame()
+	shotIf(a, "sprtest2")
+}
