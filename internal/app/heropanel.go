@@ -159,12 +159,17 @@ func (a *App) gameMovement(x, y, w int) int {
 			y = a.heroNum(x, y, w, "ge_aad", "In a pickup", &h.AmmoAdd, 1, 99, "The action “Ammunition” on the map gives so many", nil)
 		}
 	}
-	if v := u.Checkbox("ge_gren", gfx.Rect{X: x, Y: y + 2, W: w, H: 20}, "Throws grenades (space or second button)", h.Grenades); v != h.Grenades {
+	if v := u.Checkbox("ge_gren", gfx.Rect{X: x, Y: y + 2, W: w, H: 20}, "Throws grenades (space)", h.Grenades); v != h.Grenades {
 		e.push()
 		h.Grenades = v
 	}
 	y += 28
 	if h.Grenades {
+		if v := u.Checkbox("ge_fire2", gfx.Rect{X: x, Y: y, W: w, H: 20}, "Also with the second fire button", h.Fire2); v != h.Fire2 {
+			e.push()
+			h.Fire2 = v
+		}
+		y += 26
 		y = a.heroNum(x, y, w, "ge_gst", "At the start", &h.GrenStart, 0, 99, "Grenades at the start of the game", nil)
 		y = a.heroNum(x, y, w, "ge_gad", "In a pickup", &h.GrenAdd, 1, 99, "The action “Grenades” on the map gives so many", nil)
 		y = a.heroNum(x, y, w, "ge_gth", "Throw", &h.Throw, 4, 32, "How hard: pixels per frame", px)

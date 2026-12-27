@@ -48,6 +48,11 @@ catim   = $bfb4         ; (15)
 cafrm   = $bfc3         ; (15)
 hfull   = $bfd2         ; 1: draw all of the HUD (else bars only when they changed)
 hlast   = $bfd3         ; (16) values the bars show
+showr   = $bfe3         ; 1: a new room, the picture comes with its first sprite list
+eid     = $bfe4         ; number of each enemy (7)
+baseid  = $bfeb
+spidx   = $bfec
+killed  = $c5e0         ; defeated enemies (32 bytes of bits; number 255: not kept)
 cacl    = $c580         ; … the cells: address (low, high in the screen), animation
 cacs    = $c700
 cai     = $c760
@@ -622,6 +627,28 @@ enhit   sta ehdm
         jmp sound
 +       lda #0
         sta oact,x
+!ifdef GONE
+        tya                     ; he does not come back
+        pha
+        lda eid,x
+        cmp #255
+        beq +++
+        pha
+        lsr
+        lsr
+        lsr
+        tay
+        pla
+        and #7
+        stx ehdm
+        tax
+        lda killed,y
+        ora bits,x
+        sta killed,y
+        ldx ehdm
++++     pla
+        tay
+!endif
         lda oai,x               ; does it count as a story point?
         cmp #AISTORY
         beq +
@@ -635,7 +662,7 @@ enhit   sta ehdm
 
 ; ---- grenades --------------------------------------------------------------------
 !ifdef GRENADES
-; space or the second fire button (POT X of port 2): throw
+; space (or the second fire button, POT X of port 2): throw
 pgren   lda gthr
         beq +
         dec gthr
@@ -645,16 +672,21 @@ pgren   lda gthr
         eor #$ff
         and #$10
         sta t0
-        lda #$bf                ; the paddle lines of port 2
+        lda #$bf                ; the paddle lines of port 2 (measured until the next frame)
         sta $dc00
+!ifdef FIRE2
         lda $d419
         and #$80
         eor #$80
         ora t0
+        sta t0
+!endif
+        lda gkey                ; pressed anew
+        eor #$ff
+        and t0
         tax
-        lda gkey
-        stx gkey
-        bne pgno
+        lda t0
+        sta gkey
         txa
         beq pgno
         lda grenn

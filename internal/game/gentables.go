@@ -568,7 +568,7 @@ func (g *gen) tables(w func(string, ...any), starts, goals map[int]*Action) {
 	const hwDiv = 4 // the centres: x / 2
 	put("thw", col(func(t typeInfo) int { return max(1, (t.x1-t.x0+1)/hwDiv) }))
 	half := col(func(t typeInfo) int { return max(1, (t.y1-t.y0+1)/2) })
-	half[6] = max(6, half[6]) // the player's shots also hit low enemies in front of a tall figure
+	half[6] = max(9, half[6]) // the player's shots also hit low enemies in front of a tall figure
 	put("thh", half)
 	var tex, tey []int
 	for _, t := range ts {
@@ -654,6 +654,20 @@ func (g *gen) tables(w func(string, ...any), starts, goals map[int]*Action) {
 	put("secxof", sx)
 	put("secyof", sy)
 	put("edgtab", edges)
+	if !p.Respawn { // the number of the first enemy of every room
+		var first []int
+		n := 0
+		for s := 0; s < g.nsx*g.nsy; s++ {
+			c := p.EnemiesIn(s%g.nsx, s/g.nsx)
+			if n+c > 255 {
+				first = append(first, 255) // too many: these come back
+				continue
+			}
+			first = append(first, n)
+			n += c
+		}
+		put("secen", first)
+	}
 	// starts and goals: the player stands on the bottom of the cell
 	place := func(a *Action) (sec, x, y int) {
 		sx, sy := p.SectionOf(a.X, a.Y)

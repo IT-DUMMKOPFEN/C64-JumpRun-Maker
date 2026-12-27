@@ -223,7 +223,7 @@ Mit **Schüsse sind begrenzt** hat der Spieler nur so viele Schüsse wie eingest
 
 ## Granaten
 
-Mit **Wirft Granaten** wirft die Leertaste oder der **zweite Feuerknopf** eine Granate: im Stehen in hohem Bogen, geduckt flacher. Sie prallt von Wänden und Boden ab und explodiert nach ihrer Zeit oder sofort an einem Gegner. Die Explosion trifft alle Gegner in ihrer Reichweite, den Spieler nicht. Du stellst Vorrat, Wurfkraft, Zeit, Treffer und Reichweite ein. Die Aktion **Granaten** gibt Nachschub, das HUD-Feld **Granaten** zeigt den Vorrat. Sprites für Granate und Explosion stehen unter **Spieler, Gegner, Schüsse**.
+Mit **Wirft Granaten** wirft die **Leertaste** (auf Wunsch auch der **zweite Feuerknopf**) eine Granate: im Stehen in hohem Bogen, geduckt flacher. Sie prallt von Wänden und Boden ab und explodiert nach ihrer Zeit oder sofort an einem Gegner. Die Explosion trifft alle Gegner in ihrer Reichweite, den Spieler nicht. Du stellst Vorrat, Wurfkraft, Zeit, Treffer und Reichweite ein. Die Aktion **Granaten** gibt Nachschub, das HUD-Feld **Granaten** zeigt den Vorrat. Sprites für Granate und Explosion stehen unter **Spieler, Gegner, Schüsse**.
 
 ## Sturz von weit oben
 
@@ -250,6 +250,10 @@ Jeder Gegner auf der Karte hat einen **Typ** (1–5), ein **Verhalten** und auf 
 - **Steht nur da (Dialog)**: jemand zum Reden. Berührung wirkt wie sein **Story-Punkt**. Mit **Kann erschossen werden** ist er verwundbar.
 
 Alle Boden-Gegner haben Schwerkraft: In die Luft gesetzt, fallen sie herunter.
+
+## Besiegte Gegner
+
+Wer besiegt ist, bleibt weg – auch wenn du den Raum später wieder betrittst. Unter **Spiel** kannst du **Besiegte Gegner kommen wieder** einschalten. Das Spiel merkt sich bis zu 255 Gegner.
 
 ## Entdecken und verfolgen
 
@@ -528,7 +532,7 @@ Joystick in Port 2.
 = Hoch / Runter an einer Leiter | klettern
 = Runter | ducken; mit einer Seite dazu kriechen
 = Feuer halten + Richtung | dorthin schießen (Steuerung „Hoch springt“)
-= Leertaste oder zweiter Feuerknopf | Granate werfen (wenn eingeschaltet)
+= Leertaste | Granate werfen (wenn eingeschaltet)
 
 - **Leitern**: Von einer Leiter fällt die Figur nicht herunter, außer sie ist unten zu Ende. Knapp daneben zieht Hoch oder Runter sie in die Mitte. Im Sprung hält sie sich fest; mit **Runter** im Sprung kommt sie daran vorbei. Seite + neuer Sprung springt ab. Neben Boden oder einer Plattform steigt sie zur Seite ab.
 - **Schräg nach unten zielen**: erst Feuer halten, dann schräg runter. Ohne Feuer duckt sie sich.

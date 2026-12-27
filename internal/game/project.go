@@ -331,6 +331,7 @@ type Project struct {
 	SID          []byte         `json:"sid,omitempty"` // PSID file
 	SIDSong      int            `json:"sidSong"`
 	RoomSongs    []int          `json:"roomSongs,omitempty"`  // tune (subtune 1..) per room, 0 = keep the tune
+	Respawn      bool           `json:"respawn,omitempty"`    // defeated enemies are back when the player comes again
 	Highscores   bool           `json:"highscores,omitempty"` // a list of the 5 best scores after a game
 	God          bool           `json:"-"`                    // test: the player cannot be hurt
 }

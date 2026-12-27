@@ -1186,7 +1186,7 @@
 3555	Über Stufen und Lücken, während er den Spieler verfolgt
 3556	gar nicht
 3557	Folgt über Kanten (fällt runter)
-3558	Wirft Granaten (Leertaste / 2. Knopf)
+3558	Wirft Granaten (Leertaste)
 3559	Am Anfang
 3560	Granaten beim Start des Spiels
 3561	In einem Pickup
@@ -1242,3 +1242,6 @@
 3611	nichts
 3612	Ihn zu besiegen zählt als dieser Story-Punkt (Dialog, Türen); er kommt nicht wieder. Für Bosse.
 3613	Raum %d,%d hat %d Zellen mit wechselnden Farben; nur %d wechseln.
+3614	Auch mit dem zweiten Feuerknopf
+3615	Besiegte Gegner kommen wieder
+3616	Aus: Wer besiegt ist, bleibt bis zum nächsten Spiel weg

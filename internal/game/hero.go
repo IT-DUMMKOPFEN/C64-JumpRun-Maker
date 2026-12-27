@@ -93,12 +93,13 @@ type Hero struct {
 	AmmoAdd   int  `json:"ammoAdd"`        // in a pickup
 	// grenades (space or the second fire button)
 	Grenades  bool `json:"grenades"`
-	GrenStart int  `json:"grenStart"` // at the start of the game
-	GrenAdd   int  `json:"grenAdd"`   // in a pickup
-	GrenHits  int  `json:"grenHits"`  // hits an explosion takes
-	GrenRange int  `json:"grenRange"` // pixels around it
-	GrenFuse  int  `json:"grenFuse"`  // frames until it explodes
-	Throw     int  `json:"throw"`     // 1/8 pixels per frame
+	Fire2     bool `json:"fire2,omitempty"` // … also with the second fire button (POT X)
+	GrenStart int  `json:"grenStart"`       // at the start of the game
+	GrenAdd   int  `json:"grenAdd"`         // in a pickup
+	GrenHits  int  `json:"grenHits"`        // hits an explosion takes
+	GrenRange int  `json:"grenRange"`       // pixels around it
+	GrenFuse  int  `json:"grenFuse"`        // frames until it explodes
+	Throw     int  `json:"throw"`           // 1/8 pixels per frame
 	// falling and losing a life
 	FallMode   int `json:"fallMode"`
 	FallChars  int `json:"fallChars"`  // from this depth on
@@ -314,6 +315,8 @@ func (g *gen) heroConsts(w func(string, ...any), flags map[string]bool) {
 	flags["FALLHURT"] = h.FallMode == FallEnergy
 	flags["FALLDEAD"] = h.FallMode == FallDeath
 	flags["GRENADES"] = h.Grenades
+	flags["FIRE2"] = h.Fire2
+	flags["GONE"] = !p.Respawn
 	flags["AMMO"] = h.CountsShots()
 	flags["CANIM"] = len(g.colAnims()) > 0
 	flags["BOSSBAR"] = p.hasField(FieldBoss)

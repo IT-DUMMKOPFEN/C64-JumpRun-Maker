@@ -5,6 +5,18 @@ A jump and run maker for the Commodore 64 (test version)
 for Windows 11, macOS (Apple silicon and Intel) and Linux.
 
 
+Version 0.4.1
+-------------
+
+- Defeated enemies stay away when the player comes into the room again
+  (option "Defeated enemies come back" under Game).
+- Grenades: space alone; the second fire button is an option (off). A mouse or
+  a paddle in the port no longer blocks space.
+- A tall figure hits small enemies in front of him also when he stands.
+- Changing the room: no figures of the old room on the dark screen, the
+  picture comes together with the new figures (no flicker of a boss).
+
+
 Version 0.4
 -----------
 

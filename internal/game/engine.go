@@ -218,8 +218,10 @@ newgame lda #LIVES0
         sta fcool
         ldx #31
 -       sta consum,x
+        sta killed,x
         dex
         bpl -
+        sta showr
         sta keys
         sta swon
         sta swon+1
@@ -818,6 +820,10 @@ enter
         lda #0
         sta otyp
         sta dlg
+        sta showr
+        sta shn                 ; the figures of the old room go with its picture
+        sta shn+1
+        sta $d015
         lda $d011               ; (bit 7 reads the raster: keep it 0)
         and #$6f
         sta $d011
@@ -838,12 +844,8 @@ enter
         sta entered
         sta newroom
         sta hdirty
-        jsr ppose
-        lda $d011
-        and #$7f
-        ora #$10
-        sta $d011
-        rts
+        sta showr               ; (the picture comes back with the first sprite list, see frame1)
+        jmp ppose
 
 ; the play field from secbuf, then the actions of the section
 drawsec lda #0
@@ -1177,6 +1179,10 @@ spawn
         lda #1
         sta k                   ; next enemy slot
         ldx secn
+!ifdef GONE
+        lda secen,x
+        sta spidx
+!endif
         lda salo,x
         sta p2
         lda sahi,x
@@ -1193,7 +1199,29 @@ spl     lda cnt
         cmp #ACTENEMY
         beq +
         jmp spn
-+       ldx k
++
+!ifdef GONE
+        lda spidx               ; his number: that of the room and his place in its list
+        cmp #255
+        beq +
+        inc spidx
+        pha
+        lsr
+        lsr
+        lsr
+        tay
+        pla
+        sta baseid
+        and #7
+        tax
+        lda killed,y
+        and bits,x
+        beq ++
+        jmp spn                 ; defeated before
++       sta baseid
+++
+!endif
+        ldx k
         cpx #7
         bcc +
         jmp spn
@@ -1211,6 +1239,10 @@ spl     lda cnt
 +
         lda #1
         sta oact,x
+!ifdef GONE
+        lda baseid
+        sta eid,x
+!endif
         ldy #5
         lda (p2),y              ; type 0..4 → 1..5
         clc
@@ -3452,6 +3484,14 @@ frame1  inc fflag
         sta evbase
         lda #0
         sta ready
+        lda showr
+        beq +
+        lda #0
+        sta showr
+        lda $d011
+        and #$7f
+        ora #$10
+        sta $d011
 +
         lda #D18TOP
         sta $d018

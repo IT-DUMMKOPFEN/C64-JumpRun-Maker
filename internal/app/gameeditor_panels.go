@@ -420,6 +420,13 @@ func (a *App) gameRight(x, y, w int) int {
 		p.Lives = spin("ge_lives", "Lives", p.Lives, 1, 99)
 		p.Energy = spin("ge_energy", "Energy", p.Energy, 1, 255)
 		p.EnergyAmount = spin("ge_eamt", "Extra energy", p.EnergyAmount, 1, 255)
+		if v := u.Checkbox("ge_resp", gfx.Rect{X: x, Y: y, W: w, H: 20}, "Defeated enemies come back", p.Respawn); v != p.Respawn {
+			e.push()
+			p = e.p
+			p.Respawn = v
+		}
+		u.Tip("ge_resp", gfx.Rect{X: x, Y: y, W: w, H: 20}, "Off: whoever is defeated stays away until the next game")
+		y += 24
 		if v := u.Checkbox("ge_hisc", gfx.Rect{X: x, Y: y, W: w, H: 20}, "High score list", p.Highscores); v != p.Highscores {
 			e.push()
 			p.Highscores = v

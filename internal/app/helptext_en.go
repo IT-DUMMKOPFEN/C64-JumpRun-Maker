@@ -224,7 +224,7 @@ With **Shots run out** the player has only as many shots as you set. The action 
 
 ## Grenades
 
-With **Throws grenades** the space key or the **second fire button** throws a grenade: in a high arc standing, flatter ducked. It bounces off walls and ground and explodes after its time, or at once at an enemy. The explosion hits all enemies in its range, not the player. You set the supply, how hard he throws, the time, the hits and the range. The action **Grenades** gives new ones, the HUD field **Grenades** shows how many are left. The sprites of grenade and explosion are under **Player, enemies, shots**.
+With **Throws grenades** the **space key** (and, if you like, the **second fire button**) throws a grenade: in a high arc standing, flatter ducked. It bounces off walls and ground and explodes after its time, or at once at an enemy. The explosion hits all enemies in its range, not the player. You set the supply, how hard he throws, the time, the hits and the range. The action **Grenades** gives new ones, the HUD field **Grenades** shows how many are left. The sprites of grenade and explosion are under **Player, enemies, shots**.
 
 ## A fall from high up
 
@@ -251,6 +251,10 @@ Every enemy on the map has a **type** (1–5), a **behaviour** and, if you like,
 - **Stands there (dialog)**: somebody to talk to. Touching him works like his **story point**. With **Can be shot** he is vulnerable.
 
 All enemies on the ground have gravity: placed in the air they fall down.
+
+## Defeated enemies
+
+Whoever is defeated stays away, also when you come into the room again. Under **Game** you can switch on **Defeated enemies come back**. The game keeps up to 255 enemies in mind.
 
 ## Noticing and following
 
@@ -530,7 +534,7 @@ Joystick in port 2.
 = Up / down at a ladder | climb
 = Down | duck; with a side crawl
 = Hold fire + direction | shoot there (controls "Up jumps")
-= Space or second fire button | throw a grenade (when switched on)
+= Space | throw a grenade (when switched on)
 
 - **Ladders**: the figure does not fall off a ladder unless it ends below. Close beside it, up or down pulls the figure to its middle. In a jump it holds on; **down** in a jump passes the ladder. A side + a new jump jumps off. Beside ground or a platform it steps off to the side.
 - **Aiming diagonally down**: hold fire first, then diagonally down. Without fire the figure ducks.

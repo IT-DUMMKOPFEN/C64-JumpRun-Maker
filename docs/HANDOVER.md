@@ -1,6 +1,6 @@
 # C64 JumpRun Maker – Übergabe
 
-Stand: 27.12.2026, Version **0.4**, Stufe 5 (Zeichen- und Farbanimationen, Bosse 2 × 2) fertig. Repository `IT-DUMMKOPFEN/C64-JumpRun-Maker`, Vorlage `IT-DUMMKOPFEN/C64-TopDownGM` 0.7 (dortiges `docs/HANDOVER.md` beschreibt das Gerüst).
+Stand: 27.12.2026, Version **0.4.1**, Stufe 5 (Zeichen- und Farbanimationen, Bosse 2 × 2) fertig. Repository `IT-DUMMKOPFEN/C64-JumpRun-Maker`, Vorlage `IT-DUMMKOPFEN/C64-TopDownGM` 0.7 (dortiges `docs/HANDOVER.md` beschreibt das Gerüst).
 
 ## Entscheidungen des Nutzers
 - Steuerung: Hoch = Sprung, Feuer = Schuss (halten + Richtung zielt); wahlweise Feuer = Sprung für Spiele ohne Schießen. 45 Grad nach oben und unten.
@@ -30,6 +30,9 @@ Stand: 27.12.2026, Version **0.4**, Stufe 5 (Zeichen- und Farbanimationen, Bosse
 - Farbanimation (`coloranim.go`): `charmap.ColAnims`; oberes Nibble von `colt` = Nummer der Animation, `calist` sammelt beim Zeichnen des Raums die Zellen (höchstens 96), `canim`/`capaint` färben sie.
 - 2 × 2: `Actor.Second/Third/Fourth`, Tabellen `partn/partrt/partup` (Größe × 4 + Teil), `vo` Bits 6–7 = Teil. `Action.Beaten` → `ostory` → `pendst` → `storypt`.
 - HUD-Balken nur bei Änderung (`hlast`, `hfull`).
+- Besiegte Gegner: `killed` (Bits), Nummer = `secen` des Raums + Platz in der Liste (`!ifdef GONE`, Option `Project.Respawn`).
+- Raumwechsel: `enter` schaltet Bild und Sprites ab, `frame1` schaltet das Bild mit der ersten neuen Sprite-Liste ein (`showr`).
+- Test in echtem VICE ohne C64-ROMs: Ersatz-Kernal, der nur wartet, PRG über den Fernmonitor laden (`load`, `r PC=$0810`), Tasten mit xdotool (Joystick Port 2 = Ziffernblock, `-joydev2 1`).
 - Rechenzeit: Grundlast etwa 12 000 von 19 656 Takten, jeder große Gegner etwa 1 700.
 - Exportierter Quelltext: keine Labels wie `shx`/`shy`, das sind illegale Opcodes (`TestACME`).
 

@@ -190,8 +190,10 @@ func TestGrenades(t *testing.T) {
 		t.Errorf("ducked: highest %d, standing %d", low, high)
 	}
 	q.want("one left", q.b("grenn"), 1)
-	q.m.Fire2 = true // the second button; holding it throws once
+	q.m.Fire2 = true // the second button (or a mouse, a paddle) does nothing and does not stop space
 	q.hold(0, 40)
+	q.want("still one", q.b("grenn"), 1)
+	throw()
 	q.m.Fire2 = false
 	q.want("none left", q.b("grenn"), 0)
 	q.hold(0, 60)

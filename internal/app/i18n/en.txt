@@ -1191,7 +1191,7 @@
 3555	Over steps and gaps while he follows the player
 3556	not at all
 3557	Follows over edges (falls down)
-3558	Throws grenades (space or second button)
+3558	Throws grenades (space)
 3559	At the start
 3560	Grenades at the start of the game
 3561	In a pickup
@@ -1247,3 +1247,6 @@
 3611	nothing
 3612	Defeating him counts as this story point (its dialog, doors); he does not come back. For bosses.
 3613	Room %d,%d has %d cells with changing colours; only %d change.
+3614	Also with the second fire button
+3615	Defeated enemies come back
+3616	Off: whoever is defeated stays away until the next game
