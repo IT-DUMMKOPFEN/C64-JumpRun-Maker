@@ -172,11 +172,13 @@ func TestLadder(t *testing.T) {
 	p.hold(right|up, 2)
 	p.want("jumps off", p.b("st"), 1)
 	p.hold(0, 60)
-	// a side alone lets go
+	// a side alone does not let go where nothing is beside the ladder
 	p.set(2, 248, floor)
-	p.hold(up, 30)
+	p.hold(up, 20)
+	y := p.y()
 	p.hold(left, 60)
-	p.want("let go", p.y(), floor)
+	p.want("stays on it", p.y(), y)
+	p.want("on the ladder", p.b("st"), 2)
 }
 
 func TestTunnel(t *testing.T) {
@@ -387,4 +389,125 @@ func TestTour(t *testing.T) {
 			}
 		}
 	}
+}
+
+// Ladders: taken when near, walked over, caught in a jump, never fallen off.
+func TestLadderRules(t *testing.T) {
+	for _, small := range []bool{false, true} {
+		p := start(t)
+		if small {
+			p.key(5)
+		}
+		p.key(1)                                      // falling: deadly, so a fall shows
+		for _, x := range []int{230, 234, 241, 255, 262, 266} { // not quite in front of it
+			p.set(2, x, floor)
+			p.hold(0, 2)
+			p.hold(up, 14)
+			want := 2
+			if x == 230 || x == 266 {
+				want = 1 // too far: a jump
+			}
+			p.want("up beside the ladder", p.b("st"), want)
+			p.hold(0, 60)
+		}
+		// the platform in row 9 with the ladder through it
+		for _, j := range []byte{right, left} {
+			x := 215
+			if j == left {
+				x = 285
+			}
+			p.set(2, x, 72)
+			for f := 0; f < 30; f++ {
+				p.hold(j, 1)
+				p.want("walks over the ladder", p.y(), 72)
+			}
+			p.hold(0, 10)
+		}
+		for x := 232; x <= 264; x++ { // stops anywhere
+			p.set(2, x, 72)
+			p.hold(0, 6)
+			p.want("stands at the ladder", p.y(), 72)
+			p.want("on the ground", p.b("st"), 0)
+		}
+		p.set(2, 242, 72) // down and up from there
+		p.hold(down, 20)
+		p.want("climbs down", p.b("st"), 2)
+		p.hold(up, 14)
+		// off to the side at the platform
+		for f := 0; f < 60 && p.b("st") == 2; f++ {
+			p.hold(up, 1)
+			p.hold(right, 1)
+		}
+		p.want("steps off", p.y(), 72)
+		p.hold(right, 10)
+		p.want("walks on", p.y(), 72)
+		// jumping in front of the ladder with fire: back on the platform
+		p.key(4)
+		p.set(2, 248, 72)
+		p.hold(0, 3)
+		p.hold(fire, 10)
+		p.want("jumps", p.b("st"), 1)
+		p.hold(0, 50)
+		p.want("lands", p.y(), 72)
+		p.want("stands", p.b("st"), 0)
+		p.key(4)
+		// jump onto the ladder from both sides
+		for _, c := range [][2]int{{205, right}, {292, left}} {
+			p.set(2, c[0], floor)
+			p.hold(0, 3)
+			p.hold(byte(c[1]), 8)
+			for f := 0; f < 40 && p.b("st") != 2; f++ {
+				p.hold(byte(c[1])|up, 1)
+			}
+			p.want("caught the ladder", p.b("st"), 2)
+			if p.y() >= floor {
+				t.Error("caught it only on the ground")
+			}
+			p.hold(0, 30)
+			p.want("holds on", p.b("st"), 2)
+		}
+		p.shot("caught")
+		// off with a jump: it does not catch him again at once
+		p.hold(right, 2)
+		p.hold(right|up, 25)
+		if p.x() < 262 {
+			t.Errorf("not off the ladder: x %d", p.x())
+		}
+	}
+}
+
+func TestFalling(t *testing.T) {
+	fall := func(p *play) { // from the platform in row 9: 9 characters
+		p.set(2, 300, 72)
+		p.hold(right, 12)
+		p.hold(0, 60)
+	}
+	p := start(t)
+	fall(p)
+	p.want("energy", p.b("energy"), 64-16-8)
+	p.want("alive", p.b("dead"), 0)
+	p.shot("fall")
+	fall(p)
+	fall(p)
+	p.hold(0, 40)
+	p.want("used up: he starts again with all", p.b("energy"), 64)
+	p.key(0) // from 10 characters on
+	fall(p)
+	p.want("not deep enough", p.b("energy"), 64)
+	p.key(0)
+	p.key(0)
+	p.key(0)
+	p.key(1) // deadly
+	p.set(2, 300, 72)
+	p.hold(right, 12)
+	p.hold(0, 30)
+	if p.b("dead") == 0 {
+		t.Error("alive after a deadly fall")
+	}
+	p.hold(0, 60)
+	p.key(1) // nothing
+	p.want("mode", p.b("fmode"), 0)
+	fall(p)
+	p.want("no harm", p.b("energy"), 64)
+	p.want("alive", p.b("dead"), 0)
 }

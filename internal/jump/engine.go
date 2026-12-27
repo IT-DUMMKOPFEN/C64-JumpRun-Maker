@@ -6,6 +6,7 @@ const engineAsm = `
 ; ===================================================================================
 ; C64 JumpRun Maker - test room: run, jump, climb, duck, crawl, aim and shoot
 ; joystick in port 2;  F1 controls  F3 figure  F5 jump height  F7 speed
+; RETURN falling: nothing, energy, deadly   DEL from which height on
 ; ===================================================================================
 
 ; ---- zero page ----
@@ -60,12 +61,22 @@ sfd     = $34
 ready   = $35
 rpx     = $36           ; where he comes back (2 bytes, y, room)
 rpy     = $38
-hoff    = $39           ; frames a side is held on a ladder
+fallh   = $39           ; pixels fallen since the highest point
 newroom = $3a           ; 1: the next landing is the place to come back
 k       = $3b
 irqn    = $3c
 step    = $3d           ; 0 .. 11
 rroom   = $3e
+lcol    = $3f           ; the ladder he is on: a column, its middle x (2 bytes)
+lcx     = $40
+lock    = $42           ; no catching of a ladder: 1 jumped in front of it, 2 jumped off it
+sup     = $43           ; what carried him before this step
+spxf    = $44           ; his place before this step (3 bytes)
+spx     = $45
+fmode   = $47           ; falling: 0 nothing, 1 costs energy, 2 deadly
+fset    = $48           ; from how many characters on (table)
+energy  = $49
+hurt    = $4a           ; blinks
 
 rowl    = $7000         ; flags of the rows -8 .. 23 (addresses)
 rowh    = $7020
@@ -189,6 +200,10 @@ rows    lda #<rtop
         lda #1
         sta jset
         sta sset
+        sta fmode
+        sta fset
+        lda #EMAX
+        sta energy
         jsr drawhud
         lda #STARTROOM
         sta room
@@ -303,7 +318,7 @@ sound   lda sfxn
         sta $d40f
         rts
 
-; sound x: 0 jump, 1 landing, 2 shot, 3 dead
+; sound x: 0 jump, 1 landing, 2 shot, 3 dead, 4 hurt
 sfx     lda #0
         sta $d412
         lda sfad,x
@@ -320,12 +335,12 @@ sfx     lda #0
         lda sfwa,x
         sta $d412
         rts
-sfad    !byte $00, $00, $00, $09
-sfsr    !byte $80, $60, $70, $a0
-sfhi    !byte $0c, $06, $30, $18
-sfde    !byte $01, $ff, $fc, $ff
-sfle    !byte 9, 4, 6, 20
-sfwa    !byte $11, $81, $81, $21
+sfad    !byte $00, $00, $00, $09, $00
+sfsr    !byte $80, $60, $70, $a0, $90
+sfhi    !byte $0c, $06, $30, $18, $14
+sfde    !byte $01, $ff, $fc, $ff, $ff
+sfle    !byte 9, 4, 6, 20, 10
+sfwa    !byte $11, $81, $81, $21, $81
 
 ; ---- joystick and keys -----------------------------------------------------------
 input   lda joy
@@ -344,7 +359,7 @@ input   lda joy
         sta $dc00
         lda $dc01
         eor #$ff
-        and #$78
+        and #$7b
         tax
         lda #$ff
         sta $dc00
@@ -415,6 +430,23 @@ keys    lda keyp
         bne ++
         ldx #0
 ++      stx sset
++       lda keyp
+        and #2                  ; RETURN
+        beq +
+        ldx fmode
+        inx
+        cpx #3
+        bne ++
+        ldx #0
+++      stx fmode
++       lda keyp
+        and #1                  ; DEL
+        beq +
+        lda fset
+        clc
+        adc #1
+        and #3
+        sta fset
 +       jmp hudvals
 kx      rts
 
@@ -507,6 +539,88 @@ midcell lsr
         lda (p0),y
         rts
 
+; flags of the ladder's column at line a (+ 64)
+ladcell lsr
+        lsr
+        lsr
+        tax
+        lda rowl,x
+        sta p0
+        lda rowh,x
+        sta p0+1
+        ldy lcol
+        lda (p0),y
+        and #4
+        rts
+
+; the ladder at his feet or hands? (z clear: yes)
+ladhold lda py
+        sec
+        sbc #1
+        jsr ladcell
+        bne +
+        lda py
+        sec
+        sbc #HANDS
+        jsr ladcell
++       rts
+
+; a ladder at line a, near the player? (z clear: yes; lcol, lcx)
+nearlad sta t3
+        jsr midcell
+        and #4
+        bne lfound
+        lda #<(-REACH)
+        jsr lprobe
+        bne lfound
+        lda #REACH-1
+        jsr lprobe
+        bne lfound
+        rts
+lprobe  jsr colat
+        tay
+        lda (p0),y
+        and #4
+        rts
+; a ladder at the middle of the player at line a?
+onlad   sta t3
+        jsr midcell
+        and #4
+        bne lfound
+        rts
+lfound  sty lcol
+        dey                     ; the right half?
+        bmi +
+        lda (p0),y
+        and #4
+        beq +
+        lda lcol
+        ldx #0
+        beq lmid
++       iny
+        iny
+        cpy #40
+        bcs +
+        lda (p0),y
+        and #4
+        beq +
+        tya
+        ldx #0
+        beq lmid
++       lda lcol                ; one character wide
+        ldx #4
+lmid    stx t2
+        jsr mul8
+        lda t0
+        clc
+        adc t2
+        sta lcx
+        lda t1
+        adc #0
+        sta lcx+1
+        lda #4
+        rts
+
 ; rows of the body: t3 (feet) up to t4 (head)
 bodyrows
         lda py
@@ -577,6 +691,7 @@ headfree
         rts
 
 ; does something carry him at py? (z clear: yes; only at the top edge of a row)
+; a ladder carries who walks on it
 carried lda py
         and #7
         bne +
@@ -587,7 +702,7 @@ carried lda py
         lsr
         tax
         jsr rowor
-        and #3
+        and #7
         rts
 +       lda #0
         rts
@@ -624,8 +739,7 @@ ground  lda joy                 ; up alone in front of a ladder: climb
         lda py
         sec
         sbc #1
-        jsr midcell
-        and #4
+        jsr nearlad
         beq gdown
         jsr stand
         bcc gdown
@@ -635,12 +749,10 @@ gdown   lda joy                 ; down alone on top of a ladder
         cmp #2
         bne glow
         lda py
-        jsr midcell
-        and #4
+        jsr nearlad
         beq glow
         jsr stand
         bcc glow
-        inc py
         jmp grab
 glow    ldx #0                  ; down: duck; with fire + side first he aims down
         lda joy
@@ -660,8 +772,31 @@ glow    ldx #0                  ; down: duck; with fire + side first he aims dow
 gup     lda low
         beq gwalk
         jsr stand               ; (stays ducked where it is too low)
-gwalk   jsr walk
-        jsr deadly
+gwalk   jsr carried
+        sta sup
+        lda pxf
+        sta spxf
+        lda px
+        sta spx
+        lda px+1
+        sta spx+1
+        jsr walk
+        jsr carried             ; only a ladder carried him: he does not walk off it
+        bne +
+        lda sup
+        beq +
+        and #3
+        bne +
+        lda spxf
+        sta pxf
+        lda spx
+        sta px
+        lda spx+1
+        sta px+1
+        lda #0
+        sta vxl
+        sta vxh
++       jsr deadly
         lda dead
         bne gx
         jsr sides
@@ -675,6 +810,8 @@ gwalk   jsr walk
         sta vyl
         sta vyh
         sta jumping
+        sta lock
+        sta fallh
 gx      rts
 +       lda newroom             ; the first safe place of the room
         beq +
@@ -696,6 +833,14 @@ dojump  lda #0
         lda #0
         sbc jvh,x
         sta vyh
+        ldx #0                  ; (from a ladder: 2, else 1)
+        stx fallh
+        inx
+        lda st
+        cmp #2
+        bne +
+        inx
++       stx lock
         lda #1
         sta st
         sta jumping
@@ -725,6 +870,41 @@ fireaim lda scheme
         rts
 
 ; ---- in the air
+; a ladder in reach of his feet or hands: he holds on to it. Not with down held, and not at once
+; after a jump from the ladder or in front of it (up alone always does).
+catch   lda low
+        bne ctx
+        lda joy
+        and #$0f
+        cmp #1
+        bne +
+        lda aiming
+        bne +
+        lda #0
+        sta lock
++       lda joy
+        and #2
+        bne ctx
+        lda py
+        sec
+        sbc #1
+        jsr onlad
+        bne +
+        lda py
+        sec
+        sbc #HANDS
+        jsr onlad
+        bne +
+        sta lock                ; beside the ladder: from now on he may
+ctx     rts
++       lda lock
+        beq ctgrab
+        cmp #2
+        bne ctx
+        lda vyh                 ; jumped off: when he falls
+        bmi ctx
+ctgrab  jmp grab
+
 air     lda low                 ; stretches as soon as there is room
         beq +
         jsr stand
@@ -736,21 +916,11 @@ air     lda low                 ; stretches as soon as there is room
         lda low
         bne +
         jsr dojump
-+       lda joy                 ; up alone: hold on to a ladder
-        and #$0f
-        cmp #1
++       jsr catch
+        lda st
+        cmp #2
         bne afall
-        lda aiming
-        bne afall
-        lda low
-        bne afall
-        lda py
-        sec
-        sbc #1
-        jsr midcell
-        and #4
-        beq afall
-        jmp grab
+        rts
 afall   lda jumping             ; let go early: a short jump
         beq +
         lda vyh
@@ -806,7 +976,9 @@ afall   lda jumping             ; let go early: a short jump
         stx t4
         jsr rowor
         and #1
-        beq aend
+        bne +
+        jmp aend
++
         lda t4
         clc
         adc #1
@@ -824,17 +996,44 @@ afall   lda jumping             ; let go early: a short jump
 adown   lda py                  ; did the feet cross the top of a row?
         and #$f8
         cmp oldy
-        bcc aend
+        bcc afell
         sta t4
         lsr
         lsr
         lsr
         tax
         jsr rowor
+        and #7
+        beq afell
         and #3
-        beq aend
-        lda t4
+        bne aland
+        lda #<(-REACH-1)        ; a ladder through a platform: carried beside it?
+        jsr colat
+        sta t5
+        lda #REACH
+        jsr colat
+        sta t6
+        jsr rowor
+        and #3
+        bne aland
+afell   lda py                  ; the way down
+        sec
+        sbc oldy
+        clc
+        adc fallh
+        bcc +
+        lda #255
++       sta fallh
+        jmp aend
+aland   lda t4
         sta py
+        sec
+        sbc oldy
+        clc
+        adc fallh
+        bcc +
+        lda #255
++       sta fallh
         lda vyh                 ; a sound after a longer fall
         cmp #2
         bcc +
@@ -846,12 +1045,49 @@ adown   lda py                  ; did the feet cross the top of a row?
         sta vyh
         sta st
         sta jumping
-aend    jsr deadly
+        jsr landed
+aend    lda dead
+        bne +
+        jsr deadly
         lda dead
         bne +
         jsr sides
         jmp updown
 +       rts
+
+; how deep did he fall? nothing, energy or death
+landed  lda fmode
+        beq ldx0
+        ldx fset
+        lda fallh
+        sec
+        sbc fallpx,x
+        bcc ldx0
+        ldy fmode
+        cpy #2
+        beq ldie
+        and #$f8                ; DMG, and 8 for every character more
+        clc
+        adc #DMG
+        bcs ldie
+        sta t0
+        lda energy
+        sec
+        sbc t0
+        bcc ldie
+        beq ldie
+        sta energy
+        lda #40
+        sta hurt
+        ldx #4
+        jsr sfx
+        jsr hudenergy
+ldx0    lda #0
+        sta fallh
+        rts
+ldie    lda #0
+        sta fallh
+        jmp die
 
 ; ---- on a ladder
 grab    lda #2
@@ -864,36 +1100,61 @@ grab    lda #2
         sta pyf
         sta pxf
         sta jbuf
-        sta hoff
+        sta fallh
         sta jumping
         sta coy
         rts
 
 climb   jsr ladmid              ; to the middle of the ladder
-        lda jbuf                ; jump off: only to a side
-        beq +
+        ldx jbuf                ; jump off: pressed just now, a side held
+        lda #0
+        sta jbuf
+        cpx #6
+        bne +
         lda joy
         and #12
         beq +
         jsr dojump
         jmp cdir
-+       lda joy                 ; a side alone, held: let go
++       lda lfar                ; first between its rails
+        bne cdone
+        lda joy                 ; a side alone: off the ladder where something carries him
         and #$0f
         cmp #4
-        beq +
+        beq coff
         cmp #8
-        beq +
+        beq coff
+        jmp cmove
+coff    lda py                  ; the nearest row
+        sta oldy
+        clc
+        adc #4
+        and #$f8
+        sta py
+        lda joy
+        and #8                  ; to the right: + 8
+        bne +
+        lda #<(-9)
++       jsr colat
+        sta t5
+        sta t6
+        jsr wallcol
+        bcs cstay
+        lda py
+        lsr
+        lsr
+        lsr
+        tax
+        jsr rowor
+        and #3
+        beq cstay
         lda #0
-        sta hoff
-        beq cmove
-+       inc hoff
-        lda hoff
-        cmp #6
-        bcc cdone
-        lda #1
         sta st
-        lda #0
-        sta coy
+        sta fallh
+        beq cdir
+cstay   lda oldy                ; nothing there: he stays on the ladder
+        sta py
+        rts
 cdir    ldx #0
         lda joy
         and #4
@@ -923,11 +1184,7 @@ cstep   lda joy
         beq +
         inc py
         rts
-+       lda py
-        sec
-        sbc #1
-        jsr midcell
-        and #4
++       jsr ladhold
         bne cnext
         lda #0                  ; the top: he stands
         sta st
@@ -939,62 +1196,44 @@ cdn     lda joy
         lda py                  ; the ground
         and #7
         bne +
+        jsr bodycols
         lda py
-        jsr midcell
+        lsr
+        lsr
+        lsr
+        tax
+        jsr rowor
         and #1
         beq +
         lda #0
         sta st
         rts
 +       inc py
-        lda py
-        sec
-        sbc #1
-        jsr midcell
-        and #4
+        jsr ladhold
         bne cnext
         lda #1                  ; the ladder ends
         sta st
+        lda #0
+        sta lock
         rts
 cnext   dec k
         bne cstep
         jmp updown
 
-; px two pixels nearer to the middle of the ladder
-ladmid  lda py
-        sec
-        sbc #1
-        jsr midcell             ; (y: column)
-        and #4
-        beq lmx
-        tya
-        beq lmr
-        dey
-        lda (p0),y
-        iny
-        and #4
-        beq lmr
-        tya                     ; the left half is beside: its right edge
-        jmp +
-lmr     tya
-        clc
-        adc #1
-+       sta t0
-        lda #0
-        sta t1
-        asl t0
-        asl t0
-        asl t0
-        rol t1
-        lda t0
+; px two pixels nearer to the middle of the ladder; lfar: still more than 3 beside it
+ladmid  ldx #0
+        lda lcx
         sec
         sbc px
         sta t2
-        lda t1
+        lda lcx+1
         sbc px+1
         bmi lml
         lda t2
-        beq lmx
+        cmp #4
+        bcc +
+        inx
++       stx lfar
         cmp #2
         bcc +
         lda #2
@@ -1005,6 +1244,10 @@ lmr     tya
         inc px+1
 lmx     rts
 lml     lda t2
+        cmp #$fd
+        bcs +
+        inx
++       stx lfar
         cmp #$ff
         beq +
         lda #$fe
@@ -1014,6 +1257,7 @@ lml     lda t2
         bcs lmx
         dec px+1
         rts
+lfar    !byte 0
 
 ; ---- walking: the wanted speed, one step nearer to it, the walls
 walk    ldx sset
@@ -1188,6 +1432,10 @@ deadly  jsr bodycols
 +       rts
 die     lda #40
         sta dead
+        lda #0
+        sta energy
+        sta hurt
+        jsr hudenergy
         ldx #3
         jmp sfx
 
@@ -1222,6 +1470,10 @@ comeback
         sta pxf
         sta pyf
         sta jbuf
+        sta fallh
+        lda #EMAX
+        sta energy
+        jsr hudenergy
         jsr setheight
         lda rroom
         cmp room
@@ -1337,6 +1589,7 @@ updown  lda ph
         sta pyf
         sta vyl
         sta vyh
+        jmp landed
 udx     rts
 
 ; show the room: characters, colours, flags
@@ -1581,7 +1834,10 @@ shnext  dex
 ; ---- the sprites -----------------------------------------------------------------
 sprites lda #0
         sta shen
-        lda dead                ; blinks while dead
+        lda hurt
+        beq +
+        dec hurt
++       ora dead                ; blinks while dead or hurt
         beq +
         and #4
         bne +
@@ -1807,6 +2063,35 @@ hudvals lda scheme
         clc
         adc #7
         ldx #3
+        jsr hudval
+        lda fmode
+        clc
+        adc #10
+        ldx #4
+        jsr hudval
+        lda fset
+        clc
+        adc #13
+        ldx #5
+        jsr hudval
+hudenergy
+        ldx #0                  ; a cell for every 8
+        lda energy
+        clc
+        adc #7
+        lsr
+        lsr
+        lsr
+        sta t0
+-       lda #CHBAR
+        cpx t0
+        bcc +
+        lda #160
++       sta scr+871,x
+        inx
+        cpx #8
+        bne -
+        rts
 ; text a (13 characters) at place x
 hudval  tay
         lda hvtl,y
@@ -1823,6 +2108,6 @@ hudval  tay
         dey
         bpl -
         rts
-hvpl    !byte <(scr+928), <(scr+948), <(scr+968), <(scr+988)
-hvph    !byte >(scr+928), >(scr+948), >(scr+968), >(scr+988)
+hvpl    !byte <(scr+928), <(scr+948), <(scr+968), <(scr+988), <(scr+888), <(scr+908)
+hvph    !byte >(scr+928), >(scr+948), >(scr+968), >(scr+988), >(scr+888), >(scr+908)
 `

@@ -18,11 +18,14 @@ type Params struct {
 	Speed   [3]float64 // pixels per frame (F7)
 	Accel   int        // 1/256 pixels per frame²
 	Crawl   int        // 1/256 pixels per frame
+	Fall    [4]int     // characters: from this depth on a fall counts (DEL)
+	Damage  int        // energy (of 64) for such a fall; 8 more for every character more
 }
 
 // Default parameters of the test room.
 func Default() Params {
-	return Params{Gravity: 48, Jump: [3]int{3, 4, 5}, Speed: [3]float64{1.25, 1.75, 2.25}, Accel: 40, Crawl: 192}
+	return Params{Gravity: 48, Jump: [3]int{3, 4, 5}, Speed: [3]float64{1.25, 1.75, 2.25}, Accel: 40, Crawl: 192,
+		Fall: [4]int{6, 8, 10, 12}, Damage: 16}
 }
 
 // jumpSpeed: the speed at the start of a jump that lifts the figure n characters and a little more.
@@ -74,6 +77,11 @@ func Source(p Params) string {
 	con("ACC", p.Accel)
 	con("CRAWL", p.Crawl)
 	con("HALF", 5)
+	con("REACH", 8)  // so near he takes a ladder
+	con("HANDS", 16) // above the feet: holds on with the hands
+	con("EMAX", 64)
+	con("DMG", p.Damage)
+	con("CHBAR", chBar)
 	con("HBIG", 32)
 	con("HSMALL", 20)
 	con("HLOW", 15)
@@ -155,7 +163,7 @@ func Source(p Params) string {
 	}
 	w("%s%s", bytesOf("chcol", col), bytesOf("chflag", flg))
 	// the panel
-	lines := []string{"", "  C64 JUMPRUN MAKER - TESTRAUM", "", "    F1                  F3", "    F5                  F7"}
+	lines := []string{"", "  C64 JUMPRUN TESTRAUM  ENERGIE", "    RET                 DEL", "    F1                  F3", "    F5                  F7"}
 	var hud []byte
 	for _, l := range lines {
 		hud = append(hud, codes(pad(l, 40), true)...)
@@ -165,7 +173,14 @@ func Source(p Params) string {
 	for _, n := range p.Jump {
 		vals = append(vals, fmt.Sprintf("SPRUNG %d ZCH.", n))
 	}
-	vals = append(vals, "TEMPO RUHIG", "TEMPO MITTEL", "TEMPO SCHNELL")
+	vals = append(vals, "TEMPO RUHIG", "TEMPO MITTEL", "TEMPO SCHNELL",
+		"STURZ EGAL", "STURZ ENERGIE", "STURZ TOD")
+	var fpx []byte
+	for _, n := range p.Fall {
+		vals = append(vals, fmt.Sprintf("AB %d ZEICHEN", n))
+		fpx = append(fpx, byte(n*8))
+	}
+	w("%s", bytesOf("fallpx", fpx))
 	w("hvtl    !byte ")
 	for i := range vals {
 		w("%s<hv%d", []string{", ", ""}[b2i(i == 0)], i)

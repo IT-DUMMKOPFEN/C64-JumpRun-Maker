@@ -9,6 +9,8 @@ Stand: 27.12.2026, Stufe 1 (Testraum). Vorlage: `IT-DUMMKOPFEN/C64-TopDownGM`.
 - Feste Storyline.
 - Pro stehender Figur einstellbar, ob sie erschossen werden kann.
 - Kein Scrolling, die Räume wechseln.
+- Sturz von weit oben: Option nichts / Energieabzug / Tod (Höhe einstellbar, gezählt vom höchsten Punkt).
+- Von einer Leiter fällt man nicht, außer sie ist zu Ende. In der Nähe (8 Pixel) nimmt er sie von selbst, im Sprung fängt er sie (Füße oder Hände). Über eine Leiter, die durch eine Plattform geht, läuft er hinweg.
 
 ## Stufen
 1. Testraum (fertig) 2. App mit Editoren und Raumwechsel 3. Schießen, Granaten, Gegner 4. Storyline, Figuren, Ladestationen, Leben 5. Animationen, Bosse 6. Vorlagen, Tutorial, Hilfe, Pakete (Windows 11, macOS Silicon + Intel, Linux)
@@ -19,6 +21,9 @@ Stand: 27.12.2026, Stufe 1 (Testraum). Vorlage: `IT-DUMMKOPFEN/C64-TopDownGM`.
 - Zustände: `st` 0 Boden, 1 Luft, 2 Leiter; `py` = Zeile unter den Füßen + 64; Zellen-Flags 1 fest, 2 durchspringbar, 4 Leiter, 8 tödlich.
 - Raumwechsel nach oben, wenn mehr als die halbe Figur draußen ist (mit Mindestschwung), nach unten 8 Zeilen später. Plattformen unter einem Loch ab der 3. Zeile.
 - Noch ohne Sprite-Multiplexer: Der aus TopDownGM kommt mit den Gegnern in Stufe 3.
+
+- Leiter: `lcol`/`lcx` Spalte und Mitte, `lock` 1/2 = kein Fangen gleich nach dem Sprung davor/davon, `catch`, `coff` (seitlich herunter, wenn daneben Boden ist). Runter gehalten = im Sprung nicht festhalten.
+- Sturz: `fallh` Pixel, `landed`, Werte `Params.Fall`/`Damage`.
 
 ## Arbeitsweise
 Deutsch; nie ohne ausdrückliches OK pushen oder ein Release machen.
