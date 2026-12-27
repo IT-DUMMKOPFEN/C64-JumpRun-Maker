@@ -42,7 +42,9 @@ func startGame(t *testing.T, p *Project) *play {
 	q.m.Run(20)
 	for f := 0; f < 20 && q.b("mode") != 1; f++ { // the title
 		q.hold(fire, 3)
-		q.hold(0, 12)
+		for i := 0; i < 60 && q.b("mode") != 1; i++ { // (it unpacks)
+			q.hold(0, 1)
+		}
 	}
 	q.hold(0, 10)
 	if q.b("mode") != 1 {

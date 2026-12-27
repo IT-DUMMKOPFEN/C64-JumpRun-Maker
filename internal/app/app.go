@@ -14,7 +14,7 @@ import (
 var AppName = "C64 JumpRun Maker"
 
 // AppVersion is the version of the program.
-const AppVersion = "0.3"
+const AppVersion = "0.4"
 
 // AppAuthor and AppLicense appear on the info page.
 const AppAuthor = "IT-Dummköpfen"
@@ -71,6 +71,7 @@ type App struct {
 	now           int64
 	lastAnim      int64
 	needAnim      bool
+	animSel       int // colour chosen in animSection
 	quitting      bool
 	collapsed     map[string]bool // folded side panel sections
 

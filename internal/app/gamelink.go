@@ -452,6 +452,8 @@ func gameDropMissingSprites(p *game.Project) {
 			for k := range ac.Frames[d] {
 				fix(&ac.Frames[d][k])
 				fix(&ac.Second[d][k])
+				fix(&ac.Third[d][k])
+				fix(&ac.Fourth[d][k])
 			}
 		}
 	}

@@ -167,7 +167,6 @@ func (p *Project) demoHero(kind int) {
 	// enemies: a guard that walks, a drone, somebody to talk to
 	w0, w1 := add(walker(0), 5), add(walker(1), 5)
 	d0, d1 := add(drone(0), 11), add(drone(1), 11)
-	st := add(stranger(), 4)
 	e := &p.Enemies[0]
 	e.Name, e.Mirror, e.Speed, e.Hits, e.Damage = "Guard", true, 1, 2, 12
 	e.Frames[DirRight] = Frames{w0, w1, -1}
@@ -189,8 +188,19 @@ func (p *Project) demoHero(kind int) {
 		}
 	}
 	e = &p.Enemies[4]
-	e.Name = "Stranger"
-	e.Frames[DirStand] = Frames{st, -1, -1}
+	if kind == DemoAction { // the boss of 2 × 2 sprites
+		e.Name, e.Mirror, e.Speed, e.Hits, e.Damage, e.Points = "Colossus", true, 1, 20, 20, 2000
+		e.Size, e.Boss, e.Shoots, e.Shots, e.Rush, e.Jump, e.Sight, e.Memory = SizeBig, true, true, ShotSpread, 5, 0, 20, 8
+		for i := 0; i < 2; i++ {
+			o := colossus(i)
+			for k, f := range []*Frames{&e.Frames[DirRight], &e.Second[DirRight], &e.Third[DirRight], &e.Fourth[DirRight]} {
+				f[i] = add(o[k], 9)
+			}
+		}
+	} else {
+		e.Name = "Stranger"
+		e.Frames[DirStand] = Frames{add(stranger(), 4), -1, -1}
+	}
 	b := add(bullet(), 7)
 	p.Shot = Shot{Frames: [4]int{b, -1, -1, -1}, Speed: 5}
 	p.EShot = Shot{Frames: [4]int{b, -1, -1, -1}, Speed: 2}
@@ -240,6 +250,9 @@ func (p *Project) demoThings(kind int) {
 	goal := Action{Kind: ActGoal, N: 1}
 	if kind == DemoAdventure { // the exit has no power until the computer is used
 		goal.Use, goal.Need = true, 2
+	}
+	if kind == DemoAction { // … or until the boss is defeated
+		goal.Need = 1
 	}
 	put(0, 0, 5, fh-15, goal, chGoal)
 	// big places a thing of 2 × 2 characters on the ground
@@ -310,12 +323,34 @@ func (p *Project) demoThings(kind int) {
 		put(nsx-1, last, 34, fh-3, Action{Kind: ActEnemy, Enemy: 2, AI: AISentry}, 0)
 		put(nsx-1, 0, 5, fh-3, Action{Kind: ActEnemy, Enemy: 3, AI: AIGuard}, 0)
 		put(nsx-1, 0, 30, 8, Action{Kind: ActEnemy, Enemy: 1, AI: AIRandom, Speed: 2}, 0)
-		put(0, 0, 19, fh-3, Action{Kind: ActEnemy, Enemy: 2, AI: AIGuard}, 0)
+		put(0, 0, 19, fh-3, Action{Kind: ActEnemy, Enemy: 4, AI: AIGuard, Beaten: 1}, 0)
+		p.Story[0] = "THE COLOSSUS IS SCRAP METAL. THE EXIT IS OPEN!"
+		p.Hints[0] = "THE EXIT IS LOCKED. DEFEAT THE COLOSSUS FIRST."
 		put(nsx-1, last, 27, fh-3, Action{Kind: ActGren}, chBomb)
 	default:
 		p.Title = "MY JUMP AND RUN"
 		put(0, last, 26, fh-3, Action{Kind: ActEnemy, Enemy: 0, AI: AIWalk, Speed: 3}, 0)
 		put(nsx-1, 0, 8, fh-3, Action{Kind: ActEnemy, Enemy: 0, AI: AIWalk, Speed: 3}, 0)
+	}
+	// steam from the ground, the sign of the exit and the screens change their colours
+	for i := 0; i < 2; i++ {
+		p.Map.SetAnim(uint16(chSteam+3*i), 3, 7)
+	}
+	p.Map.SetColAnim(chGoal, []byte{6, 14, 1, 14}, 8)
+	for i := 0; i < 2; i++ {
+		p.Map.SetColAnim(uint16(chComp+4+i), []byte{1, 13}, 25)
+	}
+	for _, x := range []int{12, 25} {
+		for d := 0; d < fw/2; d++ {
+			xx, yy := (nsx-1)*fw+(x+d)%fw, last*fh+fh-3
+			if p.CellKind(xx, yy) == ActNone && p.CellKind(xx, yy-1) == ActNone && p.CellKind(xx, yy+1) == ActWall &&
+				p.ActionAt(xx, yy) == nil && p.Map.At(xx, yy) == 32 && p.Map.At(xx, yy-1) == 32 {
+				p.Map.Set(xx, yy+1, chVent)
+				p.Map.Set(xx, yy, chSteam)
+				p.Map.Set(xx, yy-1, chSteam+3)
+				break
+			}
+		}
 	}
 	p.demoHUD(kind)
 }
@@ -338,6 +373,7 @@ func (p *Project) demoHUD(kind int) {
 		if kind == DemoAction {
 			p.HUD.Fields[3] = HUDField{Kind: FieldGren, X: 4, Y: 12}
 			p.HUD.Fields = append(p.HUD.Fields, HUDField{Kind: FieldAmmo, X: 4, Y: 14})
+			p.HUD.Fields = append(p.HUD.Fields, HUDField{Kind: FieldBoss, X: 1, Y: 18, Len: 8})
 			p.HUD.Chars[12*hw+2], p.HUD.Chars[14*hw+2], p.HUD.Colors[14*hw+2] = chBomb, chAmmo, 7
 		}
 		return
@@ -375,6 +411,15 @@ func (p *Project) demoHUD(kind int) {
 		p.HUD.Fields = append(p.HUD.Fields, HUDField{Kind: FieldGren, X: 11, Y: 3})
 		put(20, 3, "AMMO", 6)
 		p.HUD.Fields = append(p.HUD.Fields, HUDField{Kind: FieldAmmo, X: 25, Y: 3})
+		by := 4
+		if p.HUD.Pos == HUDTop {
+			by = 0
+		}
+		put(2, by, "BOSS", 6)
+		p.HUD.Fields = append(p.HUD.Fields, HUDField{Kind: FieldBoss, X: 11, Y: by, Len: 8})
+		for i := 11; i < 19; i++ {
+			p.HUD.Colors[by*hw+i] = 4
+		}
 		for _, x := range []int{11, 12, 25, 26} {
 			p.HUD.Colors[3*hw+x] = 0
 		}

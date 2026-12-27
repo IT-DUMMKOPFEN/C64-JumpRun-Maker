@@ -120,6 +120,7 @@ type Action struct {
 	AI     int  `json:"ai,omitempty"`
 	Mortal bool `json:"mortal,omitempty"` // a figure that stands there: can be shot
 	Speed  int  `json:"speed,omitempty"`  // enemy: own speed in 1/4 pixels per frame (0: the speed of its type)
+	Beaten int  `json:"beaten,omitempty"` // enemy: defeating him counts as this story point (0: none)
 	// objects (see CanUse, CanNeed, CanChange)
 	Use    bool   `json:"use,omitempty"`    // works with down in front of it, not by touching it
 	Need   int    `json:"need,omitempty"`   // works only from this story point on (0: always)
@@ -177,6 +178,8 @@ type Actor struct {
 	Shots  int          `json:"shots,omitempty"` // enemies: shot pattern (ShotAimed …)
 	Size   int          `json:"size,omitempty"`  // enemies: SizeOne, SizeTall, SizeLong
 	Second [Dirs]Frames `json:"second"`          // the second sprite: above the first, or in front of it
+	Third  [Dirs]Frames `json:"third"`           // 2 × 2: above the first …
+	Fourth [Dirs]Frames `json:"fourth"`          // … and above the second
 	Sight  int          `json:"sight"`           // on the ground: sees the player so many characters far
 	Memory int          `json:"memory"`          // … follows him so many seconds after seeing him
 	Rush   int          `json:"rush"`            // … so fast (1/4 pixels per frame)
@@ -190,11 +193,12 @@ const (
 	SizeOne  = 0
 	SizeTall = 1 // two sprites on top of each other
 	SizeLong = 2 // two sprites side by side
-	Sizes    = 3
+	SizeBig  = 3 // 2 × 2 sprites
+	Sizes    = 4
 )
 
 // SizeNames for the editor.
-var SizeNames = [Sizes]string{"1 sprite", "2 high", "2 long"}
+var SizeNames = [Sizes]string{"1 sprite", "2 high", "2 long", "2 × 2"}
 
 // Shot patterns of enemies.
 const (
@@ -232,11 +236,12 @@ const (
 	FieldKeys   = 5 // the keys held (3 places: red, blue, yellow)
 	FieldGren   = 6 // grenades (2 digits)
 	FieldAmmo   = 7 // ammunition (2 digits)
-	FieldKinds  = 8
+	FieldBoss   = 8 // bar: the hits the boss has left
+	FieldKinds  = 9
 )
 
 // FieldNames for the editor.
-var FieldNames = [FieldKinds]string{"Energy bar", "Lives (number)", "Score", "Story point", "Lives (hearts)", "Keys", "Grenades", "Ammunition"}
+var FieldNames = [FieldKinds]string{"Energy bar", "Lives (number)", "Score", "Story point", "Lives (hearts)", "Keys", "Grenades", "Ammunition", "Boss energy bar"}
 
 // HUD: position, its characters and colours, and the fields.
 type HUD struct {
@@ -367,7 +372,7 @@ func New() *Project {
 	for i := range p.Enemies {
 		e := Actor{Name: fmt.Sprintf("Enemy %d", i+1), Speed: 1, Hits: 1, Damage: 8, Points: 100, Sight: 12, Memory: 3, Rush: 6, Jump: 4}
 		for d := range e.Frames {
-			e.Frames[d], e.Second[d] = none, none
+			e.Frames[d], e.Second[d], e.Third[d], e.Fourth[d] = none, none, none, none
 		}
 		p.Enemies[i] = e
 	}
@@ -553,6 +558,9 @@ func Load(data []byte) (*Project, error) {
 	}
 	p.Version = fileVersion
 	p.Hero.fix()
+	for i := range p.Enemies {
+		p.Enemies[i].Size = clamp(p.Enemies[i].Size, 0, Sizes-1)
+	}
 	p.fixEdges()
 	return p, nil
 }

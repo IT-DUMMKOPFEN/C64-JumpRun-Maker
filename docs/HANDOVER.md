@@ -1,6 +1,6 @@
 # C64 JumpRun Maker – Übergabe
 
-Stand: 27.12.2026, Version **0.3**, Stufe 4 (benutzbare Gegenstände, Storyline, Ladestationen) fertig. Repository `IT-DUMMKOPFEN/C64-JumpRun-Maker`, Vorlage `IT-DUMMKOPFEN/C64-TopDownGM` 0.7 (dortiges `docs/HANDOVER.md` beschreibt das Gerüst).
+Stand: 27.12.2026, Version **0.4**, Stufe 5 (Zeichen- und Farbanimationen, Bosse 2 × 2) fertig. Repository `IT-DUMMKOPFEN/C64-JumpRun-Maker`, Vorlage `IT-DUMMKOPFEN/C64-TopDownGM` 0.7 (dortiges `docs/HANDOVER.md` beschreibt das Gerüst).
 
 ## Entscheidungen des Nutzers
 - Steuerung: Hoch = Sprung, Feuer = Schuss (halten + Richtung zielt); wahlweise Feuer = Sprung für Spiele ohne Schießen. 45 Grad nach oben und unten.
@@ -13,7 +13,7 @@ Stand: 27.12.2026, Version **0.3**, Stufe 4 (benutzbare Gegenstände, Storyline,
 - Spielgefühl des Testraums ist abgenommen: Sprung 4 Zeichen, Tempo 1,75, Schwerkraft 48 sind Standard.
 
 ## Stufen
-1. Testraum (fertig) 2. App, Editoren, Raumwechsel (fertig) 3. Granaten, Gegner mit Schwerkraft/Sichtfeld/Verfolgung, Gegner 2 Sprites hoch oder lang (fertig) 4. benutzbare Gegenstände, Storyline, Figuren, Ladestationen (fertig) 5. Block- und Farbanimationen, Bosse 2×2 6. Vorlagen, Tutorial, Pakete
+1. Testraum (fertig) 2. App, Editoren, Raumwechsel (fertig) 3. Granaten, Gegner mit Schwerkraft/Sichtfeld/Verfolgung, Gegner 2 Sprites hoch oder lang (fertig) 4. benutzbare Gegenstände, Storyline, Figuren, Ladestationen (fertig) 5. Block- und Farbanimationen, Bosse 2×2 (fertig) 6. Vorlagen, Tutorial, Pakete
 
 ## Code (`internal/game`)
 - `project.go` Modell (.c64jump), `hero.go` Spielfigur: `Hero` (Posen, Maße, Bewegung), Posen-Tabellen, Konstanten; `player.go` 6502 des Spielers; `engine.go` übriges Spiel (aus TopDownGM, Scrolling entfernt); `build.go`/`gentables.go` Generator; `demo*.go` Vorlagen-Level mit eigener Grafik (Figuren per Code gezeichnet).
@@ -25,8 +25,11 @@ Stand: 27.12.2026, Version **0.3**, Stufe 4 (benutzbare Gegenstände, Storyline,
 - HUD unten: Sprites am Split unter den linken Rand (`evcs`); HUD oben: `hidetop`.
 - `enemies.go`: Boden-Gegner `egnd` (KI `AIWalk/AIGuard/AISentry` ab 7; `esee` Sichtprüfung alle 8 Bilder versetzt, `ego` Boden/Kante jedes 2. Bild, `estep` Pixelschritte, `evert` Luft), Granaten `pgren`/`gstep`/`gboom` (Objekttypen 8 und 9 in den Schuss-Plätzen 7–9). Puffer ab $C400 (Bildschirm der Titelbilder, im Spiel frei).
 - Aktionsdaten eines Gegners: Byte 4 = Verhalten (Bit 7: Figur erschießbar), Byte 6 = Tempo.
-- Zweites Sprite: `tp2` (1 hoch, 2 lang), `tf2l/h`; Sprite-Liste bis 24, `vo` Bit 7 = zweites Sprite. Lange Figuren tauschen beim Spiegeln ihre Hälften (`enemyFrames`).
+- Zweites Sprite: `tp2` (1 hoch, 2 lang, 3 = 2 × 2), `tf2l/h`; Sprite-Liste bis 24, `vo` Bits 6–7 = welches Sprite. Lange Figuren tauschen beim Spiegeln ihre Hälften (`enemyFrames`).
 - Gegenstände (`objects.go`): Aktion Byte 4 = Zeichen danach, Byte 5 = Merker (1 mit Runter, 2 sieht danach anders aus, 4 einmalig, 16/32/64 Energie/Granaten/Munition), Byte 6 = nötiger Story-Punkt. `pscan` merkt sich die Zelle in `usea`/`usep`, `useit` löst sie aus, `usehold` verhindert das Ducken bis zum Loslassen. Hinweis: `hint` zeigt `Hints[story]` (nächster fehlender Punkt) oder `Hint`; `hintc` verhindert Wiederholungen. Code nur bei Bedarf (`!ifdef OBJECTS/HINTS/AMMO`).
+- Farbanimation (`coloranim.go`): `charmap.ColAnims`; oberes Nibble von `colt` = Nummer der Animation, `calist` sammelt beim Zeichnen des Raums die Zellen (höchstens 96), `canim`/`capaint` färben sie.
+- 2 × 2: `Actor.Second/Third/Fourth`, Tabellen `partn/partrt/partup` (Größe × 4 + Teil), `vo` Bits 6–7 = Teil. `Action.Beaten` → `ostory` → `pendst` → `storypt`.
+- HUD-Balken nur bei Änderung (`hlast`, `hfull`).
 - Rechenzeit: Grundlast etwa 12 000 von 19 656 Takten, jeder große Gegner etwa 1 700.
 - Exportierter Quelltext: keine Labels wie `shx`/`shy`, das sind illegale Opcodes (`TestACME`).
 

@@ -16,9 +16,9 @@ type sref struct {
 
 // typeInfo: what the engine needs of an object type
 type typeInfo struct {
-	frames           [36]int // pointer per direction and phase
-	second           [36]int // … of the second sprite
-	x0, x1, y0, y1   int     // box in sprite pixels
+	frames           [36]int    // pointer per direction and phase
+	parts            [3][36]int // … of the second, third and fourth sprite
+	x0, x1, y0, y1   int        // box in sprite pixels
 	speed, hits, dmg int
 	points           int
 	shoots           bool
@@ -81,17 +81,27 @@ func shape(r int, multi bool, col byte) c64.Sprite {
 
 // enemyFrames: the sprites of an enemy: the first and – for the big ones – the second one. A long
 // figure that is mirrored has its halves the other way round.
-func (g *gen) enemyFrames(a *Actor) (first, second [36]int) {
+func (g *gen) enemyFrames(a *Actor) (first [36]int, parts [3][36]int) {
+	first = g.actorFrames(a, -2)
 	if a.Size == SizeOne {
-		return g.actorFrames(a, -2), second
+		return
 	}
-	b := *a
-	b.Frames = a.Second
-	if a.Size == SizeLong && a.Mirror {
+	rows := [][Dirs]Frames{a.Second}
+	if a.Size == SizeBig {
+		rows = append(rows, a.Third, a.Fourth)
+	}
+	for i, fr := range rows {
+		b := *a
+		b.Frames = fr
+		parts[i] = g.actorFrames(&b, -2)
+	}
+	if (a.Size == SizeLong || a.Size == SizeBig) && a.Mirror {
 		empty := func(d int) bool {
-			for _, f := range append(a.Frames[d][:], a.Second[d][:]...) {
-				if f >= 0 {
-					return false
+			for _, fr := range append(rows, a.Frames) {
+				for _, f := range fr[d] {
+					if f >= 0 {
+						return false
+					}
 				}
 			}
 			return true
@@ -100,15 +110,14 @@ func (g *gen) enemyFrames(a *Actor) (first, second [36]int) {
 		for _, d := range []int{DirLeft, DirUpLeft, DirDownLeft} {
 			swap[d] = empty(d)
 		}
-		f, s := g.actorFrames(a, -2), g.actorFrames(&b, -2)
-		for i := range f {
+		for i := range first {
 			if swap[i/4] {
-				f[i], s[i] = s[i], f[i]
+				first[i], parts[0][i] = parts[0][i], first[i]
+				parts[1][i], parts[2][i] = parts[2][i], parts[1][i]
 			}
 		}
-		return f, s
 	}
-	return g.actorFrames(a, -2), g.actorFrames(&b, -2)
+	return
 }
 
 // actorFrames: the sprites of each direction and phase (1 2 3 2), with fallbacks.
@@ -212,8 +221,8 @@ func (g *gen) sprites() error {
 	ts = append(ts, pl)
 	for i := range p.Enemies {
 		e := &p.Enemies[i]
-		first, second := g.enemyFrames(e)
-		ts = append(ts, typeInfo{frames: first, second: second, speed: clamp(e.Speed, 1, 3), hits: clamp(e.Hits, 1, 255),
+		first, parts := g.enemyFrames(e)
+		ts = append(ts, typeInfo{frames: first, parts: parts, speed: clamp(e.Speed, 1, 3), hits: clamp(e.Hits, 1, 255),
 			dmg: clamp(e.Damage, 0, 255), points: clamp(e.Points, 0, 9999), shoots: e.Shoots, boss: e.Boss, shots: clamp(e.Shots, 0, ShotKinds-1)})
 	}
 	ts = append(ts, typeInfo{frames: g.shotFrames(&p.Shot, -3), speed: clamp(p.Shot.Speed, 1, 7)})
@@ -233,18 +242,24 @@ func (g *gen) sprites() error {
 		if e.Size == SizeOne {
 			continue
 		}
-		x0, x1, y0, y1 := g.box(t.second)
-		if e.Size == SizeTall {
-			y0, y1 = y0-21, y1-21
-		} else {
-			x0, x1 = x0+24, x1+24
+		for i := 1; i <= partCount[e.Size]; i++ {
+			x0, x1, y0, y1 := g.box(t.parts[i-1])
+			dx, dy := partRight[e.Size*4+i], partUp[e.Size*4+i]
+			t.x0, t.x1, t.y0, t.y1 = min(t.x0, x0+dx), max(t.x1, x1+dx), min(t.y0, y0-dy), max(t.y1, y1-dy)
 		}
-		t.x0, t.x1, t.y0, t.y1 = min(t.x0, x0), max(t.x1, x1), min(t.y0, y0), max(t.y1, y1)
 	}
 	typesCache = ts
 	g.rep.Sprites = len(g.sprList)
 	return nil
 }
+
+// The sprites of the big enemies: how many more than one, and for size * 4 + sprite how far it lies to
+// the right and above the first.
+var (
+	partCount = []int{0, 1, 1, 3}
+	partRight = []int{0, 0, 0, 0, 0, 0, 0, 0, 0, 24, 0, 0, 0, 24, 0, 24}
+	partUp    = []int{0, 0, 0, 0, 0, 21, 0, 0, 0, 0, 0, 0, 0, 0, 21, 21}
+)
 
 // splits: the fixed charset changes for the HUD (in the event list of every frame)
 func (g *gen) splits() string {
@@ -267,7 +282,14 @@ func (g *gen) hudCode() string {
 	w("\n; the fields of the HUD")
 	w("hud")
 	addr := func(f HUDField) int { return 0xc000 + (hoy+f.Y)*40 + hox + f.X }
+	bars := 0
 	for i, f := range p.HUD.Fields {
+		if f.Kind == FieldEnergy || f.Kind == FieldBoss { // (16 places for the values they show)
+			if bars++; bars > 16 {
+				continue
+			}
+		}
+		hl := fmt.Sprintf("hlast+%d", max(0, bars-1))
 		if f.X < 0 || f.Y < 0 || f.X >= hw {
 			continue
 		}
@@ -276,7 +298,13 @@ func (g *gen) hudCode() string {
 		switch f.Kind {
 		case FieldEnergy:
 			n := clamp(f.Len, 1, 30)
-			w(`        lda energy              ; pixels = energy * %[1]d / EMAX
+			w(`        lda hfull
+        bne +
+        lda energy
+        cmp %[5]s
+        beq hc%[2]d
++       lda energy              ; pixels = energy * %[1]d / EMAX
+        sta %[5]s
         sta t0
         lda #%[1]d
         jsr mul8
@@ -298,7 +326,59 @@ hb%[2]d     lda t0
 ++      sta (p1),y
         iny
         cpy #%[3]d
-        bne hb%[2]d`, n*8, i, n)
+        bne hb%[2]d
+hc%[2]d`, n*8, i, n, 0, hl)
+		case FieldBoss:
+			n := clamp(f.Len, 1, 30)
+			w(`        ldx #1                  ; the boss of the room
+hx%[2]d     lda oact,x
+        beq +
+        ldy otyp,x
+        lda tboss,y
+        bne hy%[2]d
++       inx
+        cpx #7
+        bne hx%[2]d
+        lda #0
+        sta %[5]s
+        ldy #%[3]d
+        lda #HBLANK
+-       sta (p1),y
+        dey
+        bpl -
+        jmp he%[2]d
+hy%[2]d     lda hfull
+        bne +
+        lda ohp,x
+        cmp %[5]s
+        beq he%[2]d
++       lda ohp,x               ; pixels = hits left * %[1]d / all
+        sta %[5]s
+        sta t0
+        lda thits,y
+        pha
+        lda #%[1]d
+        jsr mul8
+        pla
+        jsr div16
+        sta t0
+        ldy #0
+hz%[2]d     lda t0
+        cmp #8
+        bcc +
+        sbc #8
+        sta t0
+        lda #BAR0+8
+        jmp ++
++       clc
+        adc #BAR0
+        ldx #0
+        stx t0
+++      sta (p1),y
+        iny
+        cpy #%[4]d
+        bne hz%[2]d
+he%[2]d`, n*8, i, n-1, n, hl)
 		case FieldGren:
 			w("        lda grenn\n        jsr dec2")
 		case FieldAmmo:
@@ -507,17 +587,25 @@ func (g *gen) tables(w func(string, ...any), starts, goals map[int]*Action) {
 	}
 	w("tfl     !byte %s", strings.Join(fl, ","))
 	w("tfh     !byte %s", strings.Join(fh, ","))
-	fl, fh = nil, nil
-	for i, t := range ts {
-		if i < 1 || i > len(p.Enemies) || p.Enemies[i-1].Size == SizeOne {
-			fl, fh = append(fl, "0"), append(fh, "0")
-			continue
+	for k := 0; k < 3; k++ {
+		fl, fh = nil, nil
+		for i, t := range ts {
+			if i < 1 || i > len(p.Enemies) || partCount[p.Enemies[i-1].Size] <= k {
+				fl, fh = append(fl, "0"), append(fh, "0")
+				continue
+			}
+			n := fmt.Sprintf("tfp%d_%d", k+2, i)
+			w("%s", n)
+			put("", t.parts[k][:])
+			fl, fh = append(fl, "<"+n), append(fh, ">"+n)
 		}
-		put(fmt.Sprintf("tfs%d", i), t.second[:])
-		fl, fh = append(fl, fmt.Sprintf("<tfs%d", i)), append(fh, fmt.Sprintf(">tfs%d", i))
+		w("tf%dl    !byte %s", k+2, strings.Join(fl, ","))
+		w("tf%dh    !byte %s", k+2, strings.Join(fh, ","))
 	}
-	w("tf2l    !byte %s", strings.Join(fl, ","))
-	w("tf2h    !byte %s", strings.Join(fh, ","))
+	put("partn", partCount)
+	put("partrt", partRight)
+	put("partup", partUp)
+	g.colorAnims(w, put)
 	var sc, sm []int
 	for _, s := range g.sprList {
 		sc = append(sc, int(s.Color&15))
@@ -703,7 +791,7 @@ func (g *gen) tables(w func(string, ...any), starts, goals map[int]*Action) {
 	// colours of the map characters
 	cl := make([]int, 256)
 	for i, c := range g.chars {
-		cl[i] = int(p.Map.Colors[c] & 15)
+		cl[i] = int(p.Map.Colors[c]&15) | g.colorAnim(c)<<4
 		if v, ok := g.colOver[i]; ok {
 			cl[i] = v
 		}
@@ -807,6 +895,9 @@ func (g *gen) data(w func(string, ...any)) {
 				}
 				sp = clamp(a.Speed, 0, MaxEnemySpeed) // own speed in 1/4 pixels (0: the type's)
 				en = a.Enemy
+				if a.AI != AIStory {
+					nn = clamp(a.Beaten, 0, 100)
+				}
 			} else { // objects: byte 5 flags, byte 4 the character afterwards, byte 6 the story point needed
 				if a.Use && CanUse(&a) {
 					en |= 1

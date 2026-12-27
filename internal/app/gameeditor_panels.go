@@ -120,6 +120,22 @@ func (a *App) gameLeft(x, y, w int) int {
 				}
 				u.Tip("ge_p_speed", r, "Pixels per frame of this enemy (¼ steps); the lowest value takes the speed of its type")
 				y += 26
+				m.TextL(font.UI, gfx.Rect{X: x, Y: y, W: 110, H: 22}, "Defeated", th.Text)
+				r = gfx.Rect{X: x + 112, Y: y, W: w - 112, H: 22}
+				if nv := u.SpinnerText("ge_p_beaten", r, target.Beaten, 0, 100, 1, func(v int) string {
+					if v == 0 {
+						return T("nothing")
+					}
+					return fmt.Sprintf(T("story point %d"), v)
+				}); nv != target.Beaten {
+					if target != &e.tpl && !changed {
+						e.push()
+					}
+					target.Beaten = nv
+					changed = true
+				}
+				u.Tip("ge_p_beaten", r, "Defeating him counts as this story point (its dialog, doors); he does not come back. For bosses.")
+				y += 26
 			}
 		case game.ActWall:
 			y = a.panelText(x, y, w, "Solid for this cell only, whatever its character is. Drag to paint many cells. Usually a character gets the property (above).", true)
@@ -243,6 +259,7 @@ func (a *App) gameCharProps(x, y, w int) int {
 		m.TextL(font.UI, gfx.Rect{X: r.X + 24, Y: r.Y, W: r.W - 26, H: r.H}, game.PropNames[k], a.th.Text)
 		y += 24
 	}
+	y = a.animSection(x, y+6, w, "ge", p.Map, c, e.push)
 	return y + 6
 }
 
@@ -336,7 +353,7 @@ func (a *App) gameLeftHUD(x, y, w int) int {
 			}
 			y += 22
 		}
-		if e.field == game.FieldEnergy || e.field == game.FieldHearts {
+		if e.field == game.FieldEnergy || e.field == game.FieldHearts || e.field == game.FieldBoss {
 			m.TextL(font.UI, gfx.Rect{X: x, Y: y, W: 90, H: 22}, "Length", th.Text)
 			e.fieldLen = u.Spinner("ge_flen", gfx.Rect{X: x + 92, Y: y, W: w - 92, H: 22}, e.fieldLen, 1, 30, 1, "")
 			y += 28
@@ -701,7 +718,7 @@ func (a *App) gameFigure(x, y, w int) int {
 		e.dirty = true
 	}
 	y += 30
-	bw := (w - 8) / 3
+	bw := (w - 4*(game.Sizes-1)) / game.Sizes
 	for i, n := range game.SizeNames {
 		r := gfx.Rect{X: x + i*(bw+4), Y: y, W: bw, H: 24}
 		if u.ButtonEx("ge_esz"+itoa(i), r, n, ac.Size == i, true) && ac.Size != i {
@@ -715,6 +732,8 @@ func (a *App) gameFigure(x, y, w int) int {
 		y = a.panelText(x, y, w, "Two sprites on top of each other: the first row is the upper one, the second row the lower one.", true)
 	case game.SizeLong:
 		y = a.panelText(x, y, w, "Two sprites side by side, looking to the right: the first row is the rear, the second row the front.", true)
+	case game.SizeBig:
+		y = a.panelText(x, y, w, "Four sprites, looking to the right. The rows: upper rear, upper front, lower rear, lower front.", true)
 	}
 	y = a.panelText(x, y, w, "Sprites per direction (3 frames: 1 2 3 2). Empty: taken from another direction. On the ground he only needs “Right”.", true)
 	dirs := []int{game.DirRight, game.DirLeft, game.DirStand}
@@ -734,8 +753,12 @@ func (a *App) gameFigure(x, y, w int) int {
 		if ac.Size == game.SizeTall { // as they stand on the screen: the upper one first
 			row("ge_sm", &ac.Second[d])
 		}
+		if ac.Size == game.SizeBig {
+			row("ge_s3", &ac.Third[d])
+			row("ge_s4", &ac.Fourth[d])
+		}
 		row("ge_sl", &ac.Frames[d])
-		if ac.Size == game.SizeLong {
+		if ac.Size == game.SizeLong || ac.Size == game.SizeBig {
 			row("ge_sm", &ac.Second[d])
 		}
 		y += 4
@@ -773,7 +796,7 @@ func (a *App) gameFigure(x, y, w int) int {
 	}
 	y += 28
 	if e.figure > 0 {
-		num("ge_fhits", "Hits needed", &ac.Hits, 1, 50)
+		num("ge_fhits", "Hits needed", &ac.Hits, 1, 250)
 		num("ge_fdmg", "Damage", &ac.Damage, 0, 255)
 		num("ge_fpts", "Points", &ac.Points, 0, 9999)
 		if v := u.Checkbox("ge_fshoot", gfx.Rect{X: x, Y: y, W: w, H: 20}, "Shoots at the player", ac.Shoots); v != ac.Shoots {

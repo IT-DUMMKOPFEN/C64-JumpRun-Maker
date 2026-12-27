@@ -10,7 +10,7 @@ var helpEN = []helpTopic{
 
 The map does not scroll: the game shows it **room by room**. When the figure leaves a room – to the side, up a ladder, through a hole – the room next to it on the map appears.
 
-> This is an early test version. Colour animations and bosses of 2 × 2 sprites come in the next versions.
+> This is an early test version. A tutorial and more templates come in the next versions.
 
 ## The fastest start
 
@@ -270,15 +270,23 @@ A guard or a sentry who **shoots at the player** only does so when he has notice
 
 ## Size
 
-An enemy type is **1 sprite**, **2 high** or **2 long**. With two sprites every direction shows two rows: upper and lower, or rear and front. Draw him looking to the right; **mirror** makes the left side.
+An enemy type is **1 sprite**, **2 high**, **2 long** or **2 × 2**. With several sprites every direction shows several rows: upper and lower, rear and front. Draw him looking to the right; **mirror** makes the left side.
 
-> The C64 shows 8 sprites on a line. A long enemy needs two there. More than 4 big enemies in a room can slow the game down.
+> The C64 shows 8 sprites on a line. A long enemy or a boss of 2 × 2 needs two there. More than 4 big enemies in a room can slow the game down; 2 × 2 counts double.
 
-## Shot patterns and bosses
+## Shot patterns
 
 For an enemy type that shoots, **Shots** chooses the pattern: **at the player**, a **spread of three**, a **cross +** or a **cross ×**.
 
-**Boss**: with only half of his hits left he walks twice as fast and shoots three times as often.
+## Bosses
+
+- **Size**: 2 × 2 sprites are 48 × 42 pixels. Give him many **hits** (up to 250).
+- **Boss**: with only half of his hits left he walks twice as fast and shoots three times as often.
+- **Behaviour**: "Guard" fits well: he notices you and follows.
+- **Defeated** (of the action on the map): counts as this story point. Its dialog appears, doors open, and the boss does not come back. It must be the turn of that story point.
+- **Boss energy bar**: a HUD field that shows how many hits the boss of the room has left.
+
+= Example | Boss: "Defeated: story point 1", exit: "Works from story point 1"
 `},
 	{id: "story", title: "Story and dialogs", body: `
 # Story and dialogs
@@ -397,7 +405,7 @@ Choose a character and a colour on the left and paint with the HUD tool (right b
 
 The game fills **fields**: choose one on the left and click into the HUD (right button removes):
 
-- **Energy bar** – pixel exact, length 1–30.
+- **Energy bar**, **Boss energy bar** – pixel exact, length 1–30.
 - **Lives (number)** and **Lives (hearts)** – a heart per life, length = most hearts.
 - **Score** – 6 digits.
 - **Story point** – 3 digits.
@@ -636,6 +644,12 @@ Paths, rivers and walls with their own corners and edges: draw **16 characters i
 ## Animated characters
 
 In the character section, **Frames** (1–8) makes a character an animation: it and the characters after it in the set are shown in turn, **Frames per picture** long each (50 = one second). Water, fire and blinking lights move in the game on every cell that shows the first character.
+
+**Colours** (1–8) lets a character change its colour, **Frames per colour** long each: lamps blink, lava glows, a screen flickers – without more characters. Click a place and choose its colour below. Both work together.
+
+In the game editor the same is on the left under **Characters: walls, ladders …**. In big objects every character that shall move gets its own pictures.
+
+> At most 16 characters with pictures and 15 with colours; in a room at most 96 cells change their colour.
 
 ## Actions on the map
 

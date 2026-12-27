@@ -1205,7 +1205,7 @@
 3569	Range
 3570	Pixels around the explosion
 3571	Cursor keys = joystick · Ctrl or Enter = fire · Space = grenade · W shows walls and ladders · Esc closes
-3572	Room %d,%d has %d enemies of two sprites; more than 4 can slow the game down.
+3572	Room %d,%d has %d big enemies (2 × 2 counts double); more than 4 can slow the game down.
 3573	Grenades lie on the map, but the player cannot throw any (Player: controls and movement).
 3574	Recharge station
 3575	Ammunition
@@ -1234,3 +1234,16 @@
 3598	Ammunition lies on the map, but the shots of the player are not counted (Player: controls and movement).
 3599	This recharge station has nothing to give.
 3600	It works from story point %d on, which does not exist.
+3601	2 × 2
+3602	Boss energy bar
+3603	Colours
+3604	The character changes between so many colours (1 = it keeps its colour)
+3605	Frames per colour
+3606	How long each colour shows (50 = one second)
+3607	Click a place, then its colour below
+3608	Multicolour map: a hires character uses colours 0–7, a multicolour one too.
+3609	Four sprites, looking to the right. The rows: upper rear, upper front, lower rear, lower front.
+3610	Defeated
+3611	nothing
+3612	Defeating him counts as this story point (its dialog, doors); he does not come back. For bosses.
+3613	Room %d,%d has %d cells with changing colours; only %d change.

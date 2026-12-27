@@ -9,7 +9,7 @@ var helpDE = []helpTopic{
 
 Die Karte scrollt nicht: Das Spiel zeigt sie **Raum für Raum**. Verlässt die Figur einen Raum – zur Seite, über eine Leiter, durch ein Loch –, erscheint der Raum, der auf der Karte daneben liegt.
 
-> Das ist eine frühe Testversion. Farbanimationen und Bosse aus 2 × 2 Sprites kommen in den nächsten Versionen.
+> Das ist eine frühe Testversion. Ein Tutorial und weitere Vorlagen kommen in den nächsten Versionen.
 
 ## Der schnellste Einstieg
 
@@ -269,15 +269,23 @@ Wer **auf den Spieler schießt**, tut das als Wache oder Posten nur, wenn er dic
 
 ## Größe
 
-Ein Gegner-Typ ist **1 Sprite** groß, **2 hoch** oder **2 lang**. Bei zwei Sprites zeigt jede Richtung zwei Reihen: oben und unten, oder hinten und vorn. Male ihn nach rechts schauend; **Spiegeln** macht die linke Seite.
+Ein Gegner-Typ ist **1 Sprite** groß, **2 hoch**, **2 lang** oder **2 × 2**. Bei mehreren Sprites zeigt jede Richtung mehrere Reihen: oben und unten, hinten und vorn. Male ihn nach rechts schauend; **Spiegeln** macht die linke Seite.
 
-> Der C64 zeigt 8 Sprites in einer Zeile. Ein langer Gegner braucht dort zwei. Mehr als 4 große Gegner in einem Raum können das Spiel verlangsamen.
+> Der C64 zeigt 8 Sprites in einer Zeile. Ein langer Gegner oder ein 2 × 2-Boss braucht dort zwei. Mehr als 4 große Gegner in einem Raum können das Spiel verlangsamen; 2 × 2 zählt doppelt.
 
-## Schussmuster und Bosse
+## Schussmuster
 
 Für einen Gegnertyp, der schießt, wählt **Schüsse** das Muster: **auf den Spieler**, ein **Fächer aus drei**, ein **Kreuz +** oder ein **Kreuz ×**.
 
-**Boss**: Hat er nur noch die Hälfte seiner Treffer, läuft er doppelt so schnell und schießt dreimal so oft.
+## Endbosse
+
+- **Größe**: 2 × 2 Sprites sind 48 × 42 Pixel. Gib ihm viele **Treffer** (bis 250).
+- **Boss**: Hat er nur noch die Hälfte seiner Treffer, läuft er doppelt so schnell und schießt dreimal so oft.
+- **Verhalten**: „Wache“ passt gut: Er entdeckt und verfolgt dich.
+- **Besiegt** (an der Aktion auf der Karte): zählt als dieser Story-Punkt. Sein Dialog erscheint, Türen gehen auf, und der Boss kommt nicht wieder. Der Story-Punkt muss dabei an der Reihe sein.
+- **Boss-Energiebalken**: ein HUD-Feld. Es zeigt, wie viele Treffer der Boss im Raum noch hat.
+
+= Beispiel | Boss: „Besiegt: Story-Punkt 1“, Ausgang: „Funktioniert ab Story-Punkt 1“
 `},
 	{id: "story", title: "Story und Dialoge", body: `
 # Story und Dialoge
@@ -396,7 +404,7 @@ Wähle links ein Zeichen und eine Farbe und male mit dem HUD-Werkzeug (rechte Ta
 
 **Felder** füllt das Spiel: links eines wählen und ins HUD klicken (rechte Taste entfernt):
 
-- **Energiebalken** – pixelgenau, Länge 1–30.
+- **Energiebalken**, **Boss-Energiebalken** – pixelgenau, Länge 1–30.
 - **Leben (Zahl)** und **Leben (Herzen)** – ein Herz pro Leben, Länge = höchstens so viele Herzen.
 - **Punkte** – 6 Ziffern.
 - **Story-Punkt** – 3 Ziffern.
@@ -634,6 +642,12 @@ Wege, Flüsse und Mauern mit eigenen Ecken und Rändern: Zeichne **16 Zeichen in
 ## Animierte Zeichen
 
 Im Zeichen-Bereich macht **Bilder** (1–8) ein Zeichen zur Animation: Es und die folgenden Zeichen im Satz werden nacheinander gezeigt, jeweils **Takte pro Bild** lang (50 = eine Sekunde). Wasser, Feuer und blinkende Lichter bewegen sich im Spiel auf jeder Zelle, die das erste Zeichen zeigt.
+
+**Farben** (1–8) lässt ein Zeichen seine Farbe wechseln, jede **Takte pro Farbe** lang: Lampen blinken, Lava glüht, ein Bildschirm flackert – ohne weitere Zeichen. Klicke einen Platz an und wähle darunter seine Farbe. Beides geht auch zusammen.
+
+Im Spiele-Editor findest du dasselbe links unter **Zeichen: Wände, Leitern …**. In großen Objekten bekommt jedes Zeichen, das sich bewegen soll, seine eigenen Bilder.
+
+> Höchstens 16 Zeichen mit Bildern und 15 mit Farben; in einem Raum wechseln höchstens 96 Zellen ihre Farbe.
 
 ## Aktionen auf der Karte
 

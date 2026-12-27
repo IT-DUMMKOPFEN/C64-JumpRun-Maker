@@ -5,6 +5,27 @@ A jump and run maker for the Commodore 64 (test version)
 for Windows 11, macOS (Apple silicon and Intel) and Linux.
 
 
+Version 0.4
+-----------
+
+Bosses
+- Enemies of 2 x 2 sprites (48 x 42 pixels), up to 250 hits.
+- Defeating an enemy can count as a story point: its dialog, doors, exits; he
+  does not come back.
+- HUD field "Boss energy bar".
+
+Animated characters
+- Characters can change their colour (2 to 8 colours): blinking lamps, lava,
+  screens.
+- Pictures and colours of a character can also be set in the game editor, with
+  a preview.
+
+Also new
+- The template "Action" ends with a boss; all templates show steam and a
+  blinking exit.
+- The bars of the HUD are only drawn when they change (faster).
+
+
 Version 0.3
 -----------
 
@@ -84,4 +105,4 @@ Program
   switches, save points, sounds, pictures, SID music, test, check, export as
   PRG and ACME source - as in C64 TopDown GM.
 
-Not in yet: colour animations, bosses of 2 x 2 sprites, tutorial.
+Not in yet: tutorial.

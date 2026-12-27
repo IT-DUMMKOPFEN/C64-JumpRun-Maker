@@ -1200,7 +1200,7 @@
 3569	Reichweite
 3570	Pixel rund um die Explosion
 3571	Cursortasten = Joystick · Strg oder Enter = Feuer · Leertaste = Granate · W zeigt Wände · Esc schließt
-3572	Raum %d,%d hat %d Gegner aus zwei Sprites; mehr als 4 können das Spiel verlangsamen.
+3572	Raum %d,%d hat %d große Gegner (2 × 2 zählt doppelt); mehr als 4 können das Spiel verlangsamen.
 3573	Auf der Karte liegen Granaten, aber der Spieler kann keine werfen (Spieler: Steuerung und Bewegung).
 3574	Ladestation
 3575	Munition
@@ -1229,3 +1229,16 @@
 3598	Auf der Karte liegt Munition, aber die Schüsse des Spielers sind nicht begrenzt (Spieler: Steuerung und Bewegung).
 3599	Diese Ladestation hat nichts zu geben.
 3600	Funktioniert ab Story-Punkt %d, den es nicht gibt.
+3601	2 × 2
+3602	Boss-Energiebalken
+3603	Farben
+3604	Das Zeichen wechselt zwischen so vielen Farben (1 = es behält seine Farbe)
+3605	Takte pro Farbe
+3606	Wie lange jede Farbe zu sehen ist (50 = eine Sekunde)
+3607	Klicke einen Platz an, dann darunter seine Farbe
+3608	Multicolor-Karte: Ein Hires-Zeichen nutzt die Farben 0–7, ein Multicolor-Zeichen ebenso die ersten 8.
+3609	Vier Sprites, nach rechts schauend. Die Reihen: oben hinten, oben vorn, unten hinten, unten vorn.
+3610	Besiegt
+3611	nichts
+3612	Ihn zu besiegen zählt als dieser Story-Punkt (Dialog, Türen); er kommt nicht wieder. Für Bosse.
+3613	Raum %d,%d hat %d Zellen mit wechselnden Farben; nur %d wechseln.

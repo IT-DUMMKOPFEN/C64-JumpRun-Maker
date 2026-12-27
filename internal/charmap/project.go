@@ -37,6 +37,8 @@ type Project struct {
 	Empty  uint16   // character of empty cells (for new rows and padding)
 
 	Anims []Anim // animated characters
+	// ColAnims: characters whose colour changes
+	ColAnims []ColAnim `json:",omitempty"`
 	// CharFlags: 8 flag bits of each character (from CharPad;
 	// the low 4 bits are the CharPad material).
 	CharFlags []byte
@@ -50,6 +52,51 @@ type Anim struct {
 	Base  uint16 `json:"base"`
 	Count int    `json:"count"`
 	Speed int    `json:"speed"`
+}
+
+// ColAnim: a character that takes the colours one after the other, Speed frames (1/50 s) each.
+type ColAnim struct {
+	Char   uint16 `json:"char"`
+	Colors []byte `json:"colors"`
+	Speed  int    `json:"speed"`
+}
+
+// MaxAnimColors: the most colours of a ColAnim.
+const MaxAnimColors = 8
+
+// ColAnimOf: the colour animation of character c (nil if none).
+func (p *Project) ColAnimOf(c uint16) *ColAnim {
+	for i := range p.ColAnims {
+		if p.ColAnims[i].Char == c {
+			return &p.ColAnims[i]
+		}
+	}
+	return nil
+}
+
+// SetColAnim sets the colours of character c (fewer than 2: no animation).
+func (p *Project) SetColAnim(c uint16, colors []byte, speed int) {
+	var keep []ColAnim
+	for _, a := range p.ColAnims {
+		if a.Char != c {
+			keep = append(keep, a)
+		}
+	}
+	if len(colors) >= 2 {
+		keep = append(keep, ColAnim{Char: c, Colors: append([]byte(nil), colors[:min(len(colors), MaxAnimColors)]...), Speed: clamp(speed, 1, 255)})
+	}
+	p.ColAnims = keep
+}
+
+// AnimColor: the colour character c shows at frame t (1/50 s).
+func (p *Project) AnimColor(c uint16, t int) byte {
+	if a := p.ColAnimOf(c); a != nil && len(a.Colors) > 0 {
+		return a.Colors[(t/max(1, a.Speed))%len(a.Colors)]
+	}
+	if int(c) < len(p.Colors) {
+		return p.Colors[c]
+	}
+	return 0
 }
 
 // New makes an empty project: 256 empty characters, light blue on blue.
@@ -121,6 +168,11 @@ func (p *Project) Clone() *Project {
 		q.Events = append([]byte(nil), p.Events...)
 	}
 	q.Anims = append([]Anim(nil), p.Anims...)
+	q.ColAnims = nil
+	for _, a := range p.ColAnims {
+		a.Colors = append([]byte(nil), a.Colors...)
+		q.ColAnims = append(q.ColAnims, a)
+	}
 	q.CharFlags = append([]byte(nil), p.CharFlags...)
 	q.Props = append([]byte(nil), p.Props...)
 	return &q

@@ -315,6 +315,8 @@ func (g *gen) heroConsts(w func(string, ...any), flags map[string]bool) {
 	flags["FALLDEAD"] = h.FallMode == FallDeath
 	flags["GRENADES"] = h.Grenades
 	flags["AMMO"] = h.CountsShots()
+	flags["CANIM"] = len(g.colAnims()) > 0
+	flags["BOSSBAR"] = p.hasField(FieldBoss)
 	flags["OBJECTS"] = p.hasObjects()
 	flags["HINTS"] = p.hasHints()
 	flags["BACKROOM"] = h.Back == BackRoom

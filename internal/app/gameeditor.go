@@ -819,7 +819,7 @@ func (a *App) gameScreenView() {
 
 func gameFieldWidth(f game.HUDField) int {
 	switch f.Kind {
-	case game.FieldEnergy, game.FieldHearts:
+	case game.FieldEnergy, game.FieldHearts, game.FieldBoss:
 		return max(1, f.Len)
 	case game.FieldLives, game.FieldGren, game.FieldAmmo:
 		return 2

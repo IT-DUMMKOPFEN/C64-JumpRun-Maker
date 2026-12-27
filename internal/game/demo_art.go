@@ -410,6 +410,40 @@ func hound(f int) (rear, front pic) {
 	return
 }
 
+// colossus: a boss of 2 × 2 sprites, a walking machine: rear and front below, rear and front above.
+func colossus(f int) (o [4]pic) {
+	at := func(x1, y1, x2, y2, r float64, c byte) { // 48 × 42 pixels
+		for i := range o {
+			dx, dy := float64(i%2)*24, 21.0
+			if i > 1 {
+				dy = 0
+			}
+			o[i].capsule(x1-dx, y1-dy, x2-dx, y2-dy, r, c)
+		}
+	}
+	d := 5.0
+	if f == 1 {
+		d = -5
+	}
+	// the leg behind, the body, the head, the leg in front, the gun
+	at(23, 25, 23-d, 32, 2.2, cDark)
+	at(23-d, 32, 23-d, 39.5, 1.8, cDark)
+	at(20-d, 40, 28-d, 40, 1.4, cDark)
+	at(16, 18, 30, 18, 8.5, cMain)
+	at(11, 13, 11, 21, 4.5, cDark)
+	at(30, 7, 35, 7, 5.2, cMain)
+	at(35, 6.5, 38.5, 6.5, 1.8, cSkin)
+	at(29, 1, 27, 4, 0.9, cDark)
+	at(16, 14, 27, 14, 1, cDark)
+	at(16, 18, 27, 18, 1, cDark)
+	at(24, 26, 24+d, 32, 2.6, cMain)
+	at(24+d, 32, 24+d, 39.5, 2.2, cMain)
+	at(22+d, 40, 31+d, 40, 1.4, cDark)
+	at(30, 20, 43, 20, 2.4, cDark)
+	at(41, 20, 45.5, 20, 1.6, cSkin)
+	return
+}
+
 func grenade(f int) (p pic) {
 	p.capsule(12, 11, 12, 11, 2.4, cDark)
 	if f%2 == 0 {

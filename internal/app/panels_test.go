@@ -303,7 +303,21 @@ func TestAppShots(t *testing.T) {
 		openOnly(a, "ge.Props", "ge.Move")
 		a.Frame()
 		shotApp(a, dir+"/app_"+lang+"_station.png")
-		a.ge.p, a.ge.tool = save, gePaint
+		a.ge.p, a.ge.tool = save, geSelect
+		for _, ac := range a.ge.p.Actions {
+			if ac.Kind == game.ActEnemy && ac.Beaten > 0 {
+				a.ge.selX, a.ge.selY = ac.X, ac.Y
+			}
+		}
+		a.ge.sx, a.ge.sy, a.ge.figure, a.ge.nameFor = 0, 0, 5, -1
+		openOnly(a, "ge.Props", "ge.Figures")
+		a.Frame()
+		shotApp(a, dir+"/app_"+lang+"_boss.png")
+		a.ge.propChar, a.ge.selX = 88, -1 // the sign of the exit
+		openOnly(a, "ge.CharProps", "ge.Game")
+		a.Frame()
+		shotApp(a, dir+"/app_"+lang+"_anim.png")
+		a.ge.tool = gePaint
 		a.gameTest()
 		d := a.modal.(*emuDialog)
 		for i := 0; i < 80; i++ {

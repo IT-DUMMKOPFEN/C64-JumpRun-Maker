@@ -233,7 +233,7 @@ func (p *Project) Source() (string, *Report, error) {
 		{"AICHASE", AIChase}, {"AIRANDOM", AIRandom}, {"AIWAIT", AIWait}, {"AIFLEE", AIFlee}, {"AISTORY", AIStory},
 		{"AIPATROLH", AIPatrolH}, {"AIPATROLV", AIPatrolV}, {"AIWALK", AIWalk}, {"AIGUARD", AIGuard}, {"AISENTRY", AISentry}, {"ACTGREN", ActGren}, {"ACTSTAT", ActStation}, {"ACTAMMO", ActAmmo},
 		{"ACTKEY", ActKey}, {"ACTLOCK", ActLock}, {"ACTSWITCH", ActSwitch}, {"ACTGATE", ActGate}, {"ACTCHECK", ActCheck},
-		{"SONG0", song0}, {"HISCORES", hiscores}, {"GOD", map[bool]int{false: 0, true: 1}[p.God]}, {"ANIMS", len(g.anims())},
+		{"SONG0", song0}, {"HISCORES", hiscores}, {"GOD", map[bool]int{false: 0, true: 1}[p.God]}, {"ANIMS", len(g.anims())}, {"CANIMS", len(g.colAnims())}, {"CAMAX", MaxColorCells},
 		{"BORDER", int(p.Border & 15)}, {"BG", int(p.BG & 15)}, {"SPRMC1", int(p.SprMC1 & 15)}, {"SPRMC2", int(p.SprMC2 & 15)},
 		{"D16MAP", d16map}, {"MC1", int(p.Map.MC1 & 15)}, {"MC2", int(p.Map.MC2 & 15)},
 		{"BLANKSYS", 0x20}, {"HUDCELLS", hw * hh},
@@ -298,7 +298,7 @@ func (p *Project) Source() (string, *Report, error) {
 	}
 	flags := map[string]bool{"HUDTOP": p.HUD.Pos == HUDTop, "HUDBOT": p.HUD.Pos == HUDBottom}
 	g.heroConsts(w, flags)
-	src := preprocess(playerVars+groundVars+engineAsm+playerCode+groundCode, flags)
+	src := preprocess(playerVars+groundVars+engineAsm+playerCode+groundCode+colorCode, flags)
 	src = strings.Replace(src, "SPLITS\n", g.splits(), 1)
 	sb.WriteString(src)
 	sb.WriteString(lzAsm)

@@ -42,6 +42,15 @@ usep    = $bfad         ; (2)
 usehold = $bfaf         ; 1: down is still held after using it
 hintc   = $bfb0         ; frames until a hint may come again
 ammo    = $bfb1         ; shots left
+pendst  = $bfb2         ; story point of a defeated enemy
+cacn    = $bfb3         ; cells with changing colours; time and picture of the animations
+catim   = $bfb4         ; (15)
+cafrm   = $bfc3         ; (15)
+hfull   = $bfd2         ; 1: draw all of the HUD (else bars only when they changed)
+hlast   = $bfd3         ; (16) values the bars show
+cacl    = $c580         ; … the cells: address (low, high in the screen), animation
+cacs    = $c700
+cai     = $c760
 `
 
 const groundCode = `
@@ -589,6 +598,16 @@ enhit   sta ehdm
         beq +
         bcc +
         sta ohp,x
+!ifdef BOSSBAR
+        tya
+        pha
+        ldy otyp,x
+        lda tboss,y
+        beq +++
+        sta hdirty
++++     pla
+        tay
+!endif
         lda oai,x
         cmp #AIGUARD
         bcc ++
@@ -603,7 +622,13 @@ enhit   sta ehdm
         jmp sound
 +       lda #0
         sta oact,x
-        lda otyp,x
+        lda oai,x               ; does it count as a story point?
+        cmp #AISTORY
+        beq +
+        lda ostory,x
+        beq +
+        sta pendst
++       lda otyp,x
         jsr addscore
         lda #SNDEDEAD
         jmp sound
@@ -858,6 +883,23 @@ gcell   ldx cur
         sta py8
         jmp cellat
 
+; a distance to the middle of enemy x: 2 × 2 sprites are bigger than that (keeps x, y)
+gnear   sty t0
+        sta t1
+        ldy otyp,x
+        lda tp2,y
+        cmp #3
+        bne +
+        lda t1
+        sec
+        sbc #12
+        bcs ++
+        lda #0
+        beq ++
++       lda t1
+++      ldy t0
+        rts
+
 ; the grenade in slot cur explodes: hits everybody near
 gboom   ldx cur
         lda #9
@@ -897,7 +939,8 @@ gbl     lda oact,x
         bcs +
         eor #$ff
         adc #1
-+       cmp #GRAD/2
++       jsr gnear
+        cmp #GRAD/2
         bcs gbn
         lda ocy,x
         sec
@@ -905,7 +948,8 @@ gbl     lda oact,x
         bcs +
         eor #$ff
         adc #1
-+       cmp #GRAD
++       jsr gnear
+        cmp #GRAD
         bcs gbn
         stx gslot
         lda #GDMG

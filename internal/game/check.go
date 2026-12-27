@@ -51,6 +51,8 @@ func (p *Project) Check() []Problem {
 		case ActEnemy:
 			if a.AI == AIStory {
 				stories[a.N] = a
+			} else if a.Beaten > 0 {
+				stories[a.Beaten] = a
 			}
 		case ActDoor:
 			doors[a.N] = a
@@ -223,11 +225,14 @@ func (p *Project) Check() []Problem {
 		big := 0
 		for _, a := range p.Actions {
 			if ax, ay := p.SectionOf(a.X, a.Y); a.Kind == ActEnemy && ax == x && ay == y && p.Enemies[clamp(a.Enemy, 0, 4)].Size != SizeOne {
-				big++
+				big += (partCount[p.Enemies[clamp(a.Enemy, 0, 4)].Size] + 1) / 2
 			}
 		}
 		if big > 4 {
-			add(false, x*fw+fw/2, y*fh+fh/2, "Room %d,%d has %d enemies of two sprites; more than 4 can slow the game down.", x, y, big)
+			add(false, x*fw+fw/2, y*fh+fh/2, "Room %d,%d has %d big enemies (2 × 2 counts double); more than 4 can slow the game down.", x, y, big)
+		}
+		if n := p.ColorCells(x, y); n > MaxColorCells {
+			add(false, x*fw+fw/2, y*fh+fh/2, "Room %d,%d has %d cells with changing colours; only %d change.", x, y, n, MaxColorCells)
 		}
 		n := 0
 		for _, a := range p.Actions {

@@ -203,6 +203,7 @@ func TestGrenades(t *testing.T) {
 func TestMortalFigure(t *testing.T) {
 	for _, mortal := range []bool{false, true} {
 		p := enemyLevel(DemoAction, Action{X: 25, Y: 17, Enemy: 4, AI: AIStory, N: 1, Mortal: mortal})
+		p.Enemies[4].Hits = 1
 		q := startGame(t, p)
 		q.set(150, ground)
 		q.poke("pside", 0)

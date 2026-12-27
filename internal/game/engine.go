@@ -238,7 +238,11 @@ newgame lda #LIVES0
         sta hintc
         sta usea
         sta dlgq
+        sta pendst
         jsr aninit
+!ifdef CANIM
+        jsr cainit
+!endif
         lda cursong             ; the tune of the start
         cmp #SONG0
         beq +
@@ -289,12 +293,20 @@ gloop   lda fflag
         jsr dlgstep
         jmp gl2
 +       jsr anims
+!ifdef CANIM
+        jsr canim
+!endif
         jsr player
         jsr enemies
         jsr walksnd
         jsr shots
         jsr collide
-        lda invul
+        ldx #0
+        lda pendst              ; a defeated enemy counts as a story point
+        beq +
+        stx pendst
+        jsr storypt
++       lda invul
         beq gl2
         dec invul
 gl2
@@ -825,6 +837,7 @@ enter
         sta atfirst
         sta entered
         sta newroom
+        sta hdirty
         jsr ppose
         lda $d011
         and #$7f
@@ -1182,6 +1195,17 @@ spl     lda cnt
         jmp spn
 +       ldx k
         cpx #7
+        bcc +
+        jmp spn
++       ldy #4                  ; defeated for good?
+        lda (p2),y
+        cmp #AISTORY
+        beq +
+        dey
+        lda (p2),y
+        beq +
+        lda story
+        cmp (p2),y
         bcc +
         jmp spn
 +
@@ -2687,7 +2711,12 @@ drawhud ldx #0
         inx
         cpx #HUDCELLS
         bne -
-        jmp hud
+        lda #1
+        sta hfull
+        jsr hud
+        lda #0
+        sta hfull
+        rts
 
 ; two digits of a (0..99) at (p1)
 dec2    ldx #0
@@ -2972,17 +3001,17 @@ spc     lda oact,x
 ++      lda #0
         sta spart
 spcp    lda oy,x
-        ldy spart               ; the second sprite of a tall figure: above the first
+        ldy spart               ; the other sprites of a big figure: above the first?
         beq +
         ldy otyp,x
         lda tp2,y
-        cmp #1
-        bne ++
+        asl
+        asl
+        ora spart
+        tay
         lda oy,x
         sec
-        sbc #21
-        jmp +
-++      lda oy,x
+        sbc partup,y
 +       clc
         adc #SPYB
         bcs spn1                ; below the picture
@@ -2996,22 +3025,26 @@ spcp    lda oy,x
         cpy #24
         bcs spsort
         sta vy,y
-        lda spart               ; object, bit 7: its second sprite
+        lda spart               ; object, bits 6 and 7: which of its sprites
         lsr
+        ror
+        ror
+        sta t0
         txa
-        bcc +
-        ora #$80
-+       sta vo,y
+        ora t0
+        sta vo,y
         inc nvis
-spn1    lda spart
-        bne spn2
-        cpx #0
+spn1    cpx #0
         beq spn2
         cpx #7
         bcs spn2
         ldy otyp,x
         lda tp2,y
         beq spn2
+        tay
+        lda spart
+        cmp partn,y
+        bcs spn2
         inc spart
         bne spcp
 spn2    inx
@@ -3062,12 +3095,13 @@ spout   ldx #0                  ; the shadow
         and #7
         sta shh,y
         lda vo,x
+        and #$c0
         asl
-        lda #0
+        rol
         rol
         sta spart
         lda vo,x
-        and #$7f
+        and #$3f
         tax                     ; x: object
         sty t3
         lda pspr0               ; the player: his pose
@@ -3084,9 +3118,20 @@ spout   ldx #0                  ; the shadow
         sta p0
         lda tfh,y
         jmp ++
-+       lda tf2l,y
++       cmp #2
+        bcs +
+        lda tf2l,y
         sta p0
         lda tf2h,y
+        jmp ++
++       bne +
+        lda tf3l,y
+        sta p0
+        lda tf3h,y
+        jmp ++
++       lda tf4l,y
+        sta p0
+        lda tf4h,y
 ++      sta p0+1
         lda odir,x
         asl
@@ -3113,16 +3158,18 @@ sphave  ldy t3
         lda oxh,x
         adc #>SPX0
         sta t1
-        lda spart               ; the second sprite of a long figure: beside the first
+        lda spart               ; the other sprites of a big figure: beside the first?
         beq +
         ldy otyp,x
         lda tp2,y
+        asl
+        asl
+        ora spart
+        tay
+        lda partrt,y
         ldy t3
-        cmp #2
-        bne +
-        lda sprx,y
         clc
-        adc #24
+        adc sprx,y
         sta sprx,y
         bcc +
         inc t1
