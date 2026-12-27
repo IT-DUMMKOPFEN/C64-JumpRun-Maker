@@ -69,6 +69,7 @@ func (a *App) openPetArea(dialog bool) {
 	p.undo, p.redo = nil, nil
 	p.path, p.dirty = "", false
 	p.sel, p.moving, p.selecting, p.brush, p.cursor = false, false, false, nil, -1
+	e.p.Map.BG = e.p.BG
 	p.room = a.roomPixels(e.p, e.p.Map, e.section)
 	e.linkPet = true
 	if dialog {
@@ -202,6 +203,7 @@ func (a *App) dialogPanel(x, y, w int) int {
 	p := e.p
 	d := &p.Dialog
 	// the preview
+	p.Map.BG = p.BG // (the map shows the background of the game)
 	px := a.roomPixels(p, p.Map, e.section)
 	a.dialogOver(px, p, p.Map, a.dialogSample())
 	h := w * 200 / 320

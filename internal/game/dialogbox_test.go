@@ -30,7 +30,7 @@ func TestDialogBox(t *testing.T) {
 	for _, full := range []bool{false, true} {
 		for hud := HUDTop; hud <= HUDLeft; hud++ {
 			for pos := 0; pos < DlgPlaces; pos++ {
-				if full && pos%3 != 0 {
+				if full && pos%3 != 0 && pos != DlgFree {
 					continue
 				}
 				p := Demo(DemoAction, pos%2 == 1, hud, 2, 2)
