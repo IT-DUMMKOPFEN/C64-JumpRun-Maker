@@ -52,6 +52,8 @@ showr   = $bfe3         ; 1: a new room, the picture comes with its first sprite
 eid     = $bfe4         ; number of each enemy (7)
 baseid  = $bfeb
 spidx   = $bfec
+bhid    = $bfed         ; bosses that lost energy: number (255: free place) and hits left (8 each)
+bhhp    = $bff5
 killed  = $c5e0         ; defeated enemies (32 bytes of bits; number 255: not kept)
 cacl    = $c580         ; … the cells: address (low, high in the screen), animation
 cacs    = $c700
@@ -133,9 +135,8 @@ egnd    lda ealert,x            ; the memory of having seen him: every 4th frame
         lda eair,x
         beq +
         jmp efall
-+       lda #1
++       lda ospd,x              ; (0: he stands)
         sta ewalk,x
-        lda ospd,x
         sta egsp
         lda ealert,x
         beq ecalm
@@ -143,6 +144,7 @@ egnd    lda ealert,x            ; the memory of having seen him: every 4th frame
         ldy otyp,x
         lda trush,y
         sta egsp
+        sta ewalk,x
         lda ocx
         sec
         sbc ocx,x
@@ -254,11 +256,9 @@ ego     ldx cur
 emove   ldx cur
         lda ewalk,x
         beq eanim
-        jsr angry
         lda egsp
-        bcc +
-        asl
-+       clc
+        jsr angrysp
+        clc
         adc oacc,x
         tay
         and #3
@@ -603,6 +603,16 @@ enhit   sta ehdm
         beq +
         bcc +
         sta ohp,x
+!ifdef GONE
+        tya                     ; a boss: the game remembers his hits
+        pha
+        ldy otyp,x
+        lda tboss,y
+        beq +++
+        jsr bosskeep
++++     pla
+        tay
+!endif
 !ifdef BOSSBAR
         tya
         pha
@@ -659,6 +669,41 @@ enhit   sta ehdm
         jsr addscore
         lda #SNDEDEAD
         jmp sound
+
+!ifdef GONE
+; the place of boss x in the list: y (c clear: found, or a free one when a = 0 …)
+bosskeep
+        ldy #0                  ; his own place, else the first free one
+-       lda bhid,y
+        cmp eid,x
+        beq +
+        cmp #255
+        beq +
+        iny
+        cpy #8
+        bne -
+        rts
++       lda eid,x
+        cmp #255
+        beq +
+        sta bhid,y
+        lda ohp,x
+        sta bhhp,y
++       rts
+; … and back when he appears again
+bossback
+        ldy #7
+-       lda bhid,y
+        cmp eid,x
+        bne +
+        cmp #255
+        beq +
+        lda bhhp,y
+        sta ohp,x
++       dey
+        bpl -
+        rts
+!endif
 
 ; ---- grenades --------------------------------------------------------------------
 !ifdef GRENADES

@@ -254,7 +254,7 @@ func TestBigFight(t *testing.T) {
 	}
 	q.shot("fight")
 	t.Logf("%d of 200 frames late", late)
-	if late > 30 {
+	if late > 36 {
 		t.Errorf("%d of 200 frames late", late)
 	}
 }

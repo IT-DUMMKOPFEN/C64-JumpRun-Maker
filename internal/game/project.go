@@ -29,7 +29,7 @@ const (
 	ActGoal    = 4  // goal (N: number; Target: start it leads to, 0 = game won)
 	ActEnemy   = 5  // start of an enemy (Enemy: type 0..4, AI)
 	ActStory   = 6  // story point N (1..100)
-	ActDoor    = 7  // wall, open from story point N
+	ActDoor    = 7  // wall, open from story point N (0: from the start) until story point Until
 	ActEnergy  = 8  // extra energy (vanishes)
 	ActLife    = 9  // extra life (vanishes)
 	ActKey     = 10 // a key (N: colour 1 red, 2 blue, 3 yellow), vanishes
@@ -119,8 +119,9 @@ type Action struct {
 	Enemy  int  `json:"enemy,omitempty"`  // enemy type 0..4
 	AI     int  `json:"ai,omitempty"`
 	Mortal bool `json:"mortal,omitempty"` // a figure that stands there: can be shot
-	Speed  int  `json:"speed,omitempty"`  // enemy: own speed in 1/4 pixels per frame (0: the speed of its type)
+	Speed  int  `json:"speed,omitempty"`  // enemy: own speed in 1/4 pixels per frame (0: the speed of its type, SpeedStand: stands)
 	Beaten int  `json:"beaten,omitempty"` // enemy: defeating him counts as this story point (0: none)
+	Until  int  `json:"until,omitempty"`  // door: closed again from this story point on (0: never)
 	// objects (see CanUse, CanNeed, CanChange)
 	Use    bool   `json:"use,omitempty"`    // works with down in front of it, not by touching it
 	Need   int    `json:"need,omitempty"`   // works only from this story point on (0: always)
@@ -162,6 +163,35 @@ func CanChange(a *Action) bool {
 // MaxEnemySpeed: the fastest own speed of an enemy (in 1/4 pixels per frame: 4 pixels).
 const MaxEnemySpeed = 16
 
+// Speeds to choose from (1/4 pixels per frame).
+const (
+	SpeedStand = -1 // Action.Speed: stands
+	SpeedSlow  = 2
+	SpeedWalk  = 4
+	SpeedFast  = 6
+)
+
+// Follows: behaviours that go after the player.
+func Follows(ai int) bool { return ai == AIChase || ai == AIGuard || ai == AISentry }
+
+// FollowSpeed: the fastest an enemy goes after the player: always a little slower than he runs.
+func (p *Project) FollowSpeed() int { return max(1, (p.Hero.Speed-1)/2) }
+
+// EnemySpeed: the speed of the enemy at a (1/4 pixels per frame, 0: stands).
+func (p *Project) EnemySpeed(a *Action) int {
+	v := clamp(a.Speed, 0, MaxEnemySpeed)
+	switch {
+	case a.Speed < 0:
+		return 0
+	case a.Speed == 0:
+		v = clamp(p.Enemies[clamp(a.Enemy, 0, 4)].Speed, 0, MaxEnemySpeed)
+	}
+	if Follows(a.AI) {
+		v = min(v, p.FollowSpeed())
+	}
+	return v
+}
+
 // Frames: the sprites of one direction (up to 3, played 1 2 3 2); -1: none.
 type Frames [3]int
 
@@ -170,7 +200,7 @@ type Actor struct {
 	Name   string       `json:"name"`
 	Frames [Dirs]Frames `json:"frames"`
 	Mirror bool         `json:"mirror"`          // left directions: the right ones mirrored
-	Speed  int          `json:"speed"`           // pixels per frame (1..3)
+	Speed  int          `json:"speed"`           // enemies: 1/4 pixels per frame (0: stands)
 	Hits   int          `json:"hits"`            // enemies: shots needed
 	Damage int          `json:"damage"`          // enemies: energy taken on touch
 	Points int          `json:"points"`          // enemies: score
@@ -185,7 +215,8 @@ type Actor struct {
 	Rush   int          `json:"rush"`            // … so fast (1/4 pixels per frame)
 	Jump   int          `json:"jump"`            // … jumps so many characters high (0: not)
 	Drop   bool         `json:"drop,omitempty"`  // … follows him over edges
-	Boss   bool         `json:"boss,omitempty"`  // enemies: with half its hits left it gets faster and shoots more
+	Boss   bool         `json:"boss,omitempty"`  // enemies: shoots more with half its hits left; the game remembers its hits
+	Angry  int          `json:"angry"`           // a boss with half its hits left: speed (1/4 pixels per frame)
 }
 
 // Sizes of enemies.
@@ -338,8 +369,8 @@ type Project struct {
 
 const formatName = "c64jumprun-game"
 
-// fileVersion: 2 has the sounds of the grenades.
-const fileVersion = 2
+// fileVersion: 2 has the sounds of the grenades, 3 the speeds of enemies in 1/4 pixels.
+const fileVersion = 3
 
 // New: an empty game with a small map.
 // NewMode makes an empty game in hires or multicolour (fixed for the game).
@@ -371,7 +402,7 @@ func New() *Project {
 	none := Frames{-1, -1, -1}
 	p.Hero = NewHero()
 	for i := range p.Enemies {
-		e := Actor{Name: fmt.Sprintf("Enemy %d", i+1), Speed: 1, Hits: 1, Damage: 8, Points: 100, Sight: 12, Memory: 3, Rush: 6, Jump: 4}
+		e := Actor{Name: fmt.Sprintf("Enemy %d", i+1), Speed: SpeedWalk, Hits: 1, Damage: 8, Points: 100, Sight: 12, Memory: 3, Rush: 6, Jump: 4, Angry: SpeedWalk}
 		for d := range e.Frames {
 			e.Frames[d], e.Second[d], e.Third[d], e.Fourth[d] = none, none, none, none
 		}
@@ -555,6 +586,13 @@ func Load(data []byte) (*Project, error) {
 	if p.Version < 2 {
 		for e := SndThrow; e < SndEvents; e++ {
 			p.Sounds[e] = defaultSound[e]
+		}
+	}
+	if p.Version < 3 {
+		for i := range p.Enemies {
+			e := &p.Enemies[i]
+			e.Speed = clamp(e.Speed, 1, 3) * 4
+			e.Angry = e.Speed + 1
 		}
 	}
 	p.Version = fileVersion

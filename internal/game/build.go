@@ -8,6 +8,7 @@ import (
 
 	"c64jumprun/internal/asm6502"
 	"c64jumprun/internal/c64"
+	"c64jumprun/internal/charmap"
 )
 
 // Report: what the generator made.
@@ -121,7 +122,8 @@ type gen struct {
 	pfr      []int       // sprites of the poses (hero.go); first one to the right, to the left; number
 	psr, psl []int
 	pscn     []int
-	repl     [3]int // local characters of energy, life, door replacement (-1: the map's)
+	placed   []charmap.Placed // blocks with several pictures
+	repl     [3]int           // local characters of energy, life, door replacement (-1: the map's)
 }
 
 // Source makes the ACME source of the game.
@@ -233,7 +235,7 @@ func (p *Project) Source() (string, *Report, error) {
 		{"AICHASE", AIChase}, {"AIRANDOM", AIRandom}, {"AIWAIT", AIWait}, {"AIFLEE", AIFlee}, {"AISTORY", AIStory},
 		{"AIPATROLH", AIPatrolH}, {"AIPATROLV", AIPatrolV}, {"AIWALK", AIWalk}, {"AIGUARD", AIGuard}, {"AISENTRY", AISentry}, {"ACTGREN", ActGren}, {"ACTSTAT", ActStation}, {"ACTAMMO", ActAmmo},
 		{"ACTKEY", ActKey}, {"ACTLOCK", ActLock}, {"ACTSWITCH", ActSwitch}, {"ACTGATE", ActGate}, {"ACTCHECK", ActCheck},
-		{"SONG0", song0}, {"HISCORES", hiscores}, {"GOD", map[bool]int{false: 0, true: 1}[p.God]}, {"ANIMS", len(g.anims())}, {"CANIMS", len(g.colAnims())}, {"CAMAX", MaxColorCells},
+		{"SONG0", song0}, {"HISCORES", hiscores}, {"GOD", map[bool]int{false: 0, true: 1}[p.God]}, {"ANIMS", len(g.anims())}, {"CANIMS", len(g.colAnims())}, {"CAMAX", MaxColorCells}, {"BLKW", p.Map.TileW}, {"BLKH", p.Map.TileH},
 		{"BORDER", int(p.Border & 15)}, {"BG", int(p.BG & 15)}, {"SPRMC1", int(p.SprMC1 & 15)}, {"SPRMC2", int(p.SprMC2 & 15)},
 		{"D16MAP", d16map}, {"MC1", int(p.Map.MC1 & 15)}, {"MC2", int(p.Map.MC2 & 15)},
 		{"BLANKSYS", 0x20}, {"HUDCELLS", hw * hh},
@@ -298,7 +300,13 @@ func (p *Project) Source() (string, *Report, error) {
 	}
 	flags := map[string]bool{"HUDTOP": p.HUD.Pos == HUDTop, "HUDBOT": p.HUD.Pos == HUDBottom}
 	g.heroConsts(w, flags)
-	src := preprocess(playerVars+groundVars+engineAsm+playerCode+groundCode+colorCode, flags)
+	flags["BLOCKS"] = len(g.placed) > 0
+	for s := 0; s < g.nsx*g.nsy; s++ {
+		if g.colorPlane(s%g.nsx, s/g.nsx) != nil {
+			flags["CELLCOL"] = true
+		}
+	}
+	src := preprocess(playerVars+groundVars+engineAsm+playerCode+groundCode+colorCode+blockCode, flags)
 	src = strings.Replace(src, "SPLITS\n", g.splits(), 1)
 	sb.WriteString(src)
 	sb.WriteString(lzAsm)
@@ -359,6 +367,16 @@ func (g *gen) charset() error {
 		used[c] = true
 	}
 	used[p.Map.Empty] = true
+	g.placed = p.Map.PlacedTiles()
+	seen := map[int]bool{}
+	for _, b := range g.placed {
+		for i := 0; i < p.Map.Phases(b.Tile) && !seen[b.Tile]; i++ {
+			for _, c := range p.Map.Phase(b.Tile, i).Cells {
+				used[c] = true
+			}
+		}
+		seen[b.Tile] = true
+	}
 	for i := range p.Actions {
 		if a := &p.Actions[i]; a.Change && CanChange(a) {
 			used[a.After] = true

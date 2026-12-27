@@ -201,20 +201,20 @@ func (p *Project) demoHero(kind int) {
 	w0, w1 := add(walker(0), 5), add(walker(1), 5)
 	d0, d1 := add(drone(0), 11), add(drone(1), 11)
 	e := &p.Enemies[0]
-	e.Name, e.Mirror, e.Speed, e.Hits, e.Damage = "Guard", true, 1, 2, 12
+	e.Name, e.Mirror, e.Speed, e.Hits, e.Damage = "Guard", true, SpeedWalk, 2, 12
 	e.Frames[DirRight] = Frames{w0, w1, -1}
 	e = &p.Enemies[1]
-	e.Name, e.Mirror, e.Speed, e.Hits, e.Damage, e.Points = "Drone", true, 1, 1, 8, 200
+	e.Name, e.Mirror, e.Speed, e.Hits, e.Damage, e.Points = "Drone", true, SpeedWalk, 1, 8, 200
 	e.Frames[DirRight], e.Frames[DirStand] = Frames{d0, d1, -1}, Frames{d0, d1, -1}
 	if kind == DemoAction { // the big ones
 		e = &p.Enemies[2]
-		e.Name, e.Mirror, e.Speed, e.Hits, e.Damage, e.Points, e.Size, e.Shoots = "Soldier", true, 1, 3, 16, 300, SizeTall, true
+		e.Name, e.Mirror, e.Speed, e.Hits, e.Damage, e.Points, e.Size, e.Shoots = "Soldier", true, SpeedWalk, 3, 16, 300, SizeTall, true
 		for i, f := range []int{0, 2, 5} {
 			a, b := soldier(sh, f)
 			e.Frames[DirRight][i], e.Second[DirRight][i] = add(a, 4), add(b, 4)
 		}
 		e = &p.Enemies[3]
-		e.Name, e.Mirror, e.Speed, e.Hits, e.Damage, e.Points, e.Size, e.Rush, e.Drop = "Hound", true, 1, 2, 16, 250, SizeLong, 8, true
+		e.Name, e.Mirror, e.Speed, e.Hits, e.Damage, e.Points, e.Size, e.Rush, e.Drop = "Hound", true, SpeedWalk, 2, 16, 250, SizeLong, 8, true
 		for i := 0; i < 2; i++ {
 			a, b := hound(i)
 			e.Frames[DirRight][i], e.Second[DirRight][i] = add(a, 11), add(b, 11)
@@ -222,8 +222,9 @@ func (p *Project) demoHero(kind int) {
 	}
 	e = &p.Enemies[4]
 	if kind == DemoAction { // the boss of 2 × 2 sprites
-		e.Name, e.Mirror, e.Speed, e.Hits, e.Damage, e.Points = "Colossus", true, 1, 20, 20, 2000
-		e.Size, e.Boss, e.Shoots, e.Shots, e.Rush, e.Jump, e.Sight, e.Memory = SizeBig, true, true, ShotSpread, 5, 0, 20, 8
+		e.Name, e.Mirror, e.Speed, e.Hits, e.Damage, e.Points = "Colossus", true, SpeedSlow, 20, 20, 2000
+		e.Size, e.Boss, e.Shoots, e.Shots, e.Rush, e.Jump, e.Sight, e.Memory = SizeBig, true, true, ShotSpread, 3, 0, 20, 8
+		e.Angry = SpeedWalk
 		for i := 0; i < 2; i++ {
 			o := colossus(i)
 			for k, f := range []*Frames{&e.Frames[DirRight], &e.Second[DirRight], &e.Third[DirRight], &e.Fourth[DirRight]} {

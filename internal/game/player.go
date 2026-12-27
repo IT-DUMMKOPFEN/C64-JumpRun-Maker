@@ -1389,6 +1389,9 @@ preset  lda #0
 ; flags of the rows above and below the room: ladders go on; above: a wall without a room there,
 ; below: a floor when the edge is closed
 flagrows
+!ifdef BLOCKS
+        jsr blall
+!endif
 !ifdef CANIM
         jsr calist
 !endif

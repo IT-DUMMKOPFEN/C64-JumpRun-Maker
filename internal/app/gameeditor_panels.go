@@ -102,24 +102,16 @@ func (a *App) gameLeft(x, y, w int) int {
 				}
 				y += 26
 			} else {
-				// own speed: 0 = the speed of the type, else 1/4 … 4 pixels per frame
-				m.TextL(font.UI, gfx.Rect{X: x, Y: y, W: 110, H: 22}, "Speed", th.Text)
-				r := gfx.Rect{X: x + 112, Y: y, W: w - 112, H: 22}
-				show := func(v int) string {
-					if v == 0 {
-						return fmt.Sprintf(T("type (%d)"), e.p.Enemies[clampI(target.Enemy, 0, 4)].Speed)
-					}
-					return speedText(v)
-				}
-				if nv := u.SpinnerText("ge_p_speed", r, target.Speed, 0, game.MaxEnemySpeed, 1, show); nv != target.Speed {
+				y = a.speedChoice(x, y, w, "ge_p_speed", &target.Speed, &e.p.Enemies[clampI(target.Enemy, 0, 4)], func() {
 					if target != &e.tpl && !changed {
 						e.push()
 					}
-					target.Speed = nv
 					changed = true
+				})
+				if game.Follows(target.AI) {
+					y = a.panelText(x, y, w, fmt.Sprintf(T("He follows with at most %s: always slower than the player."), speedText(e.p.FollowSpeed())), true)
 				}
-				u.Tip("ge_p_speed", r, "Pixels per frame of this enemy (¼ steps); the lowest value takes the speed of its type")
-				y += 26
+				var r gfx.Rect
 				m.TextL(font.UI, gfx.Rect{X: x, Y: y, W: 110, H: 22}, "Defeated", th.Text)
 				r = gfx.Rect{X: x + 112, Y: y, W: w - 112, H: 22}
 				if nv := u.SpinnerText("ge_p_beaten", r, target.Beaten, 0, 100, 1, func(v int) string {
@@ -785,12 +777,12 @@ func (a *App) gameFigure(x, y, w int) int {
 		}
 		y += 26
 	}
-	num("ge_fspd", "Speed", &ac.Speed, 1, 3)
+	y = a.speedChoice(x, y, w, "ge_fspd", &ac.Speed, nil, e.push)
 	y = a.panelText(x, y+2, w, "On the ground (guard and sentry):", true)
 	chars := func(v int) string { return fmt.Sprintf(T("%d characters"), v) }
 	y = a.heroNum(x, y, w, "ge_esight", "Sees as far as", &ac.Sight, 1, 40, "He notices the player in front of him, at about the same height, with no wall between them", chars)
 	y = a.heroNum(x, y, w, "ge_emem", "Follows for", &ac.Memory, 1, 20, "So many seconds after he has seen the player last", func(v int) string { return fmt.Sprintf(T("%d seconds"), v) })
-	y = a.heroNum(x, y, w, "ge_erush", "Speed while following", &ac.Rush, 1, 16, "Pixels per frame", speedText)
+	y = a.heroNum(x, y, w, "ge_erush", "Speed while following", &ac.Rush, 0, e.p.FollowSpeed(), "Pixels per frame. An enemy is always slower than the player: the limit follows the speed of the player.", speedText)
 	y = a.heroNum(x, y, w, "ge_ejump", "Jumps", &ac.Jump, 0, 8, "Over steps and gaps while he follows the player", func(v int) string {
 		if v == 0 {
 			return T("not at all")
@@ -821,11 +813,15 @@ func (a *App) gameFigure(x, y, w int) int {
 			u.Tip("ge_fpat", r, "Click for the next pattern: at the player, a spread of three, a cross + or a cross ×")
 			y += 26
 		}
-		if v := u.Checkbox("ge_fboss", gfx.Rect{X: x, Y: y, W: w, H: 20}, "Boss: with half its hits left twice as fast and shoots more", ac.Boss); v != ac.Boss {
+		if v := u.Checkbox("ge_fboss", gfx.Rect{X: x, Y: y, W: w, H: 20}, "Boss: shoots more with half its hits left", ac.Boss); v != ac.Boss {
 			e.push()
 			ac.Boss = v
 		}
-		y += 24
+		y += 26
+		if ac.Boss {
+			y = a.heroNum(x, y, w, "ge_eangry", "Speed then", &ac.Angry, 0, e.p.FollowSpeed(), "Pixels per frame when the boss has only half its hits left", speedText)
+			y = a.panelText(x, y, w, "The game remembers the energy a boss has lost when the player leaves the room and comes back.", true)
+		}
 	}
 	return y
 }

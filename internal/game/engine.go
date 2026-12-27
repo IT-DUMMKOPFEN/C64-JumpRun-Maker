@@ -222,6 +222,12 @@ newgame lda #LIVES0
         dex
         bpl -
         sta showr
+        ldx #7
+        lda #255
+-       sta bhid,x
+        dex
+        bpl -
+        lda #0
         sta keys
         sta swon
         sta swon+1
@@ -295,6 +301,9 @@ gloop   lda fflag
         jsr dlgstep
         jmp gl2
 +       jsr anims
+!ifdef BLOCKS
+        jsr blocks
+!endif
 !ifdef CANIM
         jsr canim
 !endif
@@ -837,6 +846,9 @@ enter
         lda #>secbuf
         sta lzdst+1
         jsr unpack
+!ifdef BLOCKS
+        jsr blinit
+!endif
         jsr drawsec
         jsr spawn
         lda #1                  ; what he touches now does not trigger
@@ -862,6 +874,15 @@ drawsec lda #0
         sta p2
         lda #>($d800+FOY*40+FOX)
         sta p2+1
+!ifdef CELLCOL
+        ldx secn                ; colours of the cells (high byte 0: only those of the characters)
+        lda sclo,x
+        sta lzsrc
+        lda schi,x
+        sta lzsrc+1
+        lda #1
+        sta t2
+!endif
         lda #FH
         sta cnt
 --      ldy #FW-1
@@ -869,6 +890,32 @@ drawsec lda #0
         sta (p1),y
         tax
         lda colt,x
+!ifdef CELLCOL
+        ldx lzsrc+1
+        beq ++
+        dec t2
+        bne +
+        sty t3                  ; the next run
+        ldy #0
+        lda (lzsrc),y
+        inc lzsrc
+        bne +++
+        inc lzsrc+1
++++     pha
+        and #15
+        tay
+        iny
+        sty t2
+        pla
+        lsr
+        lsr
+        lsr
+        lsr
+        sta t1
+        ldy t3
++       lda t1
+++
+!endif
         sta (p2),y
         dey
         bpl -
@@ -985,10 +1032,16 @@ dsflag  ldx #<cfl
 dsdoor  ldy #3
         lda story               ; open from story point n?
         cmp (p2),y
-        bcs +
-        lda #1
+        bcc +
+        iny
+        lda (p2),y              ; … and closed again from the other one on?
+        beq ++
+        cmp story
+        beq +
+        bcs ++
++       lda #1
         jmp dsflag
-+       lda #DCHR
+++      lda #DCHR
         ldx #DCOL
         jsr drawcell
         jmp dsnext
@@ -1256,14 +1309,16 @@ spl     lda cnt
         sta emort,x
         and #127
         sta oai,x
-        ldy #6                  ; own speed in 1/4 pixels (0: the type's)
-        lda (p2),y
-        bne +
+!ifdef GONE
         ldy otyp,x
-        lda tspd,y
-        asl
-        asl
-+       sta ospd,x
+        lda tboss,y
+        beq +
+        jsr bossback
++
+!endif
+        ldy #6                  ; speed in 1/4 pixels
+        lda (p2),y
+        sta ospd,x
         lda #0
         sta oacc,x
         ldy #3
@@ -2163,11 +2218,9 @@ enmove  ldx cur                 ; direction of the sprite, speed
         lda #0
         sta ophase,x
         jmp enshoot
-+       jsr angry               ; a boss with half its hits left: twice as fast
-        lda ospd,x
-        bcc +
-        asl
-+       clc
++       lda ospd,x
+        jsr angrysp
+        clc
         adc oacc,x              ; quarter pixels: whole pixels this frame, the rest later
         tay
         and #3
@@ -2337,6 +2390,13 @@ enunder jsr addx
         jmp cellat
 ptrh    !byte 6, 2
 ptrv    !byte 0, 4
+; the speed a of enemy cur, or that of an angry boss (x: cur)
+angrysp pha
+        jsr angry
+        pla
+        bcc +
+        lda tangry,y
++       rts
 ; enemy cur a boss with half its hits (or less) left? (c set: yes)
 angry   ldx cur
         ldy otyp,x

@@ -222,7 +222,7 @@ func (g *gen) sprites() error {
 	for i := range p.Enemies {
 		e := &p.Enemies[i]
 		first, parts := g.enemyFrames(e)
-		ts = append(ts, typeInfo{frames: first, parts: parts, speed: clamp(e.Speed, 1, 3), hits: clamp(e.Hits, 1, 255),
+		ts = append(ts, typeInfo{frames: first, parts: parts, speed: clamp(e.Speed, 0, MaxEnemySpeed), hits: clamp(e.Hits, 1, 255),
 			dmg: clamp(e.Damage, 0, 255), points: clamp(e.Points, 0, 9999), shoots: e.Shoots, boss: e.Boss, shots: clamp(e.Shots, 0, ShotKinds-1)})
 	}
 	ts = append(ts, typeInfo{frames: g.shotFrames(&p.Shot, -3), speed: clamp(p.Shot.Speed, 1, 7)})
@@ -859,7 +859,8 @@ func (g *gen) data(w func(string, ...any)) {
 		}
 	}
 	kinds := p.CellKinds()
-	var slo, shi, flo, fhi, alo, ahi []string
+	var slo, shi, flo, fhi, alo, ahi, clo, chi []string
+	planes := false
 	for s := 0; s < g.nsx*g.nsy; s++ {
 		sx, sy := s%g.nsx, s/g.nsx
 		chars := make([]byte, g.fw*g.fh)
@@ -907,7 +908,7 @@ func (g *gen) data(w func(string, ...any)) {
 				if a.Mortal {
 					tg |= 128
 				}
-				sp = clamp(a.Speed, 0, MaxEnemySpeed) // own speed in 1/4 pixels (0: the type's)
+				sp = p.EnemySpeed(&a)
 				en = a.Enemy
 				if a.AI != AIStory {
 					nn = clamp(a.Beaten, 0, 100)
@@ -919,6 +920,9 @@ func (g *gen) data(w func(string, ...any)) {
 				if a.Change && CanChange(&a) {
 					en |= 2
 					tg = int(g.local[a.After])
+				}
+				if a.Kind == ActDoor {
+					tg = clamp(a.Until, 0, 100)
 				}
 				if a.Kind == ActStation {
 					if a.Once {
@@ -944,6 +948,14 @@ func (g *gen) data(w func(string, ...any)) {
 		w("%s", strings.TrimRight(byteList("", bytesToInts(Pack(flags))), "\n"))
 		w("sac%d", s)
 		w("%s", strings.TrimRight(byteList("", bytesToInts(append([]byte{byte(n)}, acts...))), "\n"))
+		if pl := g.colorPlane(sx, sy); pl != nil {
+			planes = true
+			w("scl%d", s)
+			w("%s", strings.TrimRight(byteList("", bytesToInts(pl)), "\n"))
+			clo, chi = append(clo, fmt.Sprintf("<scl%d", s)), append(chi, fmt.Sprintf(">scl%d", s))
+		} else {
+			clo, chi = append(clo, "0"), append(chi, "0")
+		}
 		slo, shi = append(slo, fmt.Sprintf("<sec%d", s)), append(shi, fmt.Sprintf(">sec%d", s))
 		flo, fhi = append(flo, fmt.Sprintf("<sfl%d", s)), append(fhi, fmt.Sprintf(">sfl%d", s))
 		alo, ahi = append(alo, fmt.Sprintf("<sac%d", s)), append(ahi, fmt.Sprintf(">sac%d", s))
@@ -963,6 +975,11 @@ func (g *gen) data(w func(string, ...any)) {
 	list("sfhi", fhi)
 	list("salo", alo)
 	list("sahi", ahi)
+	if planes {
+		list("sclo", clo)
+		list("schi", chi)
+	}
+	g.blockData(w, pickIDs)
 	for i, pic := range []*Picture{p.TitlePic, p.GameOverPic, p.WonPic} {
 		if pic == nil {
 			continue

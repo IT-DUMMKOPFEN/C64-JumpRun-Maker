@@ -1251,3 +1251,17 @@
 3620	Raumstation
 3621	Eine kleine Figur in einer Höhle mit glühender Lava, einem Schlüssel und einer Tür zum Ausgang
 3622	Eine große Figur auf einer Raumstation: Säure, Soldaten, Munition, eine Ladestation und ein Boss
+3623	Er verfolgt höchstens mit %s: immer langsamer als der Spieler.
+3624	Pixel pro Bild. Ein Gegner ist immer langsamer als der Spieler: Die Grenze richtet sich nach dem Tempo des Spielers.
+3625	Boss: schießt mehr ab halber Energie
+3626	Tempo dann
+3627	Pixel pro Bild, wenn der Boss nur noch die Hälfte seiner Treffer hat
+3628	Das Spiel merkt sich die verlorene Energie eines Bosses, wenn der Spieler den Raum verlässt und wiederkommt.
+3629	Wie sein Typ (%s)
+3630	Steht
+3631	Langsam
+3632	Geht
+3633	Schnell
+3634	Genau
+3635	steht
+3636	Pixel pro Bild (Viertelschritte)

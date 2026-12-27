@@ -1256,3 +1256,17 @@
 3620	Space station
 3621	A small figure in a cave with glowing lava, a key and a door to the exit
 3622	A tall figure on a space station: acid, soldiers, ammunition, a recharge station and a boss
+3623	He follows with at most %s: always slower than the player.
+3624	Pixels per frame. An enemy is always slower than the player: the limit follows the speed of the player.
+3625	Boss: shoots more with half its hits left
+3626	Speed then
+3627	Pixels per frame when the boss has only half its hits left
+3628	The game remembers the energy a boss has lost when the player leaves the room and comes back.
+3629	As its type (%s)
+3630	Stands
+3631	Slow
+3632	Walks
+3633	Fast
+3634	Exactly
+3635	stands
+3636	Pixels per frame (¼ steps)

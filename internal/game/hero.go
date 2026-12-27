@@ -407,10 +407,12 @@ const enemyGravity = 44
 // groundTables: what the enemies on the ground and the grenades need.
 func (g *gen) groundTables(put func(string, []int)) {
 	p := g.p
-	var p2, sight, mem, rush, vl, vh, drop []int
+	var p2, sight, mem, rush, vl, vh, drop, angry []int
+	most := p.FollowSpeed()
 	for t := range typesCache {
 		if t < 1 || t > len(p.Enemies) {
 			p2, sight, mem, rush, vl, vh, drop = append(p2, 0), append(sight, 0), append(mem, 0), append(rush, 0), append(vl, 0), append(vh, 0), append(drop, 0)
+			angry = append(angry, 0)
 			continue
 		}
 		e := &p.Enemies[t-1]
@@ -425,7 +427,8 @@ func (g *gen) groundTables(put func(string, []int)) {
 		}
 		p2, sight = append(p2, clamp(e.Size, 0, Sizes-1)), append(sight, clamp(e.Sight, 1, 40)*4)
 		mem = append(mem, clamp(e.Memory*50/4, 1, 255)) // every 4th frame counts
-		rush = append(rush, clamp(e.Rush, 1, 16))
+		rush = append(rush, clamp(e.Rush, 0, most))
+		angry = append(angry, clamp(e.Angry, 0, most))
 		vl, vh, drop = append(vl, v&255), append(vh, v>>8), append(drop, dr)
 	}
 	put("tp2", p2)
@@ -435,6 +438,7 @@ func (g *gen) groundTables(put func(string, []int)) {
 	put("tjvl", vl)
 	put("tjvh", vh)
 	put("tdrop", drop)
+	put("tangry", angry)
 	h := &p.Hero
 	if !h.Grenades {
 		return
