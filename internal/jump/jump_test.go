@@ -511,3 +511,43 @@ func TestFalling(t *testing.T) {
 	p.want("no harm", p.b("energy"), 64)
 	p.want("alive", p.b("dead"), 0)
 }
+
+// Nothing of the figure shows in the panel, on the way down and up between the rooms.
+func TestPanelClean(t *testing.T) {
+	for _, small := range []bool{false, true} {
+		p := start(t)
+		if small {
+			p.key(5)
+		}
+		p.key(1)
+		p.key(1) // falling does nothing: the energy bar stays
+		const first = (51 + 160 - 16) * c64emu.ScreenW
+		panel := append([]byte(nil), p.m.Pixels[first:]...)
+		check := func(j byte, frames int) {
+			for f := 0; f < frames; f++ {
+				p.hold(j, 1)
+				for i, c := range p.m.Pixels[first:] {
+					if c != panel[i] {
+						t.Fatalf("small %v: pixel %d,%d of the panel (x %d y %d)", small, i%c64emu.ScreenW, i/c64emu.ScreenW, p.x(), p.y())
+					}
+				}
+				if p.b("room") == 0 && p.y() == 166 {
+					p.shot("panel")
+				}
+			}
+		}
+		p.set(2, 248, floor)
+		check(up, 130)
+		p.want("room above", p.b("room"), 0)
+		check(0, 5)
+		check(down, 130)
+		p.want("room below", p.b("room"), 2)
+		p.set(2, 300, floor)
+		check(right, 40)
+		p.set(3, 264, 24)
+		check(up, 20)
+		p.want("through the hole", p.b("room"), 1)
+		check(0, 60) // and falls back
+		p.want("fallen back", p.b("room"), 3)
+	}
+}

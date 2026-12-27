@@ -289,13 +289,22 @@ irqregs
         sta $d015
 !SPRREGS!
 irqsnd  jsr sound
-        lda #209
+        lda #210
         sta $d012
         jmp irqx
-irqhud  lda #0                  ; line 209: sprites go behind the panel
+irqhud  lda #$ff                ; line 210, the last one of the room: sprites go behind the
+        sta $d01b               ; full first row of the panel, meanwhile all move under
+        lda #0                  ; the left border: nothing of them shows below
         sta irqn
-        lda #$ff
-        sta $d01b
+        sta $d010
+        sta $d000
+        sta $d002
+        sta $d004
+        sta $d006
+        sta $d008
+        sta $d00a
+        sta $d00c
+        sta $d00e
         lda #251
         sta $d012
 irqx    pla

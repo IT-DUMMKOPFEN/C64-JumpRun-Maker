@@ -24,6 +24,7 @@ Stand: 27.12.2026, Stufe 1 (Testraum). Vorlage: `IT-DUMMKOPFEN/C64-TopDownGM`.
 
 - Leiter: `lcol`/`lcx` Spalte und Mitte, `lock` 1/2 = kein Fangen gleich nach dem Sprung davor/davon, `catch`, `coff` (seitlich herunter, wenn daneben Boden ist). Runter gehalten = im Sprung nicht festhalten.
 - Sturz: `fallh` Pixel, `landed`, Werte `Params.Fall`/`Damage`.
+- Anzeige: Interrupt in Zeile 210 schiebt alle Sprites unter den linken Rand (`irqhud`), Zeile 251 setzt sie neu. Die erste Zeile der Anzeige muss ganz gefüllt sein. Beim Multiplexer (Stufe 3) beibehalten.
 
 ## Arbeitsweise
 Deutsch; nie ohne ausdrückliches OK pushen oder ein Release machen.
