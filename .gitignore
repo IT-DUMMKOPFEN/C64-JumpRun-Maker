@@ -1,0 +1,16 @@
+# build output
+/dist/
+/build/
+*.exe
+*.test
+*.out
+C64JumpRun_*
+/c64jumprun
+
+# editors and OS files
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+__pycache__/
