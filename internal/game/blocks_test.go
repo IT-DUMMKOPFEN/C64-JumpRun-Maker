@@ -42,10 +42,10 @@ func TestCellColors(t *testing.T) {
 			p.Map.SetWith(fw-1, fh, chBrick, 5)
 			q := startGame(t, p)
 			for i := 0; i < 8; i++ {
-				q.want("own colour", q.color(8+i, 3), i)
+				q.want("own colour", q.color(8+i, 3), int(p.Map.ColorAt(8+i, fh+3)))
 				q.want("colour of the character", q.color(8+i, 4), int(p.Map.Colors[chBrick]))
 			}
-			q.want("first cell", q.color(fw-1, 0), 5)
+			q.want("first cell", q.color(fw-1, 0), int(p.Map.ColorAt(fw-1, fh)))
 			for y := 0; y < fh; y++ {
 				for x := 0; x < fw; x++ {
 					c := p.Map.At(x, y+fh)

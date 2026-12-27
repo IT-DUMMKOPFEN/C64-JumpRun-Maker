@@ -430,10 +430,12 @@ bldrow  ldx blr
 ; every frame
 blocks  lda blcnt
         bne +
-        rts
+-       rts
 +       lda #2
         sta blbud
         jsr blroom
+        lda blcnt
+        beq -
 blstep  lda bltl,x
         bne +
         dec blth,x

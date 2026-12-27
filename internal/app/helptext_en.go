@@ -114,6 +114,10 @@ What a cell is for the figure depends on its **character** – set once, it coun
 
 The map shows the properties in colour; **W** switches that on and off.
 
+## Painting properties
+
+**Paint properties (P)** makes the mouse a brush: choose a property and drag with the **button held** over the characters on the left or straight over the map. Every character touched gets it; the right button takes it away.
+
 ## Single cells
 
 The actions **Wall**, **Death**, **Platform**, **Ladder** and **Air** count for their one cell only and go first. **Air** makes a wall passable at one place, for example: a secret passage.
@@ -254,6 +258,12 @@ Every enemy on the map has a **type** (1–5), a **behaviour** and, if you like,
 
 All enemies on the ground have gravity: placed in the air they fall down.
 
+## Speed
+
+Every enemy type and every enemy on the map has a **speed**: **Stands**, **Slow**, **Walks**, **Fast** or an exact value in quarter pixels per frame.
+
+> An enemy that follows you is **always slower than the player**, whatever is set. The program shows the limit.
+
 ## Defeated enemies
 
 Whoever is defeated stays away, also when you come into the room again. Under **Game** you can switch on **Defeated enemies come back**. The game keeps up to 255 enemies in mind.
@@ -287,7 +297,8 @@ For an enemy type that shoots, **Shots** chooses the pattern: **at the player**,
 ## Bosses
 
 - **Size**: 2 × 2 sprites are 48 × 42 pixels. Give him many **hits** (up to 250).
-- **Boss**: with only half of his hits left he walks twice as fast and shoots three times as often.
+- **Boss**: with only half of his hits left he walks with **Speed then** and shoots three times as often.
+- **Energy**: when you leave the room the game remembers his hits. When you come back he has exactly as much energy left.
 - **Behaviour**: "Guard" fits well: he notices you and follows.
 - **Defeated** (of the action on the map): counts as this story point. Its dialog appears, doors open, and the boss does not come back. It must be the turn of that story point.
 - **Boss energy bar**: a HUD field that shows how many hits the boss of the room has left.
@@ -306,7 +317,20 @@ The story is a chain of points **1 to 100**. A story point (on the map, or a fig
 
 ## Dialogs
 
-Under **Story and dialogs** choose the story point and type its text. The dialog appears in a box in the middle of the screen: pages of **5 lines of 36 characters**. **Fire** shows the next page. **//** starts a new page. Letters are shown as capitals; ä ö ü ß become AE OE UE SS.
+Under **Story and dialogs** choose the story point and type its text. Long texts are split into pages. **Fire** shows the next page. **//** starts a new page. Letters are shown as capitals; ä ö ü ß become AE OE UE SS.
+
+## Place and frame
+
+Under **Dialogs: place and frame** you decide how dialogs look:
+
+- **Where**: in the middle, top or bottom centred, one of the four corners, or a free position.
+- **Width** and **height** of the box, text **from the left** or **centred**.
+- **Frame**: thin line, round corners, thick line, blocks, pattern, stars, filled or none; and the colours of frame and text.
+- **Paint the frame in the PETSCII editor …** opens the box to design it freely, character by character.
+
+The preview shows the dialog of the chosen story point in the room; **Show it large on the screen** puts it over the screen view (F3).
+
+> The box lies over the room as long as the character set of the game has room for its letters. When the map uses nearly all 256 characters, the lines beside the box are empty while the dialog shows.
 
 ## Questions
 
@@ -314,7 +338,18 @@ If the **last line** of a dialog starts with **?** (for example "?WILL YOU HELP 
 
 ## Doors
 
-A **door** is a wall until its story point is reached. Then every door cell shows the "open door" character (Pickups and doors).
+A **door** is a wall while it is closed. Two settings decide that by the progress of the story:
+
+- **Opens**: from this story point on. **0** means it is open from the start.
+- **Closes again**: from this story point on it is closed again. **0** means never. That is how a door shuts behind the player.
+
+An open door cell shows the "open door" character (Pickups and doors).
+
+## Doors with their own pictures
+
+A **block** looks better: in the **map editor** (F9) make a block with 2 to 8 pictures and tick **This block is a door**. Picture 1 is the closed door, the last picture the open one, those between are its movement. Stamp it on the map and paint the action **Door** on it in the game editor – one click fills the whole block. The same works with **Gate** (switch) and **Locked door** (key).
+
+A door block **without** an action opens and closes by itself, as long as the times of its pictures say. It never closes while the player stands in it.
 `},
 	{id: "pickups", title: "Pickups and doors", body: `
 # Pickups and doors
@@ -404,7 +439,7 @@ Press **F3** (Screen with HUD). The **HUD position** is chosen when the game is 
 
 ## Painting
 
-Choose a character and a colour on the left and paint with the HUD tool (right button picks). Much more comfortable: **Paint in the PETSCII editor … (F8)** opens the HUD (top or bottom) in the PETSCII editor at its place on the screen.
+Choose a character and a colour on the left and paint with the HUD tool (right button picks). Much more comfortable: **Paint in the PETSCII editor … (F8)** opens the HUD (top or bottom) in the PETSCII editor at its place on the screen. Only the HUD can be painted there; the room around it shows dimmed.
 -> petscii | PETSCII editor
 
 ## Fields
@@ -569,6 +604,15 @@ A sprite is 24 × 21 pixels (63 bytes): **hires** (24 × 21 in the sprite colour
 
 On the right: all sprites – **Add**, **Duplicate**, **Delete**, **Move**. **Sprite group** edits 1 × 2 up to 4 × 4 sprites as one large picture. On the left: preview 1× / 2× and the **animation** (from, to, speed, ping-pong; Space plays).
 
+## Big figures in motion
+
+On the left **Big figures in motion** shows figures of several sprites moving – for big players and bosses:
+
+- **Sprites from the list**: size **1×2, 2×1, 2×2** up to 4 × 4, the first sprite, the number of pictures and their order in the list: **picture by picture** (all sprites of picture 1, then picture 2 …) or **part by part**.
+- **Player** and **enemy types** (◂ ▸): put together as in the game, for each pose or direction.
+- **Play**, ◂ ▸ step through, **Show it large in the middle**.
+- **Edit this picture as a group** opens its sprites in the middle as one large picture.
+
 ## Import and files
 
 - **File → Import from the title picture or an image …** cuts sprites out of the title picture of the game or an image of 320 × 200 pixels (frame, raster of columns × rows, hires/multicolour, background).
@@ -642,6 +686,21 @@ The yellow lines show the **rooms** of the game – as big as the play field bes
 = 6  Pick | take the character of a cell (also Alt+click with every tool)
 = 7  Select | drag a rectangle; copy, cut, delete, paste, make blocks (Ctrl+B)
 = 8  Move the view | also with the middle button or Space
+= C  Colour brush | change only the colour of the cells
+
+## Colour on the map
+
+Every cell of the map can have its **own colour** – the same stones dark grey here, light grey there. Under **Colour on the map** choose the colour all tools paint with; **Colour of the character** takes the one from the set again.
+
+- The **colour brush (C)** changes **only the colour**, the character stays. Right button: back to the colour of the character. **Shift+click** colours the whole connected area.
+- **Colour selection** colours the marked rectangle.
+- Pick and Alt+click take character **and** colour; copies and blocks keep the colours.
+
+> In a multicolour game these are the colours 0–7; whether a character is multicolour depends on the character.
+
+## Font: characters @ to ?
+
+The **first 64 characters** of the set (@ to ?, yellow frame) are reserved for the **font of the game**: the HUD at the top or bottom, dialogs and title texts show them. Change them like any other character. **File → Import a font** takes only these 64 from a file, **Put the C64 font back** restores the originals. The graphics of the game start at character 64. In older games and imported maps graphics in this range move behind it by themselves.
 
 ## Auto tiles
 
@@ -668,6 +727,15 @@ In the game editor the same is on the left under **Characters: walls, ladders �
 - Background, multicolour 1 and 2 and the border of the game.
 - On the right: **blocks** of characters (size up to 16 × 16): new, from a selection, duplicate, delete; the block editor below fills its cells.
 
+## Blocks with names, pictures and doors
+
+- **Name**: shown in the block editor and the tooltip.
+- **Pictures** (1–8): a block with several pictures moves in the game – steam, water, machines. Choose a picture and fill it; **Shows for** is set for every picture (50 = one second). The preview runs beside it.
+- **This block is a door**: picture 1 is closed (a wall), the last one open. More under "Story and dialogs".
+- In the game every block lives whose **first picture** is on the map – stamped or painted by hand. When the pictures have different properties (wall, deadly …) those change too: steam is dangerous only at the right moment.
+
+> At most **16** moving blocks per room, and a block must not lie across the edge of a room.
+
 ## Files
 
 - **File → Import a CharPad project (.ctm)** replaces the map (fitted to the mode of the game and to whole rooms); **Import a character set** takes .c64font, .ctm, .64c, .bin or .chr.
@@ -684,7 +752,7 @@ In the game editor the same is on the left under **Characters: walls, ladders �
 	{id: "petscii", title: "PETSCII editor", body: `
 # PETSCII editor
 
-**Tools → PETSCII editor: HUD of the game … (F8)** (or **Paint in the PETSCII editor …** in the HUD view) opens the **HUD** – top or bottom, 40 × 5 – at its place on the 40 × 25 screen. Only the HUD rows are taken back with **Back to the game editor** (one step, Ctrl+Z undoes it). The HUD on the left or right uses the characters of the map; change those in the character editor. Petmate files come in with **File → Import** and go out with **File → Export**. **Ctrl+S** in the editor takes its data into the game and saves the game; the editor stays open.
+**Tools → PETSCII editor: HUD of the game … (F8)** (or **Paint in the PETSCII editor …** in the HUD view) opens the **HUD** – top or bottom, 40 × 5 – at its place on the 40 × 25 screen. Only the **HUD** (yellow frame, with the fields of the game) can be painted; the room around it shows dimmed. **Back to the game editor** takes it into the game (one step, Ctrl+Z undoes it). The **frame of the dialogs** opens the same way from **Dialogs: place and frame**; the light blue box shows where the text goes. The HUD on the left or right uses the characters of the map; change those in the character editor. Petmate files come in with **File → Import** and go out with **File → Export**. **Ctrl+S** in the editor takes its data into the game and saves the game; the editor stays open.
 
 ## Tools
 

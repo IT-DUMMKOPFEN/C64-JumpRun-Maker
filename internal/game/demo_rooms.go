@@ -96,25 +96,26 @@ type gchar struct {
 }
 
 const (
-	chGrass  = 64 // 2 characters
-	chBrick  = 66 // 2 × 2
-	chPlat   = 70 // 2 characters
-	chLadder = 72 // left, right
-	chSpike  = 74
-	chCloud  = 75 // body, top left, top, top right, left, right
-	chHeart  = 81
-	chBolt   = 82
-	chKey    = 83
-	chDoor   = 84 // left, right
-	chSwitch = 86
-	chFlag   = 87
-	chGoal   = 88
-	chBomb   = 89
-	chComp   = 90 // a computer: 2 × 2, then its upper half switched on
-	chStat   = 96 // a recharge station: 2 × 2
-	chAmmo   = 100
-	chSteam  = 101 // 3 pictures, then 3 of the character above
-	chVent   = 107
+	chGrass    = 64 // 2 characters
+	chBrick    = 66 // 2 × 2
+	chPlat     = 70 // 2 characters
+	chLadder   = 72 // left, right
+	chSpike    = 74
+	chCloud    = 75 // body, top left, top, top right, left, right
+	chHeart    = 81
+	chBolt     = 82
+	chKey      = 83
+	chDoor     = 84 // left, right
+	chSwitch   = 86
+	chFlag     = 87
+	chGoal     = 88
+	chBomb     = 89
+	chComp     = 90 // a computer: 2 × 2, then its upper half switched on
+	chStat     = 96 // a recharge station: 2 × 2
+	chAmmo     = 100
+	chSteam    = 101 // 3 pictures, then 3 of the character above
+	chVent     = 107
+	chDoorMove = 108 // the door sliding open: 2 pictures
 )
 
 var gchars = []gchar{

@@ -113,6 +113,10 @@ Was eine Zelle für die Figur ist, bestimmt ihr **Zeichen** – einmal festgeleg
 
 Die Karte zeigt die Eigenschaften farbig an; **W** schaltet das ein und aus.
 
+## Eigenschaften malen
+
+**Eigenschaften malen (P)** macht die Maus zum Pinsel: Wähle eine Eigenschaft und ziehe mit **gedrückter Maustaste** über die Zeichen links oder direkt über die Karte. Jedes berührte Zeichen bekommt sie; die rechte Taste nimmt sie weg.
+
 ## Einzelne Zellen anders
 
 Die Aktionen **Mauer**, **Tod**, **Plattform**, **Leiter** und **Luft** gelten nur für ihre eine Zelle und gehen vor. Mit **Luft** wird zum Beispiel eine Wand an einer Stelle durchlässig: ein Geheimgang.
@@ -253,6 +257,12 @@ Jeder Gegner auf der Karte hat einen **Typ** (1–5), ein **Verhalten** und auf 
 
 Alle Boden-Gegner haben Schwerkraft: In die Luft gesetzt, fallen sie herunter.
 
+## Tempo
+
+Jeder Gegner-Typ und jeder Gegner auf der Karte hat ein **Tempo**: **Steht**, **Langsam**, **Geht**, **Schnell** oder ein genauer Wert in Viertel-Pixeln pro Bild.
+
+> Ein Gegner, der dich verfolgt, ist **immer langsamer als der Spieler** – egal, was eingestellt ist. Das Programm zeigt die Grenze an.
+
 ## Besiegte Gegner
 
 Wer besiegt ist, bleibt weg – auch wenn du den Raum später wieder betrittst. Unter **Spiel** kannst du **Besiegte Gegner kommen wieder** einschalten. Das Spiel merkt sich bis zu 255 Gegner.
@@ -286,7 +296,8 @@ Für einen Gegnertyp, der schießt, wählt **Schüsse** das Muster: **auf den Sp
 ## Endbosse
 
 - **Größe**: 2 × 2 Sprites sind 48 × 42 Pixel. Gib ihm viele **Treffer** (bis 250).
-- **Boss**: Hat er nur noch die Hälfte seiner Treffer, läuft er doppelt so schnell und schießt dreimal so oft.
+- **Boss**: Hat er nur noch die Hälfte seiner Treffer, läuft er mit **Tempo dann** und schießt dreimal so oft.
+- **Energie**: Verlässt du den Raum, merkt sich das Spiel seine Treffer. Kommst du zurück, hat er noch genauso viel Energie.
 - **Verhalten**: „Wache“ passt gut: Er entdeckt und verfolgt dich.
 - **Besiegt** (an der Aktion auf der Karte): zählt als dieser Story-Punkt. Sein Dialog erscheint, Türen gehen auf, und der Boss kommt nicht wieder. Der Story-Punkt muss dabei an der Reihe sein.
 - **Boss-Energiebalken**: ein HUD-Feld. Es zeigt, wie viele Treffer der Boss im Raum noch hat.
@@ -305,7 +316,20 @@ Die Story ist eine Kette von Punkten **1 bis 100**. Ein Story-Punkt (auf der Kar
 
 ## Dialoge
 
-Unter **Story und Dialoge** wählst du den Story-Punkt und tippst seinen Text. Der Dialog erscheint in einer Box mitten im Bild: Seiten mit **5 Zeilen à 36 Zeichen**. **Feuer** zeigt die nächste Seite. **//** beginnt eine neue Seite. Buchstaben erscheinen als Großbuchstaben; ä ö ü ß werden zu AE OE UE SS.
+Unter **Story und Dialoge** wählst du den Story-Punkt und tippst seinen Text. Lange Texte werden auf Seiten verteilt. **Feuer** zeigt die nächste Seite. **//** beginnt eine neue Seite. Buchstaben erscheinen als Großbuchstaben; ä ö ü ß werden zu AE OE UE SS.
+
+## Position und Rahmen
+
+Unter **Dialoge: Position und Rahmen** bestimmst du, wie Dialoge aussehen:
+
+- **Position**: in der Mitte, oben oder unten mittig, eine der vier Ecken oder frei wählbar.
+- **Breite** und **Höhe** des Kastens, Text **ab links** oder **mittig**.
+- **Rahmen**: dünne Linie, runde Ecken, dicke Linie, Blöcke, Muster, Sterne, gefüllt oder ohne; dazu die Farben von Rahmen und Text.
+- **Rahmen im PETSCII-Editor malen …** öffnet den Kasten zum freien Gestalten, Zeichen für Zeichen.
+
+Die Vorschau zeigt den Dialog des gewählten Story-Punkts im Raum; **Groß auf dem Bildschirm zeigen** legt ihn über die Bildschirm-Ansicht (F3).
+
+> Der Kasten liegt über dem Raum, solange im Zeichensatz des Spiels Platz für seine Buchstaben ist. Nutzt die Karte fast alle 256 Zeichen, sind die Zeilen neben dem Kasten leer, solange der Dialog zu sehen ist.
 
 ## Fragen
 
@@ -313,7 +337,18 @@ Beginnt die **letzte Zeile** eines Dialogs mit **?** (zum Beispiel „?WILL YOU 
 
 ## Türen
 
-Eine **Tür** ist eine Mauer, bis ihr Story-Punkt erreicht ist. Dann zeigt jede Türzelle das Zeichen „offene Tür“ (Pickups und Türen).
+Eine **Tür** ist eine Mauer, solange sie zu ist. Zwei Angaben bestimmen das nach dem Stand der Story:
+
+- **Öffnet**: ab diesem Story-Punkt. **0** heißt: Sie ist von Anfang an offen.
+- **Schließt wieder**: ab diesem Story-Punkt ist sie wieder zu. **0** heißt: nie. So fällt eine Tür hinter dem Spieler zu.
+
+Eine offene Türzelle zeigt das Zeichen „offene Tür“ (Pickups und Türen).
+
+## Türen mit eigenen Bildern
+
+Schöner wird sie als **Block**: Mache im **Map-Editor** (F9) einen Block mit 2 bis 8 Bildern und kreuze **Dieser Block ist eine Tür** an. Bild 1 ist die geschlossene Tür, das letzte Bild die offene, die dazwischen sind ihre Bewegung. Stemple ihn auf die Karte und male im Game Editor die Aktion **Tür** darauf – ein Klick füllt den ganzen Block. Das Gleiche geht mit **Tor** (Schalter) und **Verschlossene Tür** (Schlüssel).
+
+Ein Tür-Block **ohne** Aktion geht von allein auf und zu, so lange, wie die Zeiten seiner Bilder sagen. Er schließt nie, solange der Spieler darin steht.
 `},
 	{id: "pickups", title: "Pickups und Türen", body: `
 # Pickups und Türen
@@ -403,7 +438,7 @@ Drücke **F3** (Bildschirm mit HUD). Die **HUD-Position** wird beim Anlegen des 
 
 ## Malen
 
-Wähle links ein Zeichen und eine Farbe und male mit dem HUD-Werkzeug (rechte Taste nimmt auf). Viel bequemer: **Im PETSCII-Editor malen … (F8)** öffnet das HUD (oben oder unten) im PETSCII-Editor an seinem Platz auf dem Bildschirm.
+Wähle links ein Zeichen und eine Farbe und male mit dem HUD-Werkzeug (rechte Taste nimmt auf). Viel bequemer: **Im PETSCII-Editor malen … (F8)** öffnet das HUD (oben oder unten) im PETSCII-Editor an seinem Platz auf dem Bildschirm. Dort lässt sich nur das HUD bemalen; der Raum darum ist abgedunkelt zu sehen.
 -> petscii | PETSCII-Editor
 
 ## Felder
@@ -567,6 +602,15 @@ Ein Sprite ist 24 × 21 Pixel groß (63 Bytes): **Hires** (24 × 21 in der Sprit
 
 Rechts: alle Sprites – **Hinzufügen**, **Duplizieren**, **Löschen**, **Verschieben**. **Sprite-Gruppe** bearbeitet 1 × 2 bis 4 × 4 Sprites als ein großes Bild. Links: Vorschau 1× / 2× und die **Animation** (von, bis, Tempo, Ping-Pong; Leertaste spielt).
 
+## Große Figuren animiert testen
+
+Links zeigt **Große Figuren animiert testen** Figuren aus mehreren Sprites in Bewegung – für große Spieler und Bosse:
+
+- **Sprites aus der Liste**: Größe **1×2, 2×1, 2×2** bis 4 × 4, das erste Sprite, die Zahl der Bilder und die Reihenfolge in der Liste: **Bild für Bild** (alle Sprites von Bild 1, dann Bild 2 …) oder **Teil für Teil**.
+- **Spieler** und **Gegner-Typen** (◂ ▸): so zusammengesetzt wie im Spiel, je Pose oder Richtung.
+- **Abspielen**, ◂ ▸ blättern einzeln, **Groß in der Mitte zeigen**.
+- **Dieses Bild als Gruppe bearbeiten** öffnet seine Sprites in der Mitte als ein großes Bild.
+
 ## Import und Dateien
 
 - **Datei → Import aus dem Titelbild oder einem Bild …** schneidet Sprites aus dem Titelbild des Spiels oder einem Bild von 320 × 200 Pixeln (Rahmen, Raster aus Spalten × Zeilen, Hires/Multicolor, Hintergrund).
@@ -640,6 +684,21 @@ Die gelben Linien zeigen die **Räume** des Spiels – so groß wie das Spielfel
 = 6  Pipette | das Zeichen einer Zelle nehmen (auch Alt+Klick mit jedem Werkzeug)
 = 7  Auswahl | ein Rechteck aufziehen; kopieren, ausschneiden, löschen, einfügen, Blöcke machen (Strg+B)
 = 8  Ansicht verschieben | auch mit der mittleren Maustaste oder Leertaste
+= C  Farbpinsel | nur die Farbe der Felder ändern
+
+## Farbe auf der Karte
+
+Jedes Feld der Karte kann seine **eigene Farbe** haben – dieselben Steine hier dunkelgrau, dort hellgrau. Unter **Farbe auf der Karte** wählst du die Farbe, mit der alle Werkzeuge malen; **Farbe des Zeichens** nimmt wieder die aus dem Zeichensatz.
+
+- Der **Farbpinsel (C)** ändert **nur die Farbe**, das Zeichen bleibt. Rechte Taste: zurück zur Farbe des Zeichens. **Umschalt+Klick** färbt die ganze zusammenhängende Fläche.
+- **Auswahl färben** färbt das markierte Rechteck.
+- Pipette und Alt+Klick nehmen Zeichen **und** Farbe auf; Kopieren und Blöcke behalten die Farben.
+
+> In einem Multicolor-Spiel gibt es dafür die Farben 0–7; ob ein Zeichen mehrfarbig ist, bestimmt das Zeichen.
+
+## Schrift: Zeichen @ bis ?
+
+Die **ersten 64 Zeichen** des Satzes (@ bis ?, gelb umrandet) sind für die **Schrift des Spiels** reserviert: HUD oben und unten, Dialoge und Titeltexte zeigen sie. Ändere sie wie jedes andere Zeichen. **Datei → Schrift importieren** nimmt nur diese 64 aus einer Datei, **C64-Schrift wiederherstellen** holt die Originale. Die Spielgrafik beginnt bei Zeichen 64. In älteren Spielen und importierten Karten rückt Grafik aus diesem Bereich von selbst nach hinten.
 
 ## Auto-Kacheln
 
@@ -666,6 +725,15 @@ Im Spiele-Editor findest du dasselbe links unter **Zeichen: Wände, Leitern …*
 - Hintergrund, Multicolor 1 und 2 und der Rahmen des Spiels.
 - Rechts: **Blöcke** aus Zeichen (bis 16 × 16): neu, aus einer Auswahl, duplizieren, löschen; der Block-Editor darunter füllt ihre Zellen.
 
+## Blöcke mit Namen, Bildern und Türen
+
+- **Name**: Der Block-Editor und der Tooltip zeigen ihn.
+- **Bilder** (1–8): Ein Block mit mehreren Bildern bewegt sich im Spiel – Dampf, Wasser, Maschinen. Wähle ein Bild und fülle es; **Dauer** gilt für jedes Bild einzeln (50 = eine Sekunde). Daneben läuft die Vorschau.
+- **Dieser Block ist eine Tür**: Bild 1 ist zu (eine Wand), das letzte offen. Mehr unter „Story und Dialoge“.
+- Im Spiel lebt jeder Block, dessen **erstes Bild** auf der Karte steht – gestempelt oder von Hand gemalt. Haben die Bilder verschiedene Eigenschaften (Wand, tödlich …), wechseln die mit: So wird Dampf nur im richtigen Moment gefährlich.
+
+> Höchstens **16** bewegte Blöcke pro Raum, und ein Block darf nicht über eine Raumgrenze reichen.
+
 ## Dateien
 
 - **Datei → CharPad-Projekt importieren (.ctm)** ersetzt die Karte (angepasst an den Modus des Spiels und an ganze Räume); **Zeichensatz importieren** nimmt .c64font, .ctm, .64c, .bin oder .chr.
@@ -682,7 +750,7 @@ Im Spiele-Editor findest du dasselbe links unter **Zeichen: Wände, Leitern …*
 	{id: "petscii", title: "PETSCII-Editor", body: `
 # PETSCII-Editor
 
-**Werkzeuge → PETSCII-Editor: HUD des Spiels … (F8)** (oder **Im PETSCII-Editor malen …** in der HUD-Ansicht) öffnet das **HUD** – oben oder unten, 40 × 5 – an seinem Platz auf dem 40 × 25-Bildschirm. Nur die HUD-Zeilen werden mit **Zurück zum Game Editor** übernommen (ein Schritt, Strg+Z nimmt ihn zurück). Das HUD links oder rechts nutzt die Zeichen der Karte; die änderst du im Zeichen-Editor. Petmate-Dateien holst du mit **Datei → Importieren** herein und gibst sie mit **Datei → Export** aus. **Strg+S** im Editor übernimmt seine Daten ins Spiel und speichert das Spiel; der Editor bleibt offen.
+**Werkzeuge → PETSCII-Editor: HUD des Spiels … (F8)** (oder **Im PETSCII-Editor malen …** in der HUD-Ansicht) öffnet das **HUD** – oben oder unten, 40 × 5 – an seinem Platz auf dem 40 × 25-Bildschirm. Nur das **HUD** (gelb umrandet, mit den Feldern des Spiels) lässt sich bemalen; der Raum darum ist abgedunkelt. Es wird mit **Zurück zum Game Editor** übernommen (ein Schritt, Strg+Z nimmt ihn zurück). Der **Rahmen der Dialoge** öffnet sich genauso über **Dialoge: Position und Rahmen**; der hellblaue Kasten zeigt, wo der Text steht. Das HUD links oder rechts nutzt die Zeichen der Karte; die änderst du im Zeichen-Editor. Petmate-Dateien holst du mit **Datei → Importieren** herein und gibst sie mit **Datei → Export** aus. **Strg+S** im Editor übernimmt seine Daten ins Spiel und speichert das Spiel; der Editor bleibt offen.
 
 ## Werkzeuge
 

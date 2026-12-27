@@ -283,7 +283,11 @@ func (a *App) gameCharProps(x, y, w int) int {
 		sw := gfx.Rect{X: r.X + 4, Y: r.Y + 4, W: 14, H: 14}
 		m.Fill(sw, 0x303030)
 		a.drawProp(sw, k)
-		m.TextL(font.UI, gfx.Rect{X: r.X + 24, Y: r.Y, W: r.W - 26, H: r.H}, game.PropNames[k], a.th.Text)
+		tc := a.th.Text
+		if cur == k {
+			tc = 0xFFFFFF
+		}
+		m.TextL(font.UI, gfx.Rect{X: r.X + 24, Y: r.Y, W: r.W - 26, H: r.H}, game.PropNames[k], tc)
 		y += 24
 	}
 	y = a.animSection(x, y+6, w, "ge", p.Map, c, e.push)

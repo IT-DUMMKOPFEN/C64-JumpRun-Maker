@@ -5,6 +5,47 @@ A jump and run maker for the Commodore 64 (test version)
 for Windows 11, macOS (Apple silicon and Intel) and Linux.
 
 
+Version 0.6
+-----------
+
+Enemies
+- The speed can be chosen for every enemy and boss: stands, slow, walks, fast
+  or exactly.
+- An enemy that follows the player is always slower than the player.
+- A boss keeps the energy he has lost when the player leaves the room and
+  comes back.
+
+Map editor
+- Every cell of the map can have its own colour. The colour brush (C) changes
+  only the colour; Shift+click colours a whole area.
+- Blocks have names and up to 8 pictures, each with its own time (steam,
+  water, machines).
+- Blocks can be doors: closed, movement, open. They open by themselves, with
+  the story, a switch or a key.
+- The first 64 characters (@ to ?) are the font of the game (HUD, dialogs,
+  titles) and can be edited; graphics of older games move behind them.
+
+Game editor
+- Doors: open from a story point on or from the start, closed again from a
+  later one.
+- Properties of characters (wall, platform, ladder, deadly) can be painted
+  with the mouse button held (P).
+- Dialogs: place, size, eight ready-made frames, colours, text from the left
+  or centred, or a frame painted in the PETSCII editor.
+
+PETSCII editor
+- Only the HUD (or the box of the dialogs) can be painted; it is marked, and
+  the room around it shows dimmed.
+
+Sprite editor
+- Figures of several sprites in motion (1 x 2, 2 x 1, 2 x 2 ... 4 x 4), also
+  the player and the enemies of the game.
+
+Also new
+- All templates have real multicolour graphics when the game is multicolour.
+- The welcome window no longer cuts off its text.
+
+
 Version 0.5
 -----------
 

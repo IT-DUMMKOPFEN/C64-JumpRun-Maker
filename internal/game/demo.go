@@ -89,6 +89,15 @@ func Demo(kind int, multi bool, hudPos, roomsX, roomsY int) *Project {
 			p.Map.SetColAnim(chSpike, []byte{5, 13}, 14)
 		}
 	}
+	switch {
+	case multi:
+		p.multiArt(look)
+	case look == DemoCave:
+		p.mixColors([]byte{9, 9, 8, 9, 12})
+	case look == DemoStation:
+		p.mixColors([]byte{12, 12, 15, 11, 12})
+	}
+	p.doorBlock()
 	return p
 }
 

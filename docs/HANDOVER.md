@@ -1,6 +1,6 @@
 # C64 JumpRun Maker – Übergabe
 
-Stand: 27.12.2026, Version **0.5**, Stufe 6 (Tutorial, Vorlagen Höhle und Raumstation) fertig. Repository `IT-DUMMKOPFEN/C64-JumpRun-Maker`, Vorlage `IT-DUMMKOPFEN/C64-TopDownGM` 0.7 (dortiges `docs/HANDOVER.md` beschreibt das Gerüst).
+Stand: 27.12.2026, Version **0.6** (19-Punkte-Liste des Nutzers: Tempo, Zellfarben, Blöcke/Türen, Schrift, Dialoge, Sprite-Figuren). Repository `IT-DUMMKOPFEN/C64-JumpRun-Maker`, Vorlage `IT-DUMMKOPFEN/C64-TopDownGM` 0.7 (dortiges `docs/HANDOVER.md` beschreibt das Gerüst).
 
 ## Entscheidungen des Nutzers
 - Steuerung: Hoch = Sprung, Feuer = Schuss (halten + Richtung zielt); wahlweise Feuer = Sprung für Spiele ohne Schießen. 45 Grad nach oben und unten.
@@ -10,6 +10,8 @@ Stand: 27.12.2026, Version **0.5**, Stufe 6 (Tutorial, Vorlagen Höhle und Raums
 - Kein Scrolling, die Räume wechseln.
 - Sturz von weit oben: nichts / Energie / Tod, Höhe einstellbar.
 - Von einer Leiter fällt man nicht, außer sie ist zu Ende; in der Nähe nimmt er sie von selbst, im Sprung fängt er sie.
+- Verfolger sind immer langsamer als der Spieler (`FollowSpeed`), Bosse behalten verlorene Energie.
+- Zeichen 0–63 sind immer die Schrift, Grafik ab 64.
 - Spielgefühl des Testraums ist abgenommen: Sprung 4 Zeichen, Tempo 1,75, Schwerkraft 48 sind Standard.
 
 ## Stufen
@@ -35,10 +37,16 @@ Stand: 27.12.2026, Version **0.5**, Stufe 6 (Tutorial, Vorlagen Höhle und Raums
 - Test in echtem VICE ohne C64-ROMs: Ersatz-Kernal, der nur wartet, PRG über den Fernmonitor laden (`load`, `r PC=$0810`), Tasten mit xdotool (Joystick Port 2 = Ziffernblock, `-joydev2 1`).
 - Vorlagen mit eigenem Aussehen: `themes.go` (`theme`: Zeichen, Farben, Räume; `base` = Figur und Regeln). `TestReach` prüft, dass alles erreichbar ist.
 - Rechenzeit: Grundlast etwa 12 000 von 19 656 Takten, jeder große Gegner etwa 1 700.
+- Zellfarben (`charmap/cells.go`): `CellColors` (255 = Farbe des Zeichens), im Raum als Läufe (`CELLCOL`). Multicolor: eigene Farbe 0–7, Bit 3 bleibt vom Zeichen.
+- Blöcke (`blocks.go`): `TileInfos` (Bilder, Zeiten, Tür); `PlacedTiles` findet sie am ersten Bild auf der Karte. Höchstens 16 pro Raum, je Bild werden höchstens 2 gezeichnet (`blbud`). Tür-Steuerung: Story (`N`…`Until`), Tor, Schloss oder von allein. Speicher ab $B320.
+- Boss-Energie: `bhid`/`bhhp` (8 Plätze).
+- Dialoge (`dialogbox.go`): Kasten als Läufe (`dlgfr`); passen die Buchstaben in den Kartensatz, liegt er über dem Raum, sonst `DLGSPLIT` (Zeilen mit C64-Satz). Neue `!ifdef`-Namen in `flags` (build.go) eintragen, nicht nur als Konstante.
+- Schrift: `SysCharset` = C64-Satz mit den Zeichen 0–63 der Karte (auch invers); `reserveFont` räumt alte Projekte um (Dateiversion 4).
+- Multicolor-Vorlagen: `demo_multi.go`.
 - Exportierter Quelltext: keine Labels wie `shx`/`shy`, das sind illegale Opcodes (`TestACME`).
 
 ## Oberfläche (`internal/app`)
-`heropanel.go` (Posen, Bewegung), `gameCharProps` (Eigenschaften), `templates.go`. Softscrolling ist entfernt. Tutorial: `tutorial.go` (Fenster, aus TopDownGM), `tutsteps.go` (Schritte), Level in `game/tutorial.go` (`TutorialStart` → `Tutorial`); „Zeig es mir“ kopiert aus dem fertigen Level. Neue Texte in `i18n/en.txt` und `de.txt` ab Nummer 3400; Texte mit Zahlen nicht mit `T()` um die Vorlage, wenn sie danach gezeichnet werden.
+`heropanel.go` (Posen, Bewegung), `gameCharProps` (Eigenschaften), `templates.go`. Softscrolling ist entfernt. Tutorial: `tutorial.go` (Fenster, aus TopDownGM), `tutsteps.go` (Schritte), Level in `game/tutorial.go` (`TutorialStart` → `Tutorial`); „Zeig es mir“ kopiert aus dem fertigen Level. Neue Texte in `i18n/en.txt` und `de.txt` ab Nummer 3400; `T()` übersetzt auch Vorlagen mit %d. Neue Dateien: `mapblocks.go` (Farben, Blöcke), `doorpanel.go`, `petarea.go` (PETSCII-Bereich, Dialog-Panel), `sprtest.go`, `speedpanel.go`.
 
 ## Befehle
 `go test ./internal/...` (`SHOTS=<ordner>` schreibt Bilder), `DIST=/tmp/x tools/build-jumprun.sh`, `python3 tools/genicon.py`, `python3 tools/i18ncheck.py internal/app/i18n/de.txt`.
