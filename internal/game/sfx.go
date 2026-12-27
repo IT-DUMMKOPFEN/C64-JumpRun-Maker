@@ -36,7 +36,7 @@ var SoundLibrary = []Sound{
 }
 
 // default sound of each event (index into SoundLibrary)
-var defaultSound = [SndEvents]int{0, 3, 2, 12, 10, 4, 5, 6, 7, 8, 9, 11, -1, -1}
+var defaultSound = [SndEvents]int{0, 3, 2, 12, 10, 4, 5, 6, 7, 8, 9, 11, -1, -1, 8, 12, 9, 2, 7}
 
 // sfxTables: the sounds used by the game as tables (sound n = index into these tables).
 func sfxTables(used []Sound) string {

@@ -148,6 +148,19 @@ func (a *App) gameMovement(x, y, w int) int {
 	if h.Control == game.CtrlShoot {
 		y = a.heroNum(x, y, w, "ge_mrate", "Frames per shot", &h.FireRate, 2, 60, "Holding fire shoots again after so many frames (50 = 1 second)", nil)
 	}
+	if v := u.Checkbox("ge_gren", gfx.Rect{X: x, Y: y + 2, W: w, H: 20}, "Throws grenades (space or second button)", h.Grenades); v != h.Grenades {
+		e.push()
+		h.Grenades = v
+	}
+	y += 28
+	if h.Grenades {
+		y = a.heroNum(x, y, w, "ge_gst", "At the start", &h.GrenStart, 0, 99, "Grenades at the start of the game", nil)
+		y = a.heroNum(x, y, w, "ge_gad", "In a pickup", &h.GrenAdd, 1, 99, "The action “Grenades” on the map gives so many", nil)
+		y = a.heroNum(x, y, w, "ge_gth", "Throw", &h.Throw, 4, 32, "How hard: pixels per frame", px)
+		y = a.heroNum(x, y, w, "ge_gfu", "Explodes after", &h.GrenFuse, 15, 200, "Frames (50 = 1 second); touching an enemy explodes it at once", nil)
+		y = a.heroNum(x, y, w, "ge_ghi", "Hits", &h.GrenHits, 1, 100, "So many hits the explosion counts for every enemy near it", nil)
+		y = a.heroNum(x, y, w, "ge_gra", "Range", &h.GrenRange, 8, 80, "Pixels around the explosion", nil)
+	}
 	y = a.panelText(x, y+2, w, "A fall from high up:", true)
 	radio("ge_fall", game.FallNames[:], &h.FallMode)
 	if h.FallMode != game.FallNothing {

@@ -1,4 +1,4 @@
-**C64 JumpRun Maker** – a jump and run maker for the Commodore 64 (first test version): rooms with platforms and ladders, a figure of one or two sprites that runs, jumps, climbs, ducks, crawls and shoots, all editors built in, test in the built-in C64, export as PRG and ACME source. All changes: CHANGELOG.txt.
+**C64 JumpRun Maker** – a jump and run maker for the Commodore 64 (test version). New in 0.2: grenades, enemies on the ground that notice and follow the player, enemies of two sprites. Rooms with platforms and ladders, a figure of one or two sprites that runs, jumps, climbs, ducks, crawls and shoots; all editors built in, test in the built-in C64, export as PRG and ACME source. All changes: CHANGELOG.txt.
 
 | File | System |
 |---|---|

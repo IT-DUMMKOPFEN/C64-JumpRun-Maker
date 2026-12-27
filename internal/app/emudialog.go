@@ -15,16 +15,17 @@ import (
 
 // emuDialog runs a C64 program in the small emulator; the cursor keys are the joystick.
 type emuDialog struct {
-	m       *c64emu.Machine
-	last    time.Time
-	joyLeft int // frames the joystick stays pushed after a short press
-	tap     byte
-	title   string
-	game    bool
-	hint    string
-	sid     *sid.Chip
-	pcm     []int16
-	proj    *game.Project // the game tested (walls and deadly cells over the picture)
+	m         *c64emu.Machine
+	last      time.Time
+	joyLeft   int // frames the joystick stays pushed after a short press
+	tap       byte
+	spaceLeft int // the same for the space key (a game: throws a grenade)
+	title     string
+	game      bool
+	hint      string
+	sid       *sid.Chip
+	pcm       []int16
+	proj      *game.Project // the game tested (walls and deadly cells over the picture)
 }
 
 func (d *emuDialog) Title() string {
@@ -44,6 +45,7 @@ func (d *emuDialog) Key(a *App, k KeyEvent) {
 	}
 	if k.Key == KeySpace {
 		d.m.Space = true
+		d.spaceLeft = 4
 	}
 	if k.Key == 'M' && !k.Mods.Ctrl {
 		a.set.Mute = !a.set.Mute
@@ -78,6 +80,10 @@ func (d *emuDialog) Draw(a *App, r gfx.Rect) {
 	d.m.Fire = a.in.Mods.Ctrl || a.in.Held[KeyEnter]
 	for i := 0; i < n; i++ {
 		joy := held
+		if d.game {
+			d.m.Space = a.in.Space || d.spaceLeft > 0
+			d.spaceLeft = max(0, d.spaceLeft-1)
+		}
 		if d.joyLeft > 0 {
 			joy |= d.tap
 			d.joyLeft--

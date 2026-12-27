@@ -451,6 +451,7 @@ func gameDropMissingSprites(p *game.Project) {
 		for d := range ac.Frames {
 			for k := range ac.Frames[d] {
 				fix(&ac.Frames[d][k])
+				fix(&ac.Second[d][k])
 			}
 		}
 	}
@@ -459,6 +460,8 @@ func gameDropMissingSprites(p *game.Project) {
 	}
 	for k := range p.EShot.Frames {
 		fix(&p.EShot.Frames[k])
+		fix(&p.Grenade.Frames[k])
+		fix(&p.Blast.Frames[k])
 	}
 }
 

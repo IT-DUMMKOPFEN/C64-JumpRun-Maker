@@ -42,6 +42,7 @@ type Machine struct {
 	DD00     byte
 	Space    bool    // space key held
 	Keys     [8]byte // keys held: a bit per row for each keyboard column
+	Fire2    bool    // second fire button (POT X)
 	Fire     bool    // fire button of the joystick in port 2 held
 	Joy      byte    // directions of the joystick in port 2 held: bit 0 up, 1 down, 2 left, 3 right
 	Pixels   []byte  // ScreenW × ScreenH colour indexes of the last drawn lines
@@ -204,6 +205,15 @@ func (m *Machine) peek(a uint16) byte {
 			}
 			return m.VIC[r]
 		case a < 0xD800:
+			switch a & 0x1F {
+			case 0x19: // POT X: the second fire button of the joystick in port 2
+				if m.Fire2 {
+					return 0
+				}
+				return 0xFF
+			case 0x1A:
+				return 0xFF
+			}
 			return 0
 		case a < 0xDC00:
 			return m.Color[a&0x3FF] | 0xF0

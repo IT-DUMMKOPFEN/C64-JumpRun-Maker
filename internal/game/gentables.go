@@ -17,6 +17,7 @@ type sref struct {
 // typeInfo: what the engine needs of an object type
 type typeInfo struct {
 	frames           [36]int // pointer per direction and phase
+	second           [36]int // … of the second sprite
 	x0, x1, y0, y1   int     // box in sprite pixels
 	speed, hits, dmg int
 	points           int
@@ -36,6 +37,8 @@ func (g *gen) addSprite(r sref) int {
 		s = g.p.Sprites[r.idx]
 	case r.idx == -1:
 		s = shape(6, false, 1) // player
+	case r.idx == -4:
+		s = shape(9, false, 7) // explosion
 	case r.idx == -2:
 		s = shape(6, false, 2) // enemy
 	default:
@@ -74,6 +77,38 @@ func shape(r int, multi bool, col byte) c64.Sprite {
 		}
 	}
 	return s
+}
+
+// enemyFrames: the sprites of an enemy: the first and – for the big ones – the second one. A long
+// figure that is mirrored has its halves the other way round.
+func (g *gen) enemyFrames(a *Actor) (first, second [36]int) {
+	if a.Size == SizeOne {
+		return g.actorFrames(a, -2), second
+	}
+	b := *a
+	b.Frames = a.Second
+	if a.Size == SizeLong && a.Mirror {
+		empty := func(d int) bool {
+			for _, f := range append(a.Frames[d][:], a.Second[d][:]...) {
+				if f >= 0 {
+					return false
+				}
+			}
+			return true
+		}
+		swap := [Dirs]bool{}
+		for _, d := range []int{DirLeft, DirUpLeft, DirDownLeft} {
+			swap[d] = empty(d)
+		}
+		f, s := g.actorFrames(a, -2), g.actorFrames(&b, -2)
+		for i := range f {
+			if swap[i/4] {
+				f[i], s[i] = s[i], f[i]
+			}
+		}
+		return f, s
+	}
+	return g.actorFrames(a, -2), g.actorFrames(&b, -2)
 }
 
 // actorFrames: the sprites of each direction and phase (1 2 3 2), with fallbacks.
@@ -177,11 +212,15 @@ func (g *gen) sprites() error {
 	ts = append(ts, pl)
 	for i := range p.Enemies {
 		e := &p.Enemies[i]
-		ts = append(ts, typeInfo{frames: g.actorFrames(e, -2), speed: clamp(e.Speed, 1, 3), hits: clamp(e.Hits, 1, 255),
+		first, second := g.enemyFrames(e)
+		ts = append(ts, typeInfo{frames: first, second: second, speed: clamp(e.Speed, 1, 3), hits: clamp(e.Hits, 1, 255),
 			dmg: clamp(e.Damage, 0, 255), points: clamp(e.Points, 0, 9999), shoots: e.Shoots, boss: e.Boss, shots: clamp(e.Shots, 0, ShotKinds-1)})
 	}
 	ts = append(ts, typeInfo{frames: g.shotFrames(&p.Shot, -3), speed: clamp(p.Shot.Speed, 1, 7)})
 	ts = append(ts, typeInfo{frames: g.shotFrames(&p.EShot, -3), speed: clamp(p.EShot.Speed, 1, 7)})
+	if p.Hero.Grenades {
+		ts = append(ts, typeInfo{frames: g.shotFrames(&p.Grenade, -3), speed: 1}, typeInfo{frames: g.shotFrames(&p.Blast, -4), speed: 1})
+	}
 	if lim := g.p.MaxSpritesOf(); len(g.sprList) > lim {
 		return fmt.Errorf("the game uses %d sprites, there is room for %d", len(g.sprList), lim)
 	}
@@ -189,6 +228,19 @@ func (g *gen) sprites() error {
 		ts[i].x0, ts[i].x1, ts[i].y0, ts[i].y1 = g.box(ts[i].frames)
 	}
 	ts[0].x0, ts[0].x1, ts[0].y0, ts[0].y1 = 12-p.Hero.Width/2, 11+p.Hero.Width/2, 0, p.Hero.Height-1
+	for i := range p.Enemies { // two sprites: the box of both
+		e, t := &p.Enemies[i], &ts[i+1]
+		if e.Size == SizeOne {
+			continue
+		}
+		x0, x1, y0, y1 := g.box(t.second)
+		if e.Size == SizeTall {
+			y0, y1 = y0-21, y1-21
+		} else {
+			x0, x1 = x0+24, x1+24
+		}
+		t.x0, t.x1, t.y0, t.y1 = min(t.x0, x0), max(t.x1, x1), min(t.y0, y0), max(t.y1, y1)
+	}
 	typesCache = ts
 	g.rep.Sprites = len(g.sprList)
 	return nil
@@ -247,6 +299,8 @@ hb%[2]d     lda t0
         iny
         cpy #%[3]d
         bne hb%[2]d`, n*8, i, n)
+		case FieldGren:
+			w("        lda grenn\n        jsr dec2")
 		case FieldLives:
 			w("        lda lives\n        jsr dec2")
 		case FieldScore:
@@ -431,7 +485,9 @@ func (g *gen) tables(w func(string, ...any), starts, goals map[int]*Action) {
 	put("tcyo", col(func(t typeInfo) int { return (t.y0 + t.y1) / 2 }))
 	const hwDiv = 4 // the centres: x / 2
 	put("thw", col(func(t typeInfo) int { return max(1, (t.x1-t.x0+1)/hwDiv) }))
-	put("thh", col(func(t typeInfo) int { return max(1, (t.y1-t.y0+1)/2) }))
+	half := col(func(t typeInfo) int { return max(1, (t.y1-t.y0+1)/2) })
+	half[6] = max(6, half[6]) // the player's shots also hit low enemies in front of a tall figure
+	put("thh", half)
 	var tex, tey []int
 	for _, t := range ts {
 		for i := 0; i < 4; i++ {
@@ -449,6 +505,17 @@ func (g *gen) tables(w func(string, ...any), starts, goals map[int]*Action) {
 	}
 	w("tfl     !byte %s", strings.Join(fl, ","))
 	w("tfh     !byte %s", strings.Join(fh, ","))
+	fl, fh = nil, nil
+	for i, t := range ts {
+		if i < 1 || i > len(p.Enemies) || p.Enemies[i-1].Size == SizeOne {
+			fl, fh = append(fl, "0"), append(fh, "0")
+			continue
+		}
+		put(fmt.Sprintf("tfs%d", i), t.second[:])
+		fl, fh = append(fl, fmt.Sprintf("<tfs%d", i)), append(fh, fmt.Sprintf(">tfs%d", i))
+	}
+	w("tf2l    !byte %s", strings.Join(fl, ","))
+	w("tf2h    !byte %s", strings.Join(fh, ","))
 	var sc, sm []int
 	for _, s := range g.sprList {
 		sc = append(sc, int(s.Color&15))
@@ -649,7 +716,7 @@ func (g *gen) data(w func(string, ...any)) {
 	pickup := 0
 	pickIDs := map[[2]int]int{}
 	for _, a := range p.Actions {
-		if a.Kind == ActEnergy || a.Kind == ActLife || a.Kind == ActKey || a.Kind == ActLock {
+		if a.Kind == ActEnergy || a.Kind == ActLife || a.Kind == ActGren || a.Kind == ActKey || a.Kind == ActLock {
 			pickIDs[[2]int{a.X, a.Y}] = pickup & 255
 			pickup++
 		}
@@ -690,18 +757,22 @@ func (g *gen) data(w func(string, ...any)) {
 			}
 			nn, tg := a.N, a.Target
 			switch a.Kind {
-			case ActEnergy, ActLife:
+			case ActEnergy, ActLife, ActGren:
 				nn = pickIDs[[2]int{a.X, a.Y}]
 			case ActKey, ActLock: // number of the pickup; the colour behind it
 				nn, tg = pickIDs[[2]int{a.X, a.Y}], clamp(a.N, 1, 3)
 			case ActSwitch, ActGate:
 				nn = clamp(a.N, 1, MaxSwitch)
 			}
-			ai := a.AI & 7
+			sp := 0
 			if a.Kind == ActEnemy {
-				ai |= clamp(a.Speed, 0, MaxEnemySpeed) << 3 // own speed in 1/4 pixels (0: the type's)
+				tg = clamp(a.AI, 0, AIs-1)
+				if a.Mortal {
+					tg |= 128
+				}
+				sp = clamp(a.Speed, 0, MaxEnemySpeed) // own speed in 1/4 pixels (0: the type's)
 			}
-			acts = append(acts, byte(x), byte(y), byte(a.Kind), byte(nn), byte(tg), byte(a.Enemy), byte(ai))
+			acts = append(acts, byte(x), byte(y), byte(a.Kind), byte(nn), byte(tg), byte(a.Enemy), byte(sp))
 			n++
 		}
 		if n > maxActs {

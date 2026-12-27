@@ -83,7 +83,7 @@ func (a *App) gameLeft(x, y, w int) int {
 			num("Enemy type", &en, 1, 5, "Which of the 5 enemy types (sprites, speed, hits)")
 			target.Enemy = en - 1
 			y = a.panelText(x, y, w, "Behaviour:", true)
-			for ai := 0; ai < game.AIs; ai++ {
+			for _, ai := range game.AIOrder {
 				if u.Radio("ge_ai"+itoa(ai), gfx.Rect{X: x, Y: y, W: w, H: 20}, game.AINames[ai], target.AI == ai) && target.AI != ai {
 					if target != &e.tpl {
 						e.push()
@@ -94,6 +94,13 @@ func (a *App) gameLeft(x, y, w int) int {
 			}
 			if target.AI == game.AIStory {
 				num("Story point", &target.N, 1, 100, "Touching the figure works like this story point (and shows its dialog)")
+				if v := u.Checkbox("ge_mortal", gfx.Rect{X: x, Y: y, W: w, H: 20}, "Can be shot", target.Mortal); v != target.Mortal {
+					if target != &e.tpl {
+						e.push()
+					}
+					target.Mortal = v
+				}
+				y += 26
 			} else {
 				// own speed: 0 = the speed of the type, else 1/4 … 4 pixels per frame
 				m.TextL(font.UI, gfx.Rect{X: x, Y: y, W: 110, H: 22}, "Speed", th.Text)
@@ -126,6 +133,8 @@ func (a *App) gameLeft(x, y, w int) int {
 			y = a.panelText(x, y, w, "Nothing for this cell only: a secret passage through a wall, for example.", true)
 		case game.ActEnergy:
 			y = a.panelText(x, y, w, "Gives energy and vanishes (the character that replaces it: right, “Pickups and doors”).", true)
+		case game.ActGren:
+			y = a.panelText(x, y, w, "Gives grenades (how many: right, “Player: controls and movement”) and vanishes like extra energy.", true)
 		case game.ActLife:
 			y = a.panelText(x, y, w, "Gives a life and vanishes.", true)
 		case game.ActKey, game.ActLock:
@@ -425,7 +434,7 @@ func (a *App) gameRight(x, y, w int) int {
 		y += a.toolPalette("ge_smc2", x, y, w, int(p.SprMC2), func(v int) { e.push(); p.SprMC2 = byte(v) }) + 6
 	}
 	if y, open = a.edSection("ge.Figures", "Player, enemies, shots", y, 0); open {
-		names := []string{"Player", "Enemy 1", "Enemy 2", "Enemy 3", "Enemy 4", "Enemy 5", "Shot", "Enemy shot"}
+		names := []string{"Player", "Enemy 1", "Enemy 2", "Enemy 3", "Enemy 4", "Enemy 5", "Shot", "Enemy shot", "Grenade", "Explosion"}
 		cw := w / 4
 		for i, n := range names {
 			r := gfx.Rect{X: x + (i%4)*cw, Y: y + (i/4)*24, W: cw - 2, H: 22}
@@ -436,13 +445,17 @@ func (a *App) gameRight(x, y, w int) int {
 				label = "Shot"
 			} else if i == 7 {
 				label = "E-shot"
+			} else if i == 8 {
+				label = "Grenade"
+			} else if i == 9 {
+				label = "Blast"
 			}
 			if u.ButtonEx("ge_fig"+itoa(i), r, label, e.figure == i, true) {
 				e.figure, e.slotPend = i, ""
 			}
 			u.Tip("ge_fig"+itoa(i), r, n)
 		}
-		y += 52
+		y += 76
 		y = a.panelText(x, y, w, "Click a sprite, then a place below (or a place first, then a sprite). Right click empties a place.", true)
 		y = a.gameSpritePicker(x, y, w)
 		y = a.gameFigure(x, y, w)
@@ -621,6 +634,10 @@ func (a *App) gameFigure(x, y, w int) int {
 		sh := &p.Shot
 		if e.figure == 7 {
 			sh = &p.EShot
+		} else if e.figure == 8 {
+			sh = &p.Grenade
+		} else if e.figure == 9 {
+			sh = &p.Blast
 		}
 		y = a.panelText(x, y, w, "Up to 4 sprites, played in a loop:", true)
 		for k := 0; k < 4; k++ {
@@ -628,6 +645,9 @@ func (a *App) gameFigure(x, y, w int) int {
 			a.gameSlot(r, &sh.Frames[k], "ge_shf"+itoa(k))
 		}
 		y += 52
+		if e.figure >= 8 {
+			return a.panelText(x, y, w, "Grenades are switched on under “Player: controls and movement”.", true)
+		}
 		m.TextL(font.UI, gfx.Rect{X: x, Y: y, W: 120, H: 22}, "Speed", th.Text)
 		if v := u.Spinner("ge_shs", gfx.Rect{X: x + 122, Y: y, W: w - 122, H: 22}, sh.Speed, 1, 7, 1, ""); v != sh.Speed {
 			e.push()
@@ -650,16 +670,47 @@ func (a *App) gameFigure(x, y, w int) int {
 		e.dirty = true
 	}
 	y += 30
-	y = a.panelText(x, y, w, "Sprites per direction (3 frames: 1 2 3 2). Empty: taken from another direction.", true)
-	for d := 0; d < game.Dirs; d++ {
+	bw := (w - 8) / 3
+	for i, n := range game.SizeNames {
+		r := gfx.Rect{X: x + i*(bw+4), Y: y, W: bw, H: 24}
+		if u.ButtonEx("ge_esz"+itoa(i), r, n, ac.Size == i, true) && ac.Size != i {
+			e.push()
+			ac.Size = i
+		}
+	}
+	y += 30
+	switch ac.Size {
+	case game.SizeTall:
+		y = a.panelText(x, y, w, "Two sprites on top of each other: the first row is the upper one, the second row the lower one.", true)
+	case game.SizeLong:
+		y = a.panelText(x, y, w, "Two sprites side by side, looking to the right: the first row is the rear, the second row the front.", true)
+	}
+	y = a.panelText(x, y, w, "Sprites per direction (3 frames: 1 2 3 2). Empty: taken from another direction. On the ground he only needs “Right”.", true)
+	dirs := []int{game.DirRight, game.DirLeft, game.DirStand}
+	if e.allDirs {
+		dirs = append(dirs, game.DirUp, game.DirUpRight, game.DirDownRight, game.DirDown, game.DirDownLeft, game.DirUpLeft)
+	}
+	for _, d := range dirs {
 		m.TextL(font.UI, gfx.Rect{X: x, Y: y, W: 90, H: 46}, game.DirNames[d], th.Text)
 		lx := x + max(70, w-3*54)
-		for k := 0; k < 3; k++ {
-			r := gfx.Rect{X: lx + k*54, Y: y, W: 52, H: 46}
-			a.gameSlot(r, &ac.Frames[d][k], fmt.Sprintf("ge_sl%d_%d", d, k))
+		row := func(id string, f *game.Frames) {
+			for k := range f {
+				r := gfx.Rect{X: lx + k*54, Y: y, W: 52, H: 46}
+				a.gameSlot(r, &f[k], fmt.Sprintf("%s%d_%d", id, d, k))
+			}
+			y += 48
 		}
-		y += 50
+		if ac.Size == game.SizeTall { // as they stand on the screen: the upper one first
+			row("ge_sm", &ac.Second[d])
+		}
+		row("ge_sl", &ac.Frames[d])
+		if ac.Size == game.SizeLong {
+			row("ge_sm", &ac.Second[d])
+		}
+		y += 4
 	}
+	e.allDirs = u.Checkbox("ge_alldirs", gfx.Rect{X: x, Y: y, W: w, H: 20}, "All 8 directions (for flying enemies)", e.allDirs)
+	y += 24
 	if v := u.Checkbox("ge_mirror", gfx.Rect{X: x, Y: y, W: w, H: 20}, "Left directions: mirror the right ones", ac.Mirror); v != ac.Mirror {
 		e.push()
 		ac.Mirror = v
@@ -674,6 +725,22 @@ func (a *App) gameFigure(x, y, w int) int {
 		y += 26
 	}
 	num("ge_fspd", "Speed", &ac.Speed, 1, 3)
+	y = a.panelText(x, y+2, w, "On the ground (guard and sentry):", true)
+	chars := func(v int) string { return fmt.Sprintf(T("%d characters"), v) }
+	y = a.heroNum(x, y, w, "ge_esight", "Sees as far as", &ac.Sight, 1, 40, "He notices the player in front of him, at about the same height, with no wall between them", chars)
+	y = a.heroNum(x, y, w, "ge_emem", "Follows for", &ac.Memory, 1, 20, "So many seconds after he has seen the player last", func(v int) string { return fmt.Sprintf(T("%d seconds"), v) })
+	y = a.heroNum(x, y, w, "ge_erush", "Speed while following", &ac.Rush, 1, 16, "Pixels per frame", speedText)
+	y = a.heroNum(x, y, w, "ge_ejump", "Jumps", &ac.Jump, 0, 8, "Over steps and gaps while he follows the player", func(v int) string {
+		if v == 0 {
+			return T("not at all")
+		}
+		return chars(v)
+	})
+	if v := u.Checkbox("ge_edrop", gfx.Rect{X: x, Y: y, W: w, H: 20}, "Follows over edges (falls down)", ac.Drop); v != ac.Drop {
+		e.push()
+		ac.Drop = v
+	}
+	y += 28
 	if e.figure > 0 {
 		num("ge_fhits", "Hits needed", &ac.Hits, 1, 50)
 		num("ge_fdmg", "Damage", &ac.Damage, 0, 255)

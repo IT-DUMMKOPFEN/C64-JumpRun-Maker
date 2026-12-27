@@ -40,7 +40,8 @@ const (
 	ActThru   = 15 // carries from above, open from below
 	ActLadder = 16 // a ladder
 	ActAir    = 17 // nothing, whatever its character is
-	ActKinds  = 18
+	ActGren   = 18 // grenades to pick up
+	ActKinds  = 19
 )
 
 // IsCell: kinds that only say what a cell is (instead of the property of its character).
@@ -53,7 +54,7 @@ func IsCell(kind int) bool {
 }
 
 // ActNames for the editor.
-var ActNames = [ActKinds]string{"Nothing", "Wall", "Death", "Start", "Goal", "Enemy", "Story point", "Door", "Extra energy", "Extra life", "Key", "Locked door", "Switch", "Gate", "Save point", "Platform", "Ladder", "Air"}
+var ActNames = [ActKinds]string{"Nothing", "Wall", "Death", "Start", "Goal", "Enemy", "Story point", "Door", "Extra energy", "Extra life", "Key", "Locked door", "Switch", "Gate", "Save point", "Platform", "Ladder", "Air", "Grenades"}
 
 // KeyNames: the colours of the keys (N of a key or a locked door).
 var KeyNames = [4]string{"", "Red", "Blue", "Yellow"}
@@ -73,11 +74,21 @@ const (
 	AIStory   = 4 // stands; touching it shows a dialog
 	AIPatrolH = 5 // walks left and right, turns at walls
 	AIPatrolV = 6 // walks up and down, turns at walls
-	AIs       = 7
+	AIWalk    = 7 // on the ground: to and fro
+	AIGuard   = 8 // on the ground: to and fro, notices the player and follows him
+	AISentry  = 9 // on the ground: stands, notices the player, follows him, goes back
+	AIs       = 10
 )
 
 // AINames for the editor.
-var AINames = [AIs]string{"Chase the player", "Walk at random", "Walk and wait", "Flee from the player", "Story (dialog)", "Patrol left / right", "Patrol up / down"}
+var AINames = [AIs]string{"Flies after the player", "Flies at random", "Flies and waits", "Flies from the player", "Stands there (dialog)", "Flies left / right", "Flies up / down",
+	"Walks to and fro", "Guard: notices you, follows", "Sentry: stands, notices you"}
+
+// AIOrder: the order in the editor (the ones on the ground first).
+var AIOrder = [AIs]int{AIWalk, AIGuard, AISentry, AIStory, AIPatrolH, AIPatrolV, AIRandom, AIWait, AIChase, AIFlee}
+
+// IsGround: enemies with gravity.
+func IsGround(ai int) bool { return ai >= AIWalk && ai < AIs }
 
 // Directions of the sprite sets: the 8 directions and standing.
 const (
@@ -98,14 +109,15 @@ var DirNames = [Dirs]string{"Up", "Up right", "Right", "Down right", "Down", "Do
 
 // Action is one cell of the action layer.
 type Action struct {
-	X      int `json:"x"`
-	Y      int `json:"y"`
-	Kind   int `json:"kind"`
-	N      int `json:"n,omitempty"`      // story / door: story point; start / goal: number
-	Target int `json:"target,omitempty"` // goal: start it leads to; start: goal it leads back to
-	Enemy  int `json:"enemy,omitempty"`  // enemy type 0..4
-	AI     int `json:"ai,omitempty"`
-	Speed  int `json:"speed,omitempty"` // enemy: own speed in 1/4 pixels per frame (0: the speed of its type)
+	X      int  `json:"x"`
+	Y      int  `json:"y"`
+	Kind   int  `json:"kind"`
+	N      int  `json:"n,omitempty"`      // story / door: story point; start / goal: number
+	Target int  `json:"target,omitempty"` // goal: start it leads to; start: goal it leads back to
+	Enemy  int  `json:"enemy,omitempty"`  // enemy type 0..4
+	AI     int  `json:"ai,omitempty"`
+	Mortal bool `json:"mortal,omitempty"` // a figure that stands there: can be shot
+	Speed  int  `json:"speed,omitempty"`  // enemy: own speed in 1/4 pixels per frame (0: the speed of its type)
 }
 
 // MaxEnemySpeed: the fastest own speed of an enemy (in 1/4 pixels per frame: 4 pixels).
@@ -125,8 +137,26 @@ type Actor struct {
 	Points int          `json:"points"`          // enemies: score
 	Shoots bool         `json:"shoots"`          // enemies: shoots at the player
 	Shots  int          `json:"shots,omitempty"` // enemies: shot pattern (ShotAimed …)
+	Size   int          `json:"size,omitempty"`  // enemies: SizeOne, SizeTall, SizeLong
+	Second [Dirs]Frames `json:"second"`          // the second sprite: above the first, or in front of it
+	Sight  int          `json:"sight"`           // on the ground: sees the player so many characters far
+	Memory int          `json:"memory"`          // … follows him so many seconds after seeing him
+	Rush   int          `json:"rush"`            // … so fast (1/4 pixels per frame)
+	Jump   int          `json:"jump"`            // … jumps so many characters high (0: not)
+	Drop   bool         `json:"drop,omitempty"`  // … follows him over edges
 	Boss   bool         `json:"boss,omitempty"`  // enemies: with half its hits left it gets faster and shoots more
 }
+
+// Sizes of enemies.
+const (
+	SizeOne  = 0
+	SizeTall = 1 // two sprites on top of each other
+	SizeLong = 2 // two sprites side by side
+	Sizes    = 3
+)
+
+// SizeNames for the editor.
+var SizeNames = [Sizes]string{"1 sprite", "2 high", "2 long"}
 
 // Shot patterns of enemies.
 const (
@@ -162,11 +192,12 @@ const (
 	FieldStory  = 3 // 3 digits
 	FieldHearts = 4 // a heart per life
 	FieldKeys   = 5 // the keys held (3 places: red, blue, yellow)
-	FieldKinds  = 6
+	FieldGren   = 6 // grenades (2 digits)
+	FieldKinds  = 7
 )
 
 // FieldNames for the editor.
-var FieldNames = [FieldKinds]string{"Energy bar", "Lives (number)", "Score", "Story point", "Lives (hearts)", "Keys"}
+var FieldNames = [FieldKinds]string{"Energy bar", "Lives (number)", "Score", "Story point", "Lives (hearts)", "Keys", "Grenades"}
 
 // HUD: position, its characters and colours, and the fields.
 type HUD struct {
@@ -204,11 +235,14 @@ const (
 	SndEnemyWalk // enemies walk (repeated)
 	SndJump      // the player jumps
 	SndLand      // … lands after a fall
+	SndThrow     // … throws a grenade
+	SndBoom      // it explodes
+	SndAlert     // an enemy notices the player
 	SndEvents
 )
 
 // SoundEventNames for the editor.
-var SoundEventNames = [SndEvents]string{"Shot", "Enemy hit", "Enemy defeated", "Player hit", "Player loses a life", "Extra energy", "Extra life", "Door opens", "Story point", "Next dialog page", "Next section", "Goal", "Player walks", "Enemy walks", "Player jumps", "Player lands"}
+var SoundEventNames = [SndEvents]string{"Shot", "Enemy hit", "Enemy defeated", "Player hit", "Player loses a life", "Extra energy", "Extra life", "Door opens", "Story point", "Next dialog page", "Next section", "Goal", "Player walks", "Enemy walks", "Player jumps", "Player lands", "Grenade thrown", "Explosion", "Enemy notices the player"}
 
 // Project is a game.
 type Project struct {
@@ -225,6 +259,8 @@ type Project struct {
 	Enemies [5]Actor     `json:"enemies"`
 	Shot    Shot         `json:"shot"`
 	EShot   Shot         `json:"enemyShot"`
+	Grenade Shot         `json:"grenade"`
+	Blast   Shot         `json:"blast"`
 	Story   []string     `json:"story"` // dialog of story point 1..100 (index 0 = 1)
 	HUD     HUD          `json:"hud"`
 	// pickups and doors: the character (and colour) that replaces them
@@ -255,6 +291,9 @@ type Project struct {
 
 const formatName = "c64jumprun-game"
 
+// fileVersion: 2 has the sounds of the grenades.
+const fileVersion = 2
+
 // New: an empty game with a small map.
 // NewMode makes an empty game in hires or multicolour (fixed for the game).
 func NewMode(multi bool) *Project {
@@ -275,7 +314,7 @@ func NewGame(multi bool, hudPos, roomsX, roomsY int) *Project {
 }
 
 func New() *Project {
-	p := &Project{Format: formatName, Version: 1, Map: charmap.New(80, 40, 1, 1), SprMC1: 11, SprMC2: 12,
+	p := &Project{Format: formatName, Version: fileVersion, Map: charmap.New(80, 40, 1, 1), SprMC1: 11, SprMC2: 12,
 		Lives: 3, Energy: 64, EnergyAmount: 16, Border: 0, BG: 0, Title: "MY C64 GAME",
 		EnergyChar: 32, LifeChar: 32, DoorChar: 32}
 	p.Map.Empty = 32
@@ -285,14 +324,16 @@ func New() *Project {
 	none := Frames{-1, -1, -1}
 	p.Hero = NewHero()
 	for i := range p.Enemies {
-		e := Actor{Name: fmt.Sprintf("Enemy %d", i+1), Speed: 1, Hits: 1, Damage: 8, Points: 100}
+		e := Actor{Name: fmt.Sprintf("Enemy %d", i+1), Speed: 1, Hits: 1, Damage: 8, Points: 100, Sight: 12, Memory: 3, Rush: 6, Jump: 4}
 		for d := range e.Frames {
-			e.Frames[d] = none
+			e.Frames[d], e.Second[d] = none, none
 		}
 		p.Enemies[i] = e
 	}
 	p.Shot = Shot{Frames: [4]int{-1, -1, -1, -1}, Speed: 4}
 	p.EShot = Shot{Frames: [4]int{-1, -1, -1, -1}, Speed: 2}
+	p.Grenade = Shot{Frames: [4]int{-1, -1, -1, -1}, Speed: 1}
+	p.Blast = Shot{Frames: [4]int{-1, -1, -1, -1}, Speed: 1}
 	p.Story = make([]string, 100)
 	for i := range p.Sounds {
 		p.Sounds[i] = defaultSound[i]
@@ -459,6 +500,12 @@ func Load(data []byte) (*Project, error) {
 		p.HUD.Pos = -1
 		p.SetHUDPos(pos)
 	}
+	if p.Version < 2 {
+		for e := SndThrow; e < SndEvents; e++ {
+			p.Sounds[e] = defaultSound[e]
+		}
+	}
+	p.Version = fileVersion
 	p.Hero.fix()
 	p.fixEdges()
 	return p, nil

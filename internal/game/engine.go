@@ -88,18 +88,9 @@ odmg    = oact+224
 ostory  = oact+240
 ocx     = $bd20         ; centre x / 2
 ocy     = $bd30         ; centre y (+ 32)
-vy      = $bd40         ; sprite list: y and object
-vo      = $bd50
 evline  = $bd60         ; event lists: 2 × 32
 evtype  = $bda0
 evarg   = $bde0
-spry     = $be20         ; sprite shadows: 2 × 16
-sprx     = $be40
-shxh    = $be60
-shp     = $be80
-shc     = $bea0
-shm     = $bec0
-shh     = $bee0
 shn     = $bf00         ; 2: sprites in each shadow
 ospd    = $bf10         ; speed of each object in 1/4 pixels per frame
 oacc    = $bf20         ; quarter pixels left over
@@ -235,6 +226,12 @@ newgame lda #LIVES0
         sta rcp
         sta rrok
         sta pside
+        sta gthr
+        lda #1                  ; (a key held now does not throw)
+        sta gkey
+        lda #GSTART
+        sta grenn
+        lda #0
         sta dlgq
         jsr aninit
         lda cursong             ; the tune of the start
@@ -925,13 +922,15 @@ dsloop  lda k
         cmp #ACTDOOR
         beq dsdoor
         cmp #ACTENERGY
-        beq dspick
+        beq dspj
         cmp #ACTLIFE
-        beq dspick
+        beq dspj
         cmp #ACTENEMY
         beq dsnext
         cmp #ACTKEY
-        beq dspick
+        beq dspj
+        cmp #ACTGREN
+        beq dspj
         cmp #ACTLOCK
         beq dslock
         cmp #ACTGATE
@@ -951,6 +950,7 @@ dsnext  inc k
         bcc +
         inc p2+1
 +       jmp dsloop
+dspj    jmp dspick
 dsflag  ldx #<cfl
         ldy #>cfl
         jsr orcell
@@ -1146,15 +1146,13 @@ spl     lda cnt
         tay
         lda thits,y
         sta ohp,x
-        ldy #6                  ; behaviour (bits 0-2), own speed in 1/4 pixels (bits 3-7, 0: the type's)
+        ldy #4                  ; behaviour (bit 7: a story figure that can be shot)
         lda (p2),y
-        pha
-        and #7
+        sta emort,x
+        and #127
         sta oai,x
-        pla
-        lsr
-        lsr
-        lsr
+        ldy #6                  ; own speed in 1/4 pixels (0: the type's)
+        lda (p2),y
         bne +
         ldy otyp,x
         lda tspd,y
@@ -1177,9 +1175,12 @@ spl     lda cnt
         rol oxh,x
         asl oxl,x
         rol oxh,x
+        ldy otyp,x
         lda oxl,x
+        clc
+        adc #4
         sec
-        sbc #8
+        sbc tcxo,y
         sta oxl,x
         bcs +
         dec oxh,x
@@ -1201,6 +1202,23 @@ spl     lda cnt
         sta ost,x
         sta oanim,x
         sta ophase,x
+        sta eair,x
+        sta ealert,x
+        sta efy,x
+        lda oxl,x               ; his place; he looks to the player
+        sta ehxl,x
+        lda oxh,x
+        sta ehxh,x
+        lda px
+        sec
+        sbc oxl,x
+        lda px+1
+        sbc oxh,x
+        lda #0
+        bcs +
+        lda #1
++       sta eface,x
+        sta ehome,x
         inc k
 spn     dec cnt
         lda p2
@@ -1486,6 +1504,10 @@ acdo    cmp #ACTSTART
         beq acstory
         cmp #ACTENERGY
         beq acenergy
+        cmp #ACTGREN
+        bne +
+        jmp acgren
++
         cmp #ACTLIFE
         bne +
         jmp aclife
@@ -1551,6 +1573,25 @@ aclife  ldy #3
         sta hdirty
         lda #LCHR
         ldx #LCOL
+        jsr drawcell
+        lda #SNDLIFE
+        jmp sound
+; grenades
+acgren  ldy #3
+        lda (p2),y
+        jsr setconsumed
+        jsr clrcac
+        lda grenn
+        clc
+        adc #GADD
+        cmp #99
+        bcc +
+        lda #99
++       sta grenn
+        lda #1
+        sta hdirty
+        lda #ECHR
+        ldx #ECOL
         jsr drawcell
         lda #SNDLIFE
         jmp sound
@@ -1797,6 +1838,9 @@ enl     ldx cur
         lda #0
         sta ophase,x
         jmp ennext
++       cmp #AIWALK
+        bcc +
+        jmp egnd
 +       cmp #AICHASE
         beq enchase
         cmp #AIFLEE
@@ -2150,8 +2194,18 @@ rand    lda rnd
 ; ---- shots ---------------------------------------------------------------------
 shots   ldx #7
 shl     lda oact,x
-        beq shnext
-        stx cur
+        bne +
+        jmp shnext
++       stx cur
+!ifdef GRENADES
+        lda otyp,x
+        cmp #8
+        bcc +
+        jsr gstep
+        ldx cur
+        jmp shnext
++
+!endif
         lda odx,x               ; x += dx
         clc
         adc oxl,x
@@ -2329,34 +2383,45 @@ cpn     iny
         ldy #7
 csl     lda oact,y
         beq csn
+        lda otyp,y
+        cmp #9                  ; (an explosion has hit already)
+        beq csn
         ldx #1
 -       lda oact,x
         beq +
         lda oai,x
         cmp #AISTORY
-        beq +
-        jsr overlap
+        bne ++
+        lda emort,x
+        bpl +
+++      jsr overlap
         bcc +
+!ifdef GRENADES
+        lda otyp,y
+        cmp #8
+        bne ++
+        sty cur
+        tya
+        pha
+        jsr gboom
+        pla
+        tay
+        jmp csn
+++
+!endif
         lda #0
         sta oact,y
-        dec ohp,x
-        bne ++
-        lda #0
-        sta oact,x
-        lda otyp,x
-        jsr addscore
-        lda #SNDEDEAD
-        jsr sound
-        jmp csn
-++      lda #SNDEHIT
-        jsr sound
+        lda #1
+        jsr enhit
         jmp csn
 +       inx
         cpx #7
         bne -
 csn     iny
         cpy #10
-        bne csl
+        beq +
+        jmp csl
++
         rts
 
 ; the player loses a energy (unless just hurt)
@@ -2694,12 +2759,15 @@ incdp   inc dlgp
 sprites lda evbase
         eor #32
         sta wb
-        lsr
-        sta sb
+        beq +
+        lda #24
++       sta sb
         lda #0
         sta nvis
         lda dlg                 ; no sprites over a dialog
-        bne spsort
+        beq +
+        jmp spsort
++
         ldx #0
 spc     lda oact,x
         beq spn2
@@ -2712,50 +2780,83 @@ spc     lda oact,x
         lda invul
 +       and #4
         bne spn2
+++      lda #0
+        sta spart
+spcp    lda oy,x
+        ldy spart               ; the second sprite of a tall figure: above the first
+        beq +
+        ldy otyp,x
+        lda tp2,y
+        cmp #1
+        bne ++
+        lda oy,x
+        sec
+        sbc #21
+        jmp +
 ++      lda oy,x
-        clc
++       clc
         adc #SPYB
-        bcs spn2                ; below the picture
+        bcs spn1                ; below the picture
         cmp #SPBOT
-        bcs spn2
+        bcs spn1
 !ifdef HUDTOP
         cmp #SPTOP-20
-        bcc spn2
+        bcc spn1
 !endif
         ldy nvis
+        cpy #24
+        bcs spsort
         sta vy,y
+        lda spart               ; object, bit 7: its second sprite
+        lsr
         txa
-        sta vo,y
+        bcc +
+        ora #$80
++       sta vo,y
         inc nvis
+spn1    lda spart
+        bne spn2
+        cpx #0
+        beq spn2
+        cpx #7
+        bcs spn2
+        ldy otyp,x
+        lda tp2,y
+        beq spn2
+        inc spart
+        bne spcp
 spn2    inx
         cpx #NOBJ
-        bne spc
+        beq spsort
+        jmp spc
 spsort  ldx #1                  ; insertion sort by y
 --      cpx nvis
         bcs spout
         lda vy,x
+        cmp vy-1,x              ; in order already
+        bcs spsnx
         sta t0
         lda vo,x
         sta t1
         txa
         tay
--       cpy #0
+-       lda vo-1,y
+        sta vo,y
+        lda vy-1,y
+        sta vy,y
+        dey
         beq +
         lda vy-1,y
         cmp t0
-        bcc +
         beq +
-        sta vy,y
-        lda vo-1,y
-        sta vo,y
-        dey
-        jmp -
+        bcs -
 +       lda t0
         sta vy,y
         lda t1
         sta vo,y
-        inx
+spsnx   inx
         jmp --
+
 spout   ldx #0                  ; the shadow
 --      cpx nvis
         bne +
@@ -2772,6 +2873,12 @@ spout   ldx #0                  ; the shadow
         and #7
         sta shh,y
         lda vo,x
+        asl
+        lda #0
+        rol
+        sta spart
+        lda vo,x
+        and #$7f
         tax                     ; x: object
         sty t3
         lda pspr0               ; the player: his pose
@@ -2782,10 +2889,16 @@ spout   ldx #0                  ; the shadow
         beq sphave
         lda otyp,x              ; the sprite: frame table of the type + 4 * dir + phase
         tay
+        lda spart
+        bne +
         lda tfl,y
         sta p0
         lda tfh,y
-        sta p0+1
+        jmp ++
++       lda tf2l,y
+        sta p0
+        lda tf2h,y
+++      sta p0+1
         lda odir,x
         asl
         asl
@@ -2811,7 +2924,20 @@ sphave  ldy t3
         lda oxh,x
         adc #>SPX0
         sta t1
-        ldx k
+        lda spart               ; the second sprite of a long figure: beside the first
+        beq +
+        ldy otyp,x
+        lda tp2,y
+        ldy t3
+        cmp #2
+        bne +
+        lda sprx,y
+        clc
+        adc #24
+        sta sprx,y
+        bcc +
+        inc t1
++       ldx k
         lda shh,y
         tax
         lda t1
@@ -3004,8 +3130,9 @@ evcs
 ; the first 8 sprites that start above the field: a = 1 show, 0 hide them
 hidetop sta i2
         lda evbase
-        lsr
-        tay
+        beq +
+        lda #24
++       tay
         ldx #0
 -       cpx i1
         beq +
@@ -3095,8 +3222,9 @@ frame1  inc fflag
         lda #D16MAP
         sta $d016
         lda evbase
-        lsr
-        sta i0
+        beq +
+        lda #24
++       sta i0
         lda shn
         ldx i0
         beq +

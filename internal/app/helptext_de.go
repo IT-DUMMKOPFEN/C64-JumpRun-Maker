@@ -9,7 +9,7 @@ var helpDE = []helpTopic{
 
 Die Karte scrollt nicht: Das Spiel zeigt sie **Raum für Raum**. Verlässt die Figur einen Raum – zur Seite, über eine Leiter, durch ein Loch –, erscheint der Raum, der auf der Karte daneben liegt.
 
-> Das ist eine frühe Testversion. Granaten, Gegner mit Schwerkraft, die dich entdecken und verfolgen, benutzbare Gegenstände, Ladestationen, Farbanimationen und Bosse aus 2 × 2 Sprites kommen in den nächsten Versionen.
+> Das ist eine frühe Testversion. Benutzbare Gegenstände, Ladestationen, Farbanimationen und Bosse aus 2 × 2 Sprites kommen in den nächsten Versionen.
 
 ## Der schnellste Einstieg
 
@@ -139,7 +139,7 @@ Die Aktionen **Mauer**, **Tod**, **Plattform**, **Leiter** und **Luft** gelten n
 - **Story-Punkt** (1–100): wirkt nur direkt nach dem Story-Punkt davor, zeigt seinen Dialog und öffnet die Türen seiner Nummer.
 -> story | Story und Dialoge
 - **Tür**: eine Mauer, bis Story-Punkt x erreicht ist.
-- **Extra-Energie** / **Extra-Leben**: einmal einsammelbar.
+- **Extra-Energie** / **Extra-Leben** / **Granaten**: einmal einsammelbar.
 - **Schlüssel**, **Verschlossene Tür**, **Schalter**, **Tor**, **Speicherpunkt**.
 -> keyitems | Schlüssel, Schalter und Speicherpunkte
 - **Mauer**, **Tod**, **Plattform**, **Leiter**, **Luft**: nur für diese eine Zelle; sonst legst du das beim Zeichen fest.
@@ -215,6 +215,10 @@ Rechts unter **Spieler: Steuerung und Bewegung** stellst du ein, wie sich das Sp
 - **Pixel je Laufbild**: nach wie vielen Pixeln beim Laufen das nächste Bild kommt.
 - **Bilder pro Schuss**: So schnell schießt gehaltenes Feuer.
 
+## Granaten
+
+Mit **Wirft Granaten** wirft die Leertaste oder der **zweite Feuerknopf** eine Granate: im Stehen in hohem Bogen, geduckt flacher. Sie prallt von Wänden und Boden ab und explodiert nach ihrer Zeit oder sofort an einem Gegner. Die Explosion trifft alle Gegner in ihrer Reichweite, den Spieler nicht. Du stellst Vorrat, Wurfkraft, Zeit, Treffer und Reichweite ein. Die Aktion **Granaten** gibt Nachschub, das HUD-Feld **Granaten** zeigt den Vorrat. Sprites für Granate und Explosion stehen unter **Spieler, Gegner, Schüsse**.
+
 ## Sturz von weit oben
 
 **Bewirkt nichts**, **kostet Energie** oder **kostet ein Leben** – ab der Höhe, die du einstellst, gezählt vom höchsten Punkt. Wer noch tiefer fällt, verliert mehr Energie.
@@ -230,26 +234,44 @@ Die Figur beginnt wieder **am letzten Speicherpunkt oder Start** oder dort, **wo
 	{id: "enemies", title: "Gegner-Verhalten", body: `
 # Gegner-Verhalten
 
-Jeder Gegner auf der Karte hat einen **Typ** (1–5: Sprites, Tempo, Treffer, Schaden, Punkte, Schießen), ein **Verhalten** und ein eigenes **Tempo**:
+Jeder Gegner auf der Karte hat einen **Typ** (1–5), ein **Verhalten** und auf Wunsch ein eigenes **Tempo**. Er steht auf der Unterkante seiner Zelle.
 
-- **Verfolgt den Spieler** – schwebt auf den Spieler zu.
-- **Läuft zufällig** – schwebt in zufälligen Richtungen hin und her.
-- **Läuft und wartet** – schwebt zufällig und bleibt dann stehen, abwechselnd.
-- **Flieht vor dem Spieler** – läuft weg.
-- **Story (Dialog)** – steht still; Berührung wirkt wie sein **Story-Punkt** und zeigt dessen Dialog. Man kann ihn nicht abschießen – gut für einen Weisen, eine Wache oder einen Händler.
+## Am Boden
 
-- **Patrouille links / rechts** – läuft auf dem Boden hin und her, kehrt an Wänden und am Ende einer Plattform um. In der Luft gesetzt fliegt er.
-- **Patrouille hoch / runter** – schwebt auf und ab.
+- **Läuft hin und her**: kehrt an Wänden und am Ende seiner Plattform um. Er beachtet dich nicht.
+- **Wache: entdeckt und verfolgt**: läuft hin und her. Sieht sie dich, verfolgt sie dich – und läuft danach weiter Streife.
+- **Posten: steht, entdeckt dich**: steht an seinem Platz, verfolgt dich, wenn er dich sieht, und geht danach zurück.
+- **Steht nur da (Dialog)**: jemand zum Reden. Berührung wirkt wie sein **Story-Punkt**. Mit **Kann erschossen werden** ist er verwundbar.
 
-> In dieser Testversion läuft nur die Patrouille auf dem Boden. Die anderen Verhalten schweben; Gegner mit Schwerkraft, die dich entdecken und verfolgen, kommen in der nächsten Stufe.
+Alle Boden-Gegner haben Schwerkraft: In die Luft gesetzt, fallen sie herunter.
 
-Gegner vom Typ „schießt auf den Spieler“ feuern ab und zu Gegnerschüsse. Berührt der Spieler einen Gegner oder einen Gegnerschuss, kostet das Energie (er blinkt kurz und ist so lange unverwundbar).
+## Entdecken und verfolgen
+
+Eine Wache oder ein Posten sieht dich **vor sich**, auf etwa **gleicher Höhe**, in seiner Sichtweite und nur, wenn **keine Wand** dazwischen ist. Ganz nah merkt er dich auch von hinten, und ein Treffer macht ihn aufmerksam. Beim Gegner-Typ (rechts, **Spieler, Gegner, Schüsse**) stellst du ein:
+
+- **Sieht bis**: Sichtweite in Zeichen.
+- **Verfolgt**: so viele Sekunden, nachdem er dich zuletzt gesehen hat.
+- **Tempo dabei**: So schnell läuft er dann.
+- **Springt**: über Stufen und Lücken, so viele Zeichen hoch (0: gar nicht).
+- **Folgt über Kanten**: lässt sich fallen, statt an der Kante zu warten.
+
+Wer **auf den Spieler schießt**, tut das als Wache oder Posten nur, wenn er dich entdeckt hat.
+
+## Fliegend
+
+**Fliegt links / rechts**, **hoch / runter**, **zufällig**, **und wartet**, **zum Spieler**, **vor dem Spieler weg**: Drohnen, Vögel, Geister. Sie halten nur an Wänden.
+
+## Größe
+
+Ein Gegner-Typ ist **1 Sprite** groß, **2 hoch** oder **2 lang**. Bei zwei Sprites zeigt jede Richtung zwei Reihen: oben und unten, oder hinten und vorn. Male ihn nach rechts schauend; **Spiegeln** macht die linke Seite.
+
+> Der C64 zeigt 8 Sprites in einer Zeile. Ein langer Gegner braucht dort zwei. Mehr als 4 große Gegner in einem Raum können das Spiel verlangsamen.
 
 ## Schussmuster und Bosse
 
-Für einen Gegnertyp, der schießt, wählt **Schüsse** das Muster (Klick für das nächste): **auf den Spieler**, ein **Fächer aus drei**, ein **Kreuz +** oder ein **Kreuz ×**. Bis zu 6 Gegnerschüsse fliegen gleichzeitig.
+Für einen Gegnertyp, der schießt, wählt **Schüsse** das Muster: **auf den Spieler**, ein **Fächer aus drei**, ein **Kreuz +** oder ein **Kreuz ×**.
 
-**Boss**: Hat ein Gegner dieses Typs nur noch die Hälfte seiner Treffer übrig, wird er wütend – er läuft doppelt so schnell und schießt dreimal so oft. Gib einem Boss viele **nötige Treffer**.
+**Boss**: Hat er nur noch die Hälfte seiner Treffer, läuft er doppelt so schnell und schießt dreimal so oft.
 `},
 	{id: "story", title: "Story und Dialoge", body: `
 # Story und Dialoge
@@ -340,13 +362,14 @@ Wähle links ein Zeichen und eine Farbe und male mit dem HUD-Werkzeug (rechte Ta
 - **Leben (Zahl)** und **Leben (Herzen)** – ein Herz pro Leben, Länge = höchstens so viele Herzen.
 - **Punkte** – 6 Ziffern.
 - **Story-Punkt** – 3 Ziffern.
+- **Granaten** – 2 Ziffern.
 `},
 	{id: "media", title: "Sounds, Bilder, Musik", body: `
 # Sounds, Bilder, Musik
 
 ## Sounds
 
-Jedes Ereignis – Schuss, Gegner getroffen, Gegner besiegt, Spieler getroffen, Leben verloren, Extra-Energie, Extra-Leben, Tür geht auf, Story-Punkt, nächste Dialogseite, nächster Raum, Ziel – bekommt einen Sound: einen der **14 fertigen Effekte** oder einen **eigenen Sound** (★) aus dem Sound-Generator. Dazu kommen **Spieler läuft**, **Gegner läuft**, **Spieler springt** und **Spieler landet**. Klick auf einen Knopf wählt den nächsten Sound („keiner“ schaltet ihn ab), **▶** spielt ihn wie der C64. Die Effekte nutzen SID-Stimme 3.
+Jedes Ereignis – Schuss, Gegner getroffen, Gegner besiegt, Spieler getroffen, Leben verloren, Extra-Energie, Extra-Leben, Tür geht auf, Story-Punkt, nächste Dialogseite, nächster Raum, Ziel – bekommt einen Sound: einen der **14 fertigen Effekte** oder einen **eigenen Sound** (★) aus dem Sound-Generator. Dazu kommen **Spieler läuft**, **Gegner läuft**, **Spieler springt**, **Spieler landet**, **Granate geworfen**, **Explosion** und **Gegner entdeckt den Spieler**. Klick auf einen Knopf wählt den nächsten Sound („keiner“ schaltet ihn ab), **▶** spielt ihn wie der C64. Die Effekte nutzen SID-Stimme 3.
 
 -> sounds | Sound-Generator
 
@@ -418,6 +441,7 @@ Ist das Spiel zu groß: weniger oder ruhigere Räume, kürzere Dialoge, weniger 
 
 = Cursortasten | Joystick in Port 2
 = Strg oder Enter | Feuer (halten: zielen und schießen)
+= Leertaste | Granate
 = M | Ton an / aus
 = Esc | Test beenden
 
@@ -458,6 +482,7 @@ Joystick in Port 2.
 = Hoch / Runter an einer Leiter | klettern
 = Runter | ducken; mit einer Seite dazu kriechen
 = Feuer halten + Richtung | dorthin schießen (Steuerung „Hoch springt“)
+= Leertaste oder zweiter Feuerknopf | Granate werfen (wenn eingeschaltet)
 
 - **Leitern**: Von einer Leiter fällt die Figur nicht herunter, außer sie ist unten zu Ende. Knapp daneben zieht Hoch oder Runter sie in die Mitte. Im Sprung hält sie sich fest; mit **Runter** im Sprung kommt sie daran vorbei. Seite + neuer Sprung springt ab. Neben Boden oder einer Plattform steigt sie zur Seite ab.
 - **Schräg nach unten zielen**: erst Feuer halten, dann schräg runter. Ohne Feuer duckt sie sich.
@@ -690,7 +715,7 @@ Einstellungen: {SETTINGS}
 	{id: "tech", title: "Technischer Hintergrund", body: `
 # Technischer Hintergrund
 
-Das erzeugte Programm ist eine 6502-Engine (etwa 10 KB) plus Tabellen und gepackte Daten.
+Das erzeugte Programm ist eine 6502-Engine (etwa 12 KB) plus Tabellen und gepackte Daten.
 
 ## Speicher
 
@@ -709,7 +734,7 @@ Das erzeugte Programm ist eine 6502-Engine (etwa 10 KB) plus Tabellen und gepack
 ## Engine
 
 - **Flip-Screen**: Zeichen, Flags und Aktionen eines Raums werden beim Betreten entpackt (ein eigener LZ-Packer).
-- **Raster-Interrupt**: eine sortierte Ereignisliste pro Bild schaltet den Zeichensatz für HUD und Dialogbox um und verwendet Sprites mehrfach (Multiplexer: bis zu 16 Sprites).
+- **Raster-Interrupt**: eine sortierte Ereignisliste pro Bild schaltet den Zeichensatz für HUD und Dialogbox um und verwendet Sprites mehrfach (Multiplexer: bis zu 24 Sprites).
 - Der Spieler bewegt sich in 1/256 Pixeln mit Beschleunigung und Schwerkraft; Gegner in Viertelpixeln.
 - Soundeffekte auf Stimme 3 (Wellenform, ADSR, Startfrequenz, Änderung pro Bild, Länge, Pulsbreite); Laufgeräusche wiederholen sich, während sich die Figuren bewegen; SID-Musik einmal pro Bild.
 - Multicolor: $D016 Bit 4, $D022/$D023 = Multicolor 1 und 2 der Karte; Zeichen mit Farbe 8–15 sind mehrfarbig.
@@ -741,7 +766,7 @@ Ein Jump-and-Run-Baukasten für den Commodore 64 für Windows, macOS und Linux. 
 - HUD oben, unten, links oder rechts mit Energiebalken, Leben, Punkten und Story-Punkt.
 - Spieler aus 1 oder 2 Sprites: laufen, springen, klettern, ducken, kriechen, schießen in 8 Richtungen; Sturzschaden.
 - 5 Gegnerarten mit 5 Verhalten, auf Wunsch schießend; bis zu 6 Gegner pro Raum.
-- Sprite-Multiplexer für bis zu 16 Sprites; Raster-Interrupt für HUD und Dialogbox.
+- Sprite-Multiplexer für bis zu 24 Sprites; Raster-Interrupt für HUD und Dialogbox.
 - Story-Punkte 1–100, Türen, Dialoge mit Seiten; Extra-Energie, Extra-Leben, tödliche Felder, Mauern, Starts und Ziele.
 - Hires- oder Multicolor-Spiele; jeder Gegner mit eigenem Tempo.
 - 14 Soundeffekte und ein Sound-Generator (Schuss, Tod, Explosion, Laufen, Gegner-Tod, Gegner-Laufen) mit Vorhören; SID-Musik, Titel-, Game-Over- und Gewonnen-Bild.

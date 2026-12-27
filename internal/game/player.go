@@ -340,6 +340,9 @@ pstate  jsr pmove
         ora dlg
         bne +
         jsr paim
+!ifdef GRENADES
+        jsr pgren
+!endif
 +       jmp ppose
 
 pmove   lda pst
@@ -1696,7 +1699,13 @@ pplow   lda low
         lda step
         ldx #POSECRAWL
         jmp ppwhole
-+       ldx #POSEDUCK
++
+!ifdef GRENADES
+        ldx #POSEDUCKTH
+        lda gthr
+        bne +
+!endif
+        ldx #POSEDUCK
         lda aimt
         beq +
         ldx #POSEDUCKSH
@@ -1728,7 +1737,15 @@ pplegs
 !ifdef TALL
         jsr gpose
         sta pspr0
-        lda aimt                ; the upper body
+!ifdef GRENADES
+        ldx #POSETHROW          ; the upper body
+        lda gthr
+        beq +
+        lda #0
+        jmp ppupper
++
+!endif
+        lda aimt
         beq +
         lda aim
         clc
@@ -1759,6 +1776,14 @@ ppupper jsr gpose
         sta oact+15
         rts
 !else
+!ifdef GRENADES
+        ldy gthr
+        beq +
+        ldx #POSETHROW
+        lda #0
+        jmp ppwhole
++
+!endif
         ldy aimt
         beq ppwhole
         cpx #POSERUN            ; aiming while running: own pictures

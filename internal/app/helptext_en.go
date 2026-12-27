@@ -10,7 +10,7 @@ var helpEN = []helpTopic{
 
 The map does not scroll: the game shows it **room by room**. When the figure leaves a room – to the side, up a ladder, through a hole – the room next to it on the map appears.
 
-> This is an early test version. Grenades, enemies with gravity that notice and follow you, objects to use, refill stations, colour animations and bosses of 2 × 2 sprites come in the next versions.
+> This is an early test version. Objects to use, refill stations, colour animations and bosses of 2 × 2 sprites come in the next versions.
 
 ## The fastest start
 
@@ -140,7 +140,7 @@ A second layer lies over the map: **one action per cell**. Choose an action on t
 - **Story point** (1–100): works only right after the story point before it, shows its dialog and opens the doors of its number.
 -> story | Story and dialogs
 - **Door**: a wall until story point x is reached.
-- **Extra energy** / **Extra life**: collected once.
+- **Extra energy** / **Extra life** / **Grenades**: collected once.
 - **Key**, **Locked door**, **Switch**, **Gate**, **Save point**.
 -> keyitems | Keys, switches and save points
 - **Wall**, **Death**, **Platform**, **Ladder**, **Air**: for this one cell only; otherwise set it for the character.
@@ -216,6 +216,10 @@ On the right under **Player: controls and movement** you set how the game feels.
 - **Pixels per picture**: after how many pixels the next picture of running comes.
 - **Frames per shot**: how fast held fire shoots.
 
+## Grenades
+
+With **Throws grenades** the space key or the **second fire button** throws a grenade: in a high arc standing, flatter ducked. It bounces off walls and ground and explodes after its time, or at once at an enemy. The explosion hits all enemies in its range, not the player. You set the supply, how hard he throws, the time, the hits and the range. The action **Grenades** gives new ones, the HUD field **Grenades** shows how many are left. The sprites of grenade and explosion are under **Player, enemies, shots**.
+
 ## A fall from high up
 
 **Does nothing**, **costs energy** or **costs a life** – from the depth you set, counted from the highest point. A deeper fall costs more energy.
@@ -231,26 +235,44 @@ The figure starts again **at the last save point or start** or **where it entere
 	{id: "enemies", title: "Enemy behaviour", body: `
 # Enemy behaviour
 
-Each enemy on the map has a **type** (1–5: sprites, speed, hits, damage, points, shooting), a **behaviour** and its own **speed**:
+Every enemy on the map has a **type** (1–5), a **behaviour** and, if you like, its own **speed**. He stands on the bottom of his cell.
 
-- **Chase the player** – floats towards the player.
-- **Walk at random** – floats to and fro in random directions.
-- **Walk and wait** – floats at random, then stands still, by turns.
-- **Flee from the player** – runs away.
-- **Story (dialog)** – stands still; touching it works like its **story point** and shows its dialog. It cannot be shot – good for a sage, a guard or a shopkeeper.
+## On the ground
 
-- **Patrol left / right** – walks to and fro on the ground and turns at walls and at the end of a platform. Placed in the air he flies.
-- **Patrol up / down** – floats up and down.
+- **Walks to and fro**: turns at walls and at the end of his platform. He takes no notice of you.
+- **Guard: notices you, follows**: walks to and fro. When he sees you he follows you – and then goes on with his round.
+- **Sentry: stands, notices you**: stands at his place, follows you when he sees you and goes back afterwards.
+- **Stands there (dialog)**: somebody to talk to. Touching him works like his **story point**. With **Can be shot** he is vulnerable.
 
-> In this test version only the patrol walks on the ground. The other behaviours float; enemies with gravity that notice and follow you come in the next stage.
+All enemies on the ground have gravity: placed in the air they fall down.
 
-Enemies of type "shoots at the player" fire enemy shots now and then. Touching an enemy or an enemy shot costs energy (the player blinks a moment and cannot be hurt).
+## Noticing and following
+
+A guard or a sentry sees you **in front of him**, at about the **same height**, within his sight and only with **no wall** between. Very near he also notices you from behind, and a hit wakes him. For the enemy type (right, **Player, enemies, shots**) you set:
+
+- **Sees as far as**: his sight in characters.
+- **Follows for**: so many seconds after he has seen you last.
+- **Speed while following**: how fast he walks then.
+- **Jumps**: over steps and gaps, so many characters high (0: not at all).
+- **Follows over edges**: lets himself fall instead of waiting at the edge.
+
+A guard or a sentry who **shoots at the player** only does so when he has noticed you.
+
+## Flying
+
+**Flies left / right**, **up / down**, **at random**, **and waits**, **after the player**, **from the player**: drones, birds, ghosts. Only walls stop them.
+
+## Size
+
+An enemy type is **1 sprite**, **2 high** or **2 long**. With two sprites every direction shows two rows: upper and lower, or rear and front. Draw him looking to the right; **mirror** makes the left side.
+
+> The C64 shows 8 sprites on a line. A long enemy needs two there. More than 4 big enemies in a room can slow the game down.
 
 ## Shot patterns and bosses
 
-For an enemy type that shoots, **Shots** chooses the pattern (click for the next one): **at the player**, a **spread of three**, a **cross +** or a **cross ×**. Up to 6 enemy shots fly at a time.
+For an enemy type that shoots, **Shots** chooses the pattern: **at the player**, a **spread of three**, a **cross +** or a **cross ×**.
 
-**Boss**: when an enemy of this type has only half of its hits left, it gets angry – it walks twice as fast and shoots three times as often. Give a boss many **hits needed**.
+**Boss**: with only half of his hits left he walks twice as fast and shoots three times as often.
 `},
 	{id: "story", title: "Story and dialogs", body: `
 # Story and dialogs
@@ -341,13 +363,14 @@ The game fills **fields**: choose one on the left and click into the HUD (right 
 - **Lives (number)** and **Lives (hearts)** – a heart per life, length = most hearts.
 - **Score** – 6 digits.
 - **Story point** – 3 digits.
+- **Grenades** – 2 digits.
 `},
 	{id: "media", title: "Sounds, pictures, music", body: `
 # Sounds, pictures, music
 
 ## Sounds
 
-Every event – shot, enemy hit, enemy defeated, player hit, life lost, extra energy, extra life, door opens, story point, next dialog page, next room, goal, **player walks** and **enemy walks** – gets a sound: one of the **14 ready-made effects** or one of your **own sounds** (★) from the sound generator. Click a button for the next sound ("none" switches it off), **▶** plays it as the C64 does. The effects use SID voice 3.
+Every event – shot, enemy hit, enemy defeated, player hit, life lost, extra energy, extra life, door opens, story point, next dialog page, next room, goal, **player walks**, **enemy walks**, **player jumps**, **player lands**, **grenade thrown**, **explosion** and **enemy notices the player** – gets a sound: one of the **14 ready-made effects** or one of your **own sounds** (★) from the sound generator. Click a button for the next sound ("none" switches it off), **▶** plays it as the C64 does. The effects use SID voice 3.
 
 -> sounds | Sound generator
 
@@ -420,6 +443,7 @@ If the game is too big: fewer or calmer rooms, shorter dialogs, fewer pictures.
 
 = Cursor keys | joystick in port 2
 = Ctrl or Enter | fire (hold: aim and shoot)
+= Space | grenade
 = M | sound on / off
 = Esc | end the test
 
@@ -460,6 +484,7 @@ Joystick in port 2.
 = Up / down at a ladder | climb
 = Down | duck; with a side crawl
 = Hold fire + direction | shoot there (controls "Up jumps")
+= Space or second fire button | throw a grenade (when switched on)
 
 - **Ladders**: the figure does not fall off a ladder unless it ends below. Close beside it, up or down pulls the figure to its middle. In a jump it holds on; **down** in a jump passes the ladder. A side + a new jump jumps off. Beside ground or a platform it steps off to the side.
 - **Aiming diagonally down**: hold fire first, then diagonally down. Without fire the figure ducks.
@@ -692,7 +717,7 @@ Settings: {SETTINGS}
 	{id: "tech", title: "Technical background", body: `
 # Technical background
 
-The generated program is a 6502 engine (about 10 KB) plus tables and packed data.
+The generated program is a 6502 engine (about 12 KB) plus tables and packed data.
 
 ## Memory
 
@@ -711,7 +736,7 @@ The generated program is a 6502 engine (about 10 KB) plus tables and packed data
 ## Engine
 
 - **Flip screen**: the characters, flags and actions of a room are unpacked when the player enters it (an LZ packer of its own).
-- **Raster interrupt**: a sorted event list per frame switches the character set for HUD and dialog box and reuses sprites (multiplexer: up to 16 sprites).
+- **Raster interrupt**: a sorted event list per frame switches the character set for HUD and dialog box and reuses sprites (multiplexer: up to 24 sprites).
 - The player moves in 1/256 pixels with acceleration and gravity; enemies in quarter pixels.
 - Sound effects on voice 3 (wave, ADSR, start frequency, change per frame, length, pulse width); walking sounds repeat while the figures move; SID music called once per frame.
 - Multicolor: $D016 bit 4, $D022/$D023 = multicolour 1 and 2 of the map; characters with colour 8–15 are multicolour.
@@ -743,7 +768,7 @@ A jump and run maker for the Commodore 64 for Windows, macOS and Linux. It turns
 - HUD top, bottom, left or right with energy bar, lives, score and story point.
 - A player of 1 or 2 sprites: run, jump, climb, duck, crawl, shoot in 8 directions; damage from falls.
 - 5 enemy types with 5 behaviours, optionally shooting; up to 6 enemies per room.
-- Sprite multiplexer for up to 16 sprites; raster interrupt for HUD and dialog box.
+- Sprite multiplexer for up to 24 sprites; raster interrupt for HUD and dialog box.
 - Story points 1–100, doors, dialogs with pages; extra energy, extra lives, deadly cells, walls, starts and goals.
 - Hires or multicolor games; every enemy with its own speed.
 - 14 sound effects plus a sound generator (shot, death, explosion, walk, enemy death, enemy walk) with listening; SID music, title, game over and won pictures.

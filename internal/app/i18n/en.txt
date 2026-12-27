@@ -1153,3 +1153,57 @@
 3501	Height ducked
 3502	Body width
 3503	Standing still
+3520	Grenades
+3521	Grenade thrown
+3522	Enemy notices the player
+3523	Flies after the player
+3524	Flies at random
+3525	Flies and waits
+3526	Flies from the player
+3527	Stands there (dialog)
+3528	Flies left / right
+3529	Flies up / down
+3530	Walks to and fro
+3531	Guard: notices you, follows
+3532	Sentry: stands, notices you
+3533	1 sprite
+3534	2 high
+3535	2 long
+3536	Throwing
+3537	Ducking, throwing
+3538	Can be shot
+3539	Gives grenades (how many: right, “Player: controls and movement”) and vanishes like extra energy.
+3540	Grenade
+3541	Blast
+3542	Grenades are switched on under “Player: controls and movement”.
+3543	Two sprites on top of each other: the first row is the upper one, the second row the lower one.
+3544	Two sprites side by side, looking to the right: the first row is the rear, the second row the front.
+3545	Sprites per direction (3 frames: 1 2 3 2). Empty: taken from another direction. On the ground he only needs “Right”.
+3546	All 8 directions (for flying enemies)
+3547	On the ground (guard and sentry):
+3548	Sees as far as
+3549	He notices the player in front of him, at about the same height, with no wall between them
+3550	Follows for
+3551	So many seconds after he has seen the player last
+3552	%d seconds
+3553	Speed while following
+3554	Jumps
+3555	Over steps and gaps while he follows the player
+3556	not at all
+3557	Follows over edges (falls down)
+3558	Throws grenades (space or second button)
+3559	At the start
+3560	Grenades at the start of the game
+3561	In a pickup
+3562	The action “Grenades” on the map gives so many
+3563	Throw
+3564	How hard: pixels per frame
+3565	Explodes after
+3566	Frames (50 = 1 second); touching an enemy explodes it at once
+3567	Hits
+3568	So many hits the explosion counts for every enemy near it
+3569	Range
+3570	Pixels around the explosion
+3571	Cursor keys = joystick · Ctrl or Enter = fire · Space = grenade · W shows walls and ladders · Esc closes
+3572	Room %d,%d has %d enemies of two sprites; more than 4 can slow the game down.
+3573	Grenades lie on the map, but the player cannot throw any (Player: controls and movement).

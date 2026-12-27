@@ -1,18 +1,18 @@
 # C64 JumpRun Maker – Übergabe
 
-Stand: 27.12.2026, Version **0.1**, Stufe 2 (App mit Editoren) fertig. Repository `IT-DUMMKOPFEN/C64-JumpRun-Maker`, Vorlage `IT-DUMMKOPFEN/C64-TopDownGM` 0.7 (dortiges `docs/HANDOVER.md` beschreibt das Gerüst).
+Stand: 27.12.2026, Version **0.2**, Stufe 3 (Granaten, Boden-Gegner, große Gegner) fertig. Auf GitHub liegt 0.1. Repository `IT-DUMMKOPFEN/C64-JumpRun-Maker`, Vorlage `IT-DUMMKOPFEN/C64-TopDownGM` 0.7 (dortiges `docs/HANDOVER.md` beschreibt das Gerüst).
 
 ## Entscheidungen des Nutzers
 - Steuerung: Hoch = Sprung, Feuer = Schuss (halten + Richtung zielt); wahlweise Feuer = Sprung für Spiele ohne Schießen. 45 Grad nach oben und unten.
 - Figurengröße pro Spiel wählbar (1 oder 2 Sprites hoch).
-- Feste Storyline. Pro stehender Figur einstellbar, ob sie erschossen werden kann (Stufe 4).
+- Feste Storyline. Pro stehender Figur einstellbar, ob sie erschossen werden kann (`Action.Mortal`).
 - Kein Scrolling, die Räume wechseln.
 - Sturz von weit oben: nichts / Energie / Tod, Höhe einstellbar.
 - Von einer Leiter fällt man nicht, außer sie ist zu Ende; in der Nähe nimmt er sie von selbst, im Sprung fängt er sie.
 - Spielgefühl des Testraums ist abgenommen: Sprung 4 Zeichen, Tempo 1,75, Schwerkraft 48 sind Standard.
 
 ## Stufen
-1. Testraum (fertig) 2. App, Editoren, Raumwechsel (fertig) 3. Granaten, Gegner mit Schwerkraft/Sichtfeld/Verfolgung, Gegner 2 Sprites hoch oder lang 4. benutzbare Gegenstände, Storyline, Figuren, Ladestationen 5. Block- und Farbanimationen, Bosse 2×2 6. Vorlagen, Tutorial, Pakete
+1. Testraum (fertig) 2. App, Editoren, Raumwechsel (fertig) 3. Granaten, Gegner mit Schwerkraft/Sichtfeld/Verfolgung, Gegner 2 Sprites hoch oder lang (fertig) 4. benutzbare Gegenstände, Storyline, Figuren, Ladestationen 5. Block- und Farbanimationen, Bosse 2×2 6. Vorlagen, Tutorial, Pakete
 
 ## Code (`internal/game`)
 - `project.go` Modell (.c64jump), `hero.go` Spielfigur: `Hero` (Posen, Maße, Bewegung), Posen-Tabellen, Konstanten; `player.go` 6502 des Spielers; `engine.go` übriges Spiel (aus TopDownGM, Scrolling entfernt); `build.go`/`gentables.go` Generator; `demo*.go` Vorlagen-Level mit eigener Grafik (Figuren per Code gezeichnet).
@@ -22,7 +22,11 @@ Stand: 27.12.2026, Version **0.1**, Stufe 2 (App mit Editoren) fertig. Repositor
 - Aktionen lösen über alle Zellen des Körpers aus (`pscan`); Start, Ziel, Story, Speicherpunkt einmal pro Berührung (`atouch`).
 - Raumwechsel `sides`/`updown`/`nextroom`; HUD an der Seite: Wechsel 12 Pixel früher, damit das Sprite nicht ins HUD ragt.
 - HUD unten: Sprites am Split unter den linken Rand (`evcs`); HUD oben: `hidetop`.
-- Gegner schweben noch wie in TopDownGM; nur Patrouille links/rechts kehrt am Ende einer Plattform um (`enfloor`).
+- `enemies.go`: Boden-Gegner `egnd` (KI `AIWalk/AIGuard/AISentry` ab 7; `esee` Sichtprüfung alle 8 Bilder versetzt, `ego` Boden/Kante jedes 2. Bild, `estep` Pixelschritte, `evert` Luft), Granaten `pgren`/`gstep`/`gboom` (Objekttypen 8 und 9 in den Schuss-Plätzen 7–9). Puffer ab $C400 (Bildschirm der Titelbilder, im Spiel frei).
+- Aktionsdaten eines Gegners: Byte 4 = Verhalten (Bit 7: Figur erschießbar), Byte 6 = Tempo.
+- Zweites Sprite: `tp2` (1 hoch, 2 lang), `tf2l/h`; Sprite-Liste bis 24, `vo` Bit 7 = zweites Sprite. Lange Figuren tauschen beim Spiegeln ihre Hälften (`enemyFrames`).
+- Rechenzeit: Grundlast etwa 12 000 von 19 656 Takten, jeder große Gegner etwa 1 700.
+- Exportierter Quelltext: keine Labels wie `shx`/`shy`, das sind illegale Opcodes (`TestACME`).
 
 ## Oberfläche (`internal/app`)
 `heropanel.go` (Posen, Bewegung), `gameCharProps` (Eigenschaften), `templates.go`. Tutorial und Softscrolling sind entfernt. Neue Texte in `i18n/en.txt` und `de.txt` ab Nummer 3400; Texte mit Zahlen nicht mit `T()` um die Vorlage, wenn sie danach gezeichnet werden.

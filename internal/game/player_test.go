@@ -40,8 +40,11 @@ func startGame(t *testing.T, p *Project) *play {
 	}
 	q := &play{t, c64emu.New(r.PRG(), uint16(r.Labels["start"])), r.Labels, p}
 	q.m.Run(20)
-	q.hold(fire, 3) // the title
-	q.hold(0, 40)
+	for f := 0; f < 20 && q.b("mode") != 1; f++ { // the title
+		q.hold(fire, 3)
+		q.hold(0, 12)
+	}
+	q.hold(0, 10)
 	if q.b("mode") != 1 {
 		t.Fatal("the game does not run")
 	}

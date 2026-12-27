@@ -5,6 +5,31 @@ A jump and run maker for the Commodore 64 (test version)
 for Windows 11, macOS (Apple silicon and Intel) and Linux.
 
 
+Version 0.2
+-----------
+
+Grenades
+- Space or the second fire button throws one: high when standing, flat when
+  ducked. They bounce, explode after a time or at an enemy and hit everybody
+  in range. Supply, pickup, HUD field, power, time, hits and range can be set.
+
+Enemies on the ground (with gravity)
+- Walks to and fro; guard (walks, notices the player, follows him); sentry
+  (stands, notices him, follows, goes back to his place).
+- They see the player in front of them, at the same height, without a wall
+  between. Sight, memory, speed, jumping and falling over edges can be set.
+- The flying behaviours of version 0.1 are still there.
+- Enemies of two sprites: 2 high or 2 long.
+- Figures that stand there can be made to be shot.
+
+Also new
+- Up to 24 sprites in the list (before: 16).
+- The template "Action" has guards, tall soldiers, a robot hound and grenades.
+- Shots of the player also hit low enemies in front of him.
+- New sounds: grenade thrown, explosion, enemy notices the player; jumping and
+  landing have sounds from the start.
+
+
 Version 0.1
 -----------
 
@@ -35,6 +60,5 @@ Program
   switches, save points, sounds, pictures, SID music, test, check, export as
   PRG and ACME source - as in C64 TopDown GM.
 
-Not in yet: grenades, enemies with gravity that notice and follow the player,
-objects to use, refill stations, colour animations, bosses of 2 x 2 sprites,
-tutorial.
+Not in yet: objects to use, refill stations, colour animations, bosses of
+2 x 2 sprites, tutorial.

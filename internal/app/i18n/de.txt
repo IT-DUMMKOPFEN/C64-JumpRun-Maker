@@ -1148,3 +1148,57 @@
 3501	Höhe geduckt
 3502	Körperbreite
 3503	Stehen
+3520	Granaten
+3521	Granate geworfen
+3522	Gegner entdeckt den Spieler
+3523	Fliegt zum Spieler
+3524	Fliegt zufällig
+3525	Fliegt und wartet
+3526	Fliegt vor dem Spieler weg
+3527	Steht nur da (Dialog)
+3528	Fliegt links / rechts
+3529	Fliegt hoch / runter
+3530	Läuft hin und her
+3531	Wache: entdeckt und verfolgt
+3532	Posten: steht, entdeckt dich
+3533	1 Sprite
+3534	2 hoch
+3535	2 lang
+3536	Werfen
+3537	Geduckt werfen
+3538	Kann erschossen werden
+3539	Gibt Granaten (wie viele: rechts, „Spieler: Steuerung und Bewegung“) und verschwindet wie Extra-Energie.
+3540	Granate
+3541	Explosion
+3542	Granaten schaltest du unter „Spieler: Steuerung und Bewegung“ ein.
+3543	Zwei Sprites übereinander: Die erste Reihe ist das obere, die zweite das untere.
+3544	Zwei Sprites nebeneinander, nach rechts schauend: Die erste Reihe ist hinten, die zweite vorn.
+3545	Sprites pro Richtung (3 Bilder: 1 2 3 2). Leer: aus einer anderen Richtung. Am Boden braucht er nur „Rechts“.
+3546	Alle 8 Richtungen (für fliegende Gegner)
+3547	Am Boden (Wache und Posten):
+3548	Sieht bis
+3549	Er entdeckt den Spieler vor sich, auf etwa gleicher Höhe, ohne Wand dazwischen
+3550	Verfolgt
+3551	So viele Sekunden, nachdem er den Spieler zuletzt gesehen hat
+3552	%d Sekunden
+3553	Tempo dabei
+3554	Springt
+3555	Über Stufen und Lücken, während er den Spieler verfolgt
+3556	gar nicht
+3557	Folgt über Kanten (fällt runter)
+3558	Wirft Granaten (Leertaste / 2. Knopf)
+3559	Am Anfang
+3560	Granaten beim Start des Spiels
+3561	In einem Pickup
+3562	So viele gibt die Aktion „Granaten“ auf der Karte
+3563	Wurf
+3564	Wie kräftig: Pixel pro Bild
+3565	Explodiert nach
+3566	Bilder (50 = 1 Sekunde); an einem Gegner explodiert sie sofort
+3567	Treffer
+3568	So viele Treffer zählt die Explosion für jeden Gegner in der Nähe
+3569	Reichweite
+3570	Pixel rund um die Explosion
+3571	Cursortasten = Joystick · Strg oder Enter = Feuer · Leertaste = Granate · W zeigt Wände · Esc schließt
+3572	Raum %d,%d hat %d Gegner aus zwei Sprites; mehr als 4 können das Spiel verlangsamen.
+3573	Auf der Karte liegen Granaten, aber der Spieler kann keine werfen (Spieler: Steuerung und Bewegung).

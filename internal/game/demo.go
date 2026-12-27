@@ -153,6 +153,16 @@ func (p *Project) demoHero(kind int) {
 	if gun {
 		pose(PoseDuckShoot, "DUCK", duckSh, 1, shirt)
 	}
+	if kind == DemoAction {
+		h.Grenades = true
+		h.Poses[PoseThrow] = []int{add(throwing(19, 1), shirt)}
+		h.Poses[PoseDuckThrow] = []int{add(duckThrow(), shirt)}
+		g0, g1 := add(grenade(0), 5), add(grenade(1), 5)
+		p.Grenade.Frames = [4]int{g0, g1, -1, -1}
+		for f := 0; f < 4; f++ {
+			p.Blast.Frames[f] = add(blast(f), []byte{1, 7, 8, 8}[f])
+		}
+	}
 	p.Hero = h
 	// enemies: a guard that walks, a drone, somebody to talk to
 	w0, w1 := add(walker(0), 5), add(walker(1), 5)
@@ -164,6 +174,20 @@ func (p *Project) demoHero(kind int) {
 	e = &p.Enemies[1]
 	e.Name, e.Mirror, e.Speed, e.Hits, e.Damage, e.Points = "Drone", true, 1, 1, 8, 200
 	e.Frames[DirRight], e.Frames[DirStand] = Frames{d0, d1, -1}, Frames{d0, d1, -1}
+	if kind == DemoAction { // the big ones
+		e = &p.Enemies[2]
+		e.Name, e.Mirror, e.Speed, e.Hits, e.Damage, e.Points, e.Size, e.Shoots = "Soldier", true, 1, 3, 16, 300, SizeTall, true
+		for i, f := range []int{0, 2, 5} {
+			a, b := soldier(sh, f)
+			e.Frames[DirRight][i], e.Second[DirRight][i] = add(a, 4), add(b, 4)
+		}
+		e = &p.Enemies[3]
+		e.Name, e.Mirror, e.Speed, e.Hits, e.Damage, e.Points, e.Size, e.Rush, e.Drop = "Hound", true, 1, 2, 16, 250, SizeLong, 8, true
+		for i := 0; i < 2; i++ {
+			a, b := hound(i)
+			e.Frames[DirRight][i], e.Second[DirRight][i] = add(a, 11), add(b, 11)
+		}
+	}
 	e = &p.Enemies[4]
 	e.Name = "Stranger"
 	e.Frames[DirStand] = Frames{st, -1, -1}
@@ -231,18 +255,20 @@ func (p *Project) demoThings(kind int) {
 				p.Map.Set(x, yy, chDoor)
 			}
 		}
-		put(nsx-1, last, 34, fh-3, Action{Kind: ActEnemy, Enemy: 0, AI: AIPatrolH, Speed: 2}, 0)
+		put(nsx-1, last, 34, fh-3, Action{Kind: ActEnemy, Enemy: 0, AI: AIWalk, Speed: 3}, 0)
 	case DemoAction:
 		p.Title = "MY ACTION GAME"
 		p.Highscores = true
-		put(0, last, 26, fh-3, Action{Kind: ActEnemy, Enemy: 0, AI: AIPatrolH, Speed: 3}, 0)
-		put(nsx-1, last, 34, fh-3, Action{Kind: ActEnemy, Enemy: 0, AI: AIPatrolH, Speed: 3}, 0)
-		put(nsx-1, 0, 28, 8, Action{Kind: ActEnemy, Enemy: 1, AI: AIChase, Speed: 2}, 0)
-		put(0, 0, 25, 8, Action{Kind: ActEnemy, Enemy: 1, AI: AIRandom, Speed: 3}, 0)
+		put(0, last, 25, fh-3, Action{Kind: ActEnemy, Enemy: 0, AI: AIGuard}, 0)
+		put(nsx-1, last, 34, fh-3, Action{Kind: ActEnemy, Enemy: 2, AI: AISentry}, 0)
+		put(nsx-1, 0, 5, fh-3, Action{Kind: ActEnemy, Enemy: 3, AI: AIGuard}, 0)
+		put(nsx-1, 0, 30, 8, Action{Kind: ActEnemy, Enemy: 1, AI: AIRandom, Speed: 2}, 0)
+		put(0, 0, 19, fh-3, Action{Kind: ActEnemy, Enemy: 2, AI: AIGuard}, 0)
+		put(nsx-1, last, 27, fh-3, Action{Kind: ActGren}, chBomb)
 	default:
 		p.Title = "MY JUMP AND RUN"
-		put(0, last, 26, fh-3, Action{Kind: ActEnemy, Enemy: 0, AI: AIPatrolH, Speed: 2}, 0)
-		put(nsx-1, 0, 8, fh-3, Action{Kind: ActEnemy, Enemy: 0, AI: AIPatrolH, Speed: 2}, 0)
+		put(0, last, 26, fh-3, Action{Kind: ActEnemy, Enemy: 0, AI: AIWalk, Speed: 3}, 0)
+		put(nsx-1, 0, 8, fh-3, Action{Kind: ActEnemy, Enemy: 0, AI: AIWalk, Speed: 3}, 0)
 	}
 	p.demoHUD(kind)
 }
@@ -292,6 +318,11 @@ func (p *Project) demoHUD(kind int) {
 		p.HUD.Colors[2*hw+i] = 0
 	}
 	p.HUD.Fields = []HUDField{{Kind: FieldEnergy, X: 9, Y: 1, Len: 8}, {Kind: FieldScore, X: 20, Y: 2}, {Kind: FieldHearts, X: 30, Y: 2, Len: 5}}
+	if kind == DemoAction {
+		put(2, 3, "GRENADES", 6)
+		p.HUD.Fields = append(p.HUD.Fields, HUDField{Kind: FieldGren, X: 11, Y: 3})
+		p.HUD.Colors[3*hw+11], p.HUD.Colors[3*hw+12] = 0, 0
+	}
 	if kind == DemoAdventure {
 		put(2, 3, "KEYS", 6)
 		p.HUD.Fields = append(p.HUD.Fields, HUDField{Kind: FieldKeys, X: 9, Y: 3})

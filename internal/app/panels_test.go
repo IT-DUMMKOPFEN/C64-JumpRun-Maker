@@ -278,6 +278,13 @@ func TestAppShots(t *testing.T) {
 		a.ge.figure = 0
 		a.Frame()
 		shotApp(a, dir+"/app_"+lang+"_hero.png")
+		a.ge.figure = 3
+		a.ge.tpl.Kind, a.ge.kind = game.ActEnemy, game.ActEnemy
+		a.ge.tool = gePaint
+		openOnly(a, "ge.Props", "ge.Figures")
+		a.collapsed["ge.Act"], a.collapsed["ge.CharProps"] = true, true
+		a.Frame()
+		shotApp(a, dir+"/app_"+lang+"_enemy.png")
 		a.gameTest()
 		d := a.modal.(*emuDialog)
 		for i := 0; i < 80; i++ {

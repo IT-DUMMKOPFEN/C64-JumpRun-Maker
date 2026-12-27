@@ -161,6 +161,12 @@ func (p *Project) Check() []Problem {
 			add(false, a.X, a.Y, "Enemy type %d has no sprites: a ready-made shape is used.", t+1)
 		}
 	}
+	for i := range p.Actions {
+		if a := &p.Actions[i]; a.Kind == ActGren && !p.Hero.Grenades {
+			add(false, a.X, a.Y, "Grenades lie on the map, but the player cannot throw any (Player: controls and movement).")
+			break
+		}
+	}
 	// story points
 	var ns []int
 	for n := range stories {
@@ -196,6 +202,15 @@ func (p *Project) Check() []Problem {
 		x, y := r%nsx, r/nsx
 		if n := p.EnemiesIn(x, y); n > 6 {
 			add(false, x*fw+fw/2, y*fh+fh/2, "Room %d,%d has %d enemies; only 6 appear.", x, y, n)
+		}
+		big := 0
+		for _, a := range p.Actions {
+			if ax, ay := p.SectionOf(a.X, a.Y); a.Kind == ActEnemy && ax == x && ay == y && p.Enemies[clamp(a.Enemy, 0, 4)].Size != SizeOne {
+				big++
+			}
+		}
+		if big > 4 {
+			add(false, x*fw+fw/2, y*fh+fh/2, "Room %d,%d has %d enemies of two sprites; more than 4 can slow the game down.", x, y, big)
 		}
 		n := 0
 		for _, a := range p.Actions {

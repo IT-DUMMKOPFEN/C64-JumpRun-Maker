@@ -357,3 +357,88 @@ func stranger() pic {
 	p.over(torso(13.4, 0.72, -1, 0))
 	return p
 }
+
+// throwing: the arm stretched up and forward.
+func throwing(hip, s float64) pic {
+	p := torso(hip, s, -1, -0.8)
+	sh := hip - 7.5*s
+	p.capsule(12.5, sh+1.5, 17, sh-1.5, 1.4*s, cSkin)
+	p.capsule(17, sh-1.5, 18.5, sh-4, 1.3*s, cSkin)
+	return p
+}
+
+// duckThrow: ducked, the arm to the front.
+func duckThrow() pic {
+	p := duck(false)
+	p.capsule(11.5, 12, 16.5, 10.5, 1.4, cSkin)
+	p.capsule(16.5, 10.5, 19.5, 9.5, 1.2, cSkin)
+	return p
+}
+
+// soldier: a tall enemy, two sprites on top of each other (legs f: 0 standing, 1 .. 6 running).
+func soldier(sh *sheet, f int) (low, top pic) {
+	body := sh.pics[sh.first["T_AIM"]+aimSide]
+	low = sh.pics[sh.first["L_STAND"]+f]
+	low.over(body.shifted(-12))
+	return low, body.shifted(9)
+}
+
+// aimSide: the index of the pose that aims to the side in the sheet.
+const aimSide = aimFront
+
+// hound: a robot dog, two sprites long (rear, front).
+func hound(f int) (rear, front pic) {
+	both := func(x1, y1, x2, y2, r float64, c byte) {
+		rear.capsule(x1, y1, x2, y2, r, c)
+		front.capsule(x1-24, y1, x2-24, y2, r, c)
+	}
+	d := 3.0
+	if f == 1 {
+		d = -3
+	}
+	both(13, 13, 13+d, 19.2, 1.5, cDark)
+	both(33, 13, 33-d, 19.2, 1.5, cDark)
+	both(12, 11, 35, 10.5, 3.4, cMain)
+	both(12, 13, 12-d, 19.2, 1.6, cMain)
+	both(34, 13, 34+d, 19.2, 1.6, cMain)
+	both(9, 10, 4, 5.5, 1.1, cDark)
+	both(36, 9, 39, 6, 2.4, cMain)
+	both(39.5, 5.5, 41, 5.5, 3, cMain)
+	both(43, 6.8, 45, 6.8, 1.5, cSkin)
+	both(39, 1.5, 38.5, 3, 1.1, cDark)
+	front[5][8] = cDark
+	return
+}
+
+func grenade(f int) (p pic) {
+	p.capsule(12, 11, 12, 11, 2.4, cDark)
+	if f%2 == 0 {
+		p[9][6] = cSkin
+	} else {
+		p[11][5] = cSkin
+	}
+	return
+}
+
+// blast: an explosion in four pictures.
+func blast(f int) (p pic) {
+	r := []float64{4.5, 8.5, 10.4, 9}[f]
+	for y := range p {
+		for x := range p[y] {
+			px, py := float64(x)*2+1-12, float64(y)+0.5-10.5
+			d := math.Hypot(px, py)
+			j := float64((x*7+y*13+f*5)%5) * 0.8
+			switch {
+			case d+j > r:
+			case f == 3 && d < r*0.7:
+			case d < r*0.45 && f < 2:
+				p[y][x] = cSkin
+			case d+j < r*0.8:
+				p[y][x] = cMain
+			default:
+				p[y][x] = cDark
+			}
+		}
+	}
+	return
+}

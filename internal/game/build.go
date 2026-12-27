@@ -231,7 +231,7 @@ func (p *Project) Source() (string, *Report, error) {
 		{"ACTSTART", ActStart}, {"ACTGOAL", ActGoal}, {"ACTENEMY", ActEnemy}, {"ACTSTORY", ActStory}, {"ACTDOOR", ActDoor},
 		{"ACTENERGY", ActEnergy}, {"ACTLIFE", ActLife}, {"ACTWALL", ActWall}, {"ACTDEATH", ActDeath},
 		{"AICHASE", AIChase}, {"AIRANDOM", AIRandom}, {"AIWAIT", AIWait}, {"AIFLEE", AIFlee}, {"AISTORY", AIStory},
-		{"AIPATROLH", AIPatrolH}, {"AIPATROLV", AIPatrolV},
+		{"AIPATROLH", AIPatrolH}, {"AIPATROLV", AIPatrolV}, {"AIWALK", AIWalk}, {"AIGUARD", AIGuard}, {"AISENTRY", AISentry}, {"ACTGREN", ActGren},
 		{"ACTKEY", ActKey}, {"ACTLOCK", ActLock}, {"ACTSWITCH", ActSwitch}, {"ACTGATE", ActGate}, {"ACTCHECK", ActCheck},
 		{"SONG0", song0}, {"HISCORES", hiscores}, {"GOD", map[bool]int{false: 0, true: 1}[p.God]}, {"ANIMS", len(g.anims())},
 		{"BORDER", int(p.Border & 15)}, {"BG", int(p.BG & 15)}, {"SPRMC1", int(p.SprMC1 & 15)}, {"SPRMC2", int(p.SprMC2 & 15)},
@@ -298,7 +298,7 @@ func (p *Project) Source() (string, *Report, error) {
 	}
 	flags := map[string]bool{"HUDTOP": p.HUD.Pos == HUDTop, "HUDBOT": p.HUD.Pos == HUDBottom}
 	g.heroConsts(w, flags)
-	src := preprocess(playerVars+engineAsm+playerCode, flags)
+	src := preprocess(playerVars+groundVars+engineAsm+playerCode+groundCode, flags)
 	src = strings.Replace(src, "SPLITS\n", g.splits(), 1)
 	sb.WriteString(src)
 	sb.WriteString(lzAsm)
@@ -329,7 +329,7 @@ func (p *Project) Source() (string, *Report, error) {
 	return out, g.rep, nil
 }
 
-var sndConst = [SndEvents]string{"SNDSHOT", "SNDEHIT", "SNDEDEAD", "SNDPHIT", "SNDPDEAD", "SNDENERGY", "SNDLIFE", "SNDDOOR", "SNDSTORY", "SNDDIALOG", "SNDSECTION", "SNDGOAL", "SNDWALK", "SNDEWALK", "SNDJUMP", "SNDLAND"}
+var sndConst = [SndEvents]string{"SNDSHOT", "SNDEHIT", "SNDEDEAD", "SNDPHIT", "SNDPDEAD", "SNDENERGY", "SNDLIFE", "SNDDOOR", "SNDSTORY", "SNDDIALOG", "SNDSECTION", "SNDGOAL", "SNDWALK", "SNDEWALK", "SNDJUMP", "SNDLAND", "SNDTHROW", "SNDBOOM", "SNDALERT"}
 
 // walkRate: frames between two walking sounds (a little longer than the sound).
 func walkRate(p *Project, ev int) int {

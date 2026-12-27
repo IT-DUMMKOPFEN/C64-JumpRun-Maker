@@ -75,6 +75,7 @@ type gameEditor struct {
 	field        int
 	fieldLen     int
 	report       string
+	allDirs      bool // enemies: show all directions
 	propChar     int  // character whose property is shown
 	propAll      bool // also characters that are not on the map
 	propX, propY int  // the selected cell it came from
@@ -100,7 +101,7 @@ func (a *App) openGameEditor() {
 		a.ge = &gameEditor{p: game.New(), zoom: 2, selX: -1, selY: -1, kind: game.ActWall, tool: gePaint,
 			storyTF: &textField{maxLen: 600}, titleTF: &textField{maxLen: 36}, nameTF: &textField{maxLen: 20},
 			storyFor: -1, nameFor: -1, hudChar: 0x66, hudColor: 12, fieldLen: 8, sprSel: -1}
-		a.ge.tpl = game.Action{N: 1, Target: 0}
+		a.ge.tpl = game.Action{N: 1, Target: 0, AI: game.AIWalk}
 	}
 	a.ge.open = true
 	a.setStatus("C64 JumpRun Maker")
@@ -392,8 +393,8 @@ func gameActionLabel(ac *game.Action) string {
 	return s
 }
 
-var gameActColors = [game.ActKinds]uint32{0, 0x9090A0, 0xFF3030, 0x30E030, 0xFFD020, 0xFF60FF, 0x40C0FF, 0xB07030, 0x40FFB0, 0xFF9090, 0xFFE060, 0xC08040, 0x60A0FF, 0x8080FF, 0x60FFFF, 0xD0A040, 0xF0F060, 0x203040}
-var gameActLetters = [game.ActKinds]string{"", "W", "X", "S", "G", "E", "*", "D", "+", "L", "K", "Z", "O", "T", "P", "=", "H", " "}
+var gameActColors = [game.ActKinds]uint32{0, 0x9090A0, 0xFF3030, 0x30E030, 0xFFD020, 0xFF60FF, 0x40C0FF, 0xB07030, 0x40FFB0, 0xFF9090, 0xFFE060, 0xC08040, 0x60A0FF, 0x8080FF, 0x60FFFF, 0xD0A040, 0xF0F060, 0x203040, 0x70C070}
+var gameActLetters = [game.ActKinds]string{"", "W", "X", "S", "G", "E", "*", "D", "+", "L", "K", "Z", "O", "T", "P", "=", "H", " ", "B"}
 
 // gameKeyColor: the colour of a key or a locked door in the editor.
 var gameKeyColor = [4]uint32{0xFFE060, 0xE04040, 0x4060FF, 0xF0E040}
@@ -802,7 +803,7 @@ func gameFieldWidth(f game.HUDField) int {
 	switch f.Kind {
 	case game.FieldEnergy, game.FieldHearts:
 		return max(1, f.Len)
-	case game.FieldLives:
+	case game.FieldLives, game.FieldGren:
 		return 2
 	case game.FieldScore:
 		return 6
@@ -853,7 +854,7 @@ func (a *App) gameTest() {
 	}
 	a.ge.tests++
 	a.modal = &emuDialog{m: c64emu.New(prg, prgStart(prg)), last: time.Now(), title: "Game test (as on the C64)", game: true,
-		hint: "Cursor keys = joystick · Ctrl or Enter = fire · W shows walls and ladders · Esc closes"}
+		hint: "Cursor keys = joystick · Ctrl or Enter = fire · Space = grenade · W shows walls and ladders · Esc closes"}
 }
 
 func (a *App) gameExport(kind string) { a.gameCheck(kind) }

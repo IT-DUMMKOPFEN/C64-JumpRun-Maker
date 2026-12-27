@@ -30,6 +30,8 @@ const (
 	PoseUpperRun    // tall: … running
 	PoseUpperAir    // tall: … in the air
 	PoseDead
+	PoseThrow     // throwing (tall: upper body)
+	PoseDuckThrow // … ducked
 	Poses
 )
 
@@ -37,7 +39,7 @@ const (
 var PoseNames = [Poses]string{"Standing still", "Running", "Jumping", "Falling", "Ducking", "Crawling", "Climbing",
 	"Ducking, shooting", "Aiming up", "Aiming up / side", "Aiming to the side", "Aiming down / side", "Aiming down",
 	"Running, aiming up / side", "Running, aiming to the side", "Running, aiming down / side",
-	"Upper body: climbing", "Upper body: standing", "Upper body: running", "Upper body: in the air", "Losing a life"}
+	"Upper body: climbing", "Upper body: standing", "Upper body: running", "Upper body: in the air", "Losing a life", "Throwing", "Ducking, throwing"}
 
 // MaxPoseFrames: the most sprites of a pose.
 const MaxPoseFrames = 8
@@ -86,6 +88,14 @@ type Hero struct {
 	Step    int          `json:"step"`    // pixels per picture while running
 	// shooting
 	FireRate int `json:"fireRate"` // frames between two shots
+	// grenades (space or the second fire button)
+	Grenades  bool `json:"grenades"`
+	GrenStart int  `json:"grenStart"` // at the start of the game
+	GrenAdd   int  `json:"grenAdd"`   // in a pickup
+	GrenHits  int  `json:"grenHits"`  // hits an explosion takes
+	GrenRange int  `json:"grenRange"` // pixels around it
+	GrenFuse  int  `json:"grenFuse"`  // frames until it explodes
+	Throw     int  `json:"throw"`     // 1/8 pixels per frame
 	// falling and losing a life
 	FallMode   int `json:"fallMode"`
 	FallChars  int `json:"fallChars"`  // from this depth on
@@ -96,7 +106,8 @@ type Hero struct {
 // NewHero: the movement of the test room (4 characters high, 1.75 pixels per frame).
 func NewHero() Hero {
 	return Hero{Split: 12, Height: 20, Low: 15, Width: 10, Jump: 4, Speed: 14, Crawl: 6, Gravity: 48, Accel: 40, Step: 5,
-		FireRate: 9, FallMode: FallNothing, FallChars: 8, FallDamage: 16}
+		FireRate: 9, GrenStart: 3, GrenAdd: 3, GrenHits: 4, GrenRange: 28, GrenFuse: 60, Throw: 16,
+		FallMode: FallNothing, FallChars: 8, FallDamage: 16}
 }
 
 // SetTall changes the size with the measures that belong to it.
@@ -135,6 +146,12 @@ func (h *Hero) fix() {
 	set(&h.Accel, d.Accel, 8, 255)
 	set(&h.Step, d.Step, 2, 16)
 	set(&h.FireRate, d.FireRate, 2, 60)
+	set(&h.GrenStart, 0, 0, 99)
+	set(&h.GrenAdd, d.GrenAdd, 1, 99)
+	set(&h.GrenHits, d.GrenHits, 1, 100)
+	set(&h.GrenRange, d.GrenRange, 8, 80)
+	set(&h.GrenFuse, d.GrenFuse, 15, 200)
+	set(&h.Throw, d.Throw, 4, 32)
 	set(&h.FallMode, 0, 0, FallModes-1)
 	set(&h.FallChars, d.FallChars, 3, 24)
 	set(&h.FallDamage, d.FallDamage, 0, 255)
@@ -170,6 +187,9 @@ func (h *Hero) UsedPoses() []int {
 		}
 		l = append(l, PoseDuckShoot)
 	}
+	if h.Grenades {
+		l = append(l, PoseThrow, PoseDuckThrow)
+	}
 	return append(l, PoseDead)
 }
 
@@ -181,7 +201,7 @@ func (h *Hero) PoseHint(pose int) string {
 	switch pose {
 	case PoseStand, PoseRun, PoseJump, PoseFall, PoseClimb:
 		return "legs"
-	case PoseDuck, PoseCrawl, PoseDuckShoot, PoseDead:
+	case PoseDuck, PoseCrawl, PoseDuckShoot, PoseDuckThrow, PoseDead:
 		return "one sprite"
 	}
 	return "upper body"
@@ -201,7 +221,7 @@ func (h *Hero) frames(pose, n int) []int {
 	chain := map[int][]int{
 		PoseRun: {PoseStand}, PoseJump: {PoseRun, PoseStand}, PoseFall: {PoseJump, PoseStand}, PoseStand: {PoseRun},
 		PoseDuck: {PoseCrawl, PoseStand}, PoseCrawl: {PoseDuck, PoseStand}, PoseClimb: {PoseStand},
-		PoseDuckShoot: {PoseDuck, PoseStand}, PoseDead: {PoseDuck, PoseStand},
+		PoseDuckThrow: {PoseDuckShoot, PoseDuck, PoseStand}, PoseDuckShoot: {PoseDuck, PoseStand}, PoseDead: {PoseDuck, PoseStand},
 	}
 	base := []int{PoseAimSide, PoseStand}
 	if h.Tall {
@@ -211,7 +231,7 @@ func (h *Hero) frames(pose, n int) []int {
 		chain[PoseUpperAir] = []int{PoseUpperStand, PoseAimSide}
 		chain[PoseClimbUpper] = []int{PoseUpperStand, PoseAimSide}
 	}
-	for _, ps := range []int{PoseAim, PoseAimUpSide, PoseAimSide, PoseAimDownSide, PoseAimDown} {
+	for _, ps := range []int{PoseAim, PoseAimUpSide, PoseAimSide, PoseAimDownSide, PoseAimDown, PoseThrow} {
 		chain[ps] = base
 	}
 	for ps, aim := range map[int]int{PoseRunAimUp: PoseAimUpSide, PoseRunAimSide: PoseAimSide, PoseRunAimDown: PoseAimDownSide} {
@@ -288,6 +308,7 @@ func (g *gen) heroConsts(w func(string, ...any), flags map[string]bool) {
 	flags["FIREJUMP"] = h.Control == CtrlJump
 	flags["FALLHURT"] = h.FallMode == FallEnergy
 	flags["FALLDEAD"] = h.FallMode == FallDeath
+	flags["GRENADES"] = h.Grenades
 	flags["BACKROOM"] = h.Back == BackRoom
 	fwpx := g.fw * 8
 	// the change of the room at the sides: with the HUD beside the field the sprite must not
@@ -314,7 +335,9 @@ func (g *gen) heroConsts(w func(string, ...any), flags map[string]bool) {
 		{"POSESTAND", PoseStand}, {"POSERUN", PoseRun}, {"POSEJUMP", PoseJump}, {"POSEFALL", PoseFall}, {"POSEDUCK", PoseDuck},
 		{"POSECRAWL", PoseCrawl}, {"POSECLIMB", PoseClimb}, {"POSEDUCKSH", PoseDuckShoot}, {"POSEAIM", PoseAim},
 		{"POSERUNAIM", PoseRunAimUp}, {"POSECLIMBUP", PoseClimbUpper}, {"POSEUPSTAND", PoseUpperStand},
-		{"POSEUPRUN", PoseUpperRun}, {"POSEUPAIR", PoseUpperAir}, {"POSEDEAD", PoseDead}} {
+		{"POSEUPRUN", PoseUpperRun}, {"POSEUPAIR", PoseUpperAir}, {"POSEDEAD", PoseDead}, {"POSETHROW", PoseThrow}, {"POSEDUCKTH", PoseDuckThrow},
+		{"GFUSE", clamp(h.GrenFuse, 1, 255)}, {"GRAD", h.GrenRange}, {"GDMG", h.GrenHits}, {"GADD", h.GrenAdd}, {"EGRAV", enemyGravity},
+		{"GSTART", h.GrenStart}} {
 		w("%-11s = %d", c.n, c.v)
 	}
 }
@@ -359,9 +382,61 @@ func (g *gen) heroTables(put func(string, []int)) {
 			}
 		}
 	}
+	g.groundTables(put)
 	put("shmx", x)
 	put("shmy", y)
 	put("shdr", d)
+}
+
+// enemyGravity of enemies and grenades (1/256 pixels per frame²).
+const enemyGravity = 44
+
+// groundTables: what the enemies on the ground and the grenades need.
+func (g *gen) groundTables(put func(string, []int)) {
+	p := g.p
+	var p2, sight, mem, rush, vl, vh, drop []int
+	for t := range typesCache {
+		if t < 1 || t > len(p.Enemies) {
+			p2, sight, mem, rush, vl, vh, drop = append(p2, 0), append(sight, 0), append(mem, 0), append(rush, 0), append(vl, 0), append(vh, 0), append(drop, 0)
+			continue
+		}
+		e := &p.Enemies[t-1]
+		v := 0
+		if e.Jump > 0 {
+			d := float64(clamp(e.Jump, 1, 8)*8+4) * 256
+			v = int(math.Sqrt(2*enemyGravity*d)) + enemyGravity/2
+		}
+		dr := 0
+		if e.Drop {
+			dr = 1
+		}
+		p2, sight = append(p2, clamp(e.Size, 0, Sizes-1)), append(sight, clamp(e.Sight, 1, 40)*4)
+		mem = append(mem, clamp(e.Memory*50/4, 1, 255)) // every 4th frame counts
+		rush = append(rush, clamp(e.Rush, 1, 16))
+		vl, vh, drop = append(vl, v&255), append(vh, v>>8), append(drop, dr)
+	}
+	put("tp2", p2)
+	put("tsight", sight)
+	put("tmem", mem)
+	put("trush", rush)
+	put("tjvl", vl)
+	put("tjvh", vh)
+	put("tdrop", drop)
+	h := &p.Hero
+	if !h.Grenades {
+		return
+	}
+	gr := typesCache[8]
+	cy := (gr.y0 + gr.y1) / 2
+	put("gty", []int{h.Height*3/4 + cy, min(h.Low, h.Height)*2/3 + 2 + cy})
+	up := []int{-h.Throw * 32 * 3 / 2, -h.Throw * 32 / 2} // ducked: flatter
+	across := []int{h.Throw * 32, h.Throw * 36}
+	lo := func(v []int) []int { return []int{v[0] & 255, v[1] & 255} }
+	hi := func(v []int) []int { return []int{v[0] >> 8 & 255, v[1] >> 8 & 255} }
+	put("gtvyl", lo(up))
+	put("gtvyh", hi(up))
+	put("gtvxl", lo(across))
+	put("gtvxh", hi(across))
 }
 
 // cell flags of the engine
