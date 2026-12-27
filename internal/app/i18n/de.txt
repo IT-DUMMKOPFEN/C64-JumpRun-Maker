@@ -1202,3 +1202,30 @@
 3571	Cursortasten = Joystick · Strg oder Enter = Feuer · Leertaste = Granate · W zeigt Wände · Esc schließt
 3572	Raum %d,%d hat %d Gegner aus zwei Sprites; mehr als 4 können das Spiel verlangsamen.
 3573	Auf der Karte liegen Granaten, aber der Spieler kann keine werfen (Spieler: Steuerung und Bewegung).
+3574	Ladestation
+3575	Munition
+3576	Lädt auf:
+3577	Funktioniert nur einmal
+3578	Zellen einer Station, die sich berühren, zählen zusammen
+3579	Benutzen mit Runter
+3580	Wirkt, wenn der Spieler davorsteht und Runter drückt; sonst schon beim Berühren
+3581	Funktioniert ab
+3582	immer
+3583	Story-Punkt %d
+3584	Vor diesem Story-Punkt kommt nur ein Hinweis (rechts, „Story und Dialoge“)
+3585	Sieht danach anders aus
+3586	Ist es erledigt, zeigt diese Zelle ein anderes Zeichen
+3587	Zeichen von oben nehmen
+3588	Wähle vorher das Zeichen unter „Zeichen: Wände, Leitern …“ (oder mit Werkzeug 1 auf der Karte)
+3589	 · mit Runter
+3590	 · ab Story-Punkt %d
+3591	Gibt Schüsse (wie viele: rechts, „Spieler: Steuerung und Bewegung“) und verschwindet wie Extra-Energie.
+3592	Er öffnet alle Tore mit seiner Nummer – auch in anderen Räumen.
+3593	Hinweis, solange dieser Story-Punkt noch fehlt und etwas ihn braucht:
+3594	Hinweis für alle anderen (leer: es passiert nichts):
+3595	Schüsse sind begrenzt (Munition)
+3596	Schüsse am Anfang des Spiels; eine Ladestation füllt bis zu dieser Zahl auf
+3597	Die Aktion „Munition“ auf der Karte gibt so viele
+3598	Auf der Karte liegt Munition, aber die Schüsse des Spielers sind nicht begrenzt (Spieler: Steuerung und Bewegung).
+3599	Diese Ladestation hat nichts zu geben.
+3600	Funktioniert ab Story-Punkt %d, den es nicht gibt.

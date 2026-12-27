@@ -135,6 +135,8 @@ func (a *App) gameLeft(x, y, w int) int {
 			y = a.panelText(x, y, w, "Gives energy and vanishes (the character that replaces it: right, “Pickups and doors”).", true)
 		case game.ActGren:
 			y = a.panelText(x, y, w, "Gives grenades (how many: right, “Player: controls and movement”) and vanishes like extra energy.", true)
+		case game.ActAmmo:
+			y = a.panelText(x, y, w, "Gives shots (how many: right, “Player: controls and movement”) and vanishes like extra energy.", true)
 		case game.ActLife:
 			y = a.panelText(x, y, w, "Gives a life and vanishes.", true)
 		case game.ActKey, game.ActLock:
@@ -156,13 +158,17 @@ func (a *App) gameLeft(x, y, w int) int {
 			}
 		case game.ActSwitch:
 			num("Number", &target.N, 1, game.MaxSwitch, "Opens all gates with this number")
-			y = a.panelText(x, y, w, "Touching it opens all gates with its number – also in other rooms.", true)
+			y = a.panelText(x, y, w, "It opens all gates with its number – also in other rooms.", true)
 		case game.ActGate:
 			num("Switch", &target.N, 1, game.MaxSwitch, "The switch that opens it")
 			y = a.panelText(x, y, w, "A wall until its switch is touched; then the door character.", true)
 		case game.ActCheck:
 			y = a.panelText(x, y, w, "After losing a life the player starts at the last save point he touched.", true)
 		}
+		if target == &e.tpl {
+			e.tpl.Kind = kind
+		}
+		y = a.gameObject(x, y, w, target, num)
 		if target != &e.tpl {
 			if u.Button("ge_delsel", gfx.Rect{X: x, Y: y, W: w, H: 22}, "Remove the action") {
 				e.push()
@@ -255,6 +261,10 @@ func (a *App) gameTplDefaults() {
 			n++
 		}
 		e.tpl.N = n
+	}
+	e.tpl.Use, e.tpl.Need, e.tpl.Change, e.tpl.Once = e.kind == game.ActStation, 0, false, false
+	if e.tpl.Fill == 0 {
+		e.tpl.Fill = game.FillEnergy
 	}
 	if e.tpl.N < 1 {
 		e.tpl.N = 1
@@ -474,6 +484,27 @@ func (a *App) gameRight(x, y, w int) int {
 		}
 		y += 30
 		y = a.panelText(x, y, w, "The dialog of this story point. Long texts are split into pages of 5 lines (fire shows the next one); “//” starts a new page.", true)
+		y = a.panelText(x, y+2, w, "Hint while this story point is still missing and something needs it:", true)
+		if e.hintFor != e.storyN {
+			e.hintTF.Set(p.Hints[e.storyN])
+			e.hint0TF.Set(p.Hint)
+			e.hintFor = e.storyN
+		}
+		e.hintTF.Draw(a, "ge_hint", gfx.Rect{X: x, Y: y, W: w, H: 24})
+		if s := e.hintTF.String(); s != p.Hints[e.storyN] {
+			p.Hints[e.storyN] = s
+			e.dirty = true
+			e.gen++
+		}
+		y += 30
+		y = a.panelText(x, y, w, "Hint for all others (empty: nothing happens):", true)
+		e.hint0TF.Draw(a, "ge_hint0", gfx.Rect{X: x, Y: y, W: w, H: 24})
+		if s := e.hint0TF.String(); s != p.Hint {
+			p.Hint = s
+			e.dirty = true
+			e.gen++
+		}
+		y += 30
 		used := 0
 		for _, s := range p.Story {
 			if strings.TrimSpace(s) != "" {

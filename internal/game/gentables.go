@@ -301,6 +301,8 @@ hb%[2]d     lda t0
         bne hb%[2]d`, n*8, i, n)
 		case FieldGren:
 			w("        lda grenn\n        jsr dec2")
+		case FieldAmmo:
+			w("        lda ammo\n        jsr dec2")
 		case FieldLives:
 			w("        lda lives\n        jsr dec2")
 		case FieldScore:
@@ -650,6 +652,30 @@ func (g *gen) tables(w func(string, ...any), starts, goals map[int]*Action) {
 		w("sty%d", n)
 		w("%s", strings.TrimRight(byteList("", bytesToInts(dialogBytes(p.Story[n]))), "\n"))
 	}
+	if p.hasHints() {
+		var lo, hi []string
+		var texts strings.Builder
+		general := "0"
+		if strings.TrimSpace(p.Hint) != "" {
+			general = "hint0"
+			fmt.Fprintf(&texts, "hint0\n%s", byteList("", bytesToInts(dialogBytes(p.Hint))))
+		}
+		for n := 0; n < 100; n++ {
+			l := general
+			if n < len(p.Hints) && strings.TrimSpace(p.Hints[n]) != "" {
+				l = fmt.Sprintf("hint%d", n+1)
+				fmt.Fprintf(&texts, "%s\n%s", l, byteList("", bytesToInts(dialogBytes(p.Hints[n]))))
+			}
+			lo, hi = append(lo, "<"+l), append(hi, ">"+l)
+		}
+		for i := 0; i < 100; i += 20 {
+			w("%-8s!byte %s", map[bool]string{true: "htlo"}[i == 0], strings.Join(lo[i:i+20], ","))
+		}
+		for i := 0; i < 100; i += 20 {
+			w("%-8s!byte %s", map[bool]string{true: "hthi"}[i == 0], strings.Join(hi[i:i+20], ","))
+		}
+		w("%s", strings.TrimRight(texts.String(), "\n"))
+	}
 	// HUD cells
 	hox, hoy := HUDOrigin(p.HUD.Pos)
 	hw, hh := HUDSize(p.HUD.Pos)
@@ -716,8 +742,17 @@ func (g *gen) data(w func(string, ...any)) {
 	pickup := 0
 	pickIDs := map[[2]int]int{}
 	for _, a := range p.Actions {
-		if a.Kind == ActEnergy || a.Kind == ActLife || a.Kind == ActGren || a.Kind == ActKey || a.Kind == ActLock {
+		if a.Kind == ActEnergy || a.Kind == ActLife || a.Kind == ActGren || a.Kind == ActAmmo || a.Kind == ActKey || a.Kind == ActLock {
 			pickIDs[[2]int{a.X, a.Y}] = pickup & 255
+			pickup++
+		}
+	}
+	for _, a := range p.Actions { // the cells of a station that works once count together
+		if a.Kind != ActStation || !a.Once {
+			continue
+		}
+		if _, ok := pickIDs[[2]int{a.X, a.Y}]; !ok {
+			p.stationCells(a.X, a.Y, pickup&255, pickIDs)
 			pickup++
 		}
 	}
@@ -757,22 +792,40 @@ func (g *gen) data(w func(string, ...any)) {
 			}
 			nn, tg := a.N, a.Target
 			switch a.Kind {
-			case ActEnergy, ActLife, ActGren:
+			case ActEnergy, ActLife, ActGren, ActAmmo, ActStation:
 				nn = pickIDs[[2]int{a.X, a.Y}]
 			case ActKey, ActLock: // number of the pickup; the colour behind it
 				nn, tg = pickIDs[[2]int{a.X, a.Y}], clamp(a.N, 1, 3)
 			case ActSwitch, ActGate:
 				nn = clamp(a.N, 1, MaxSwitch)
 			}
-			sp := 0
+			sp, en := 0, 0
 			if a.Kind == ActEnemy {
 				tg = clamp(a.AI, 0, AIs-1)
 				if a.Mortal {
 					tg |= 128
 				}
 				sp = clamp(a.Speed, 0, MaxEnemySpeed) // own speed in 1/4 pixels (0: the type's)
+				en = a.Enemy
+			} else { // objects: byte 5 flags, byte 4 the character afterwards, byte 6 the story point needed
+				if a.Use && CanUse(&a) {
+					en |= 1
+				}
+				if a.Change && CanChange(&a) {
+					en |= 2
+					tg = int(g.local[a.After])
+				}
+				if a.Kind == ActStation {
+					if a.Once {
+						en |= 4
+					}
+					en |= (a.Fill & 7) << 4
+				}
+				if CanNeed(a.Kind) {
+					sp = clamp(a.Need, 0, 100)
+				}
 			}
-			acts = append(acts, byte(x), byte(y), byte(a.Kind), byte(nn), byte(tg), byte(a.Enemy), byte(sp))
+			acts = append(acts, byte(x), byte(y), byte(a.Kind), byte(nn), byte(tg), byte(en), byte(sp))
 			n++
 		}
 		if n > maxActs {

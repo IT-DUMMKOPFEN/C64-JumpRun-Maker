@@ -22,26 +22,28 @@ const (
 
 // Action kinds (one per map cell, on the layer above the map).
 const (
-	ActNone   = 0
-	ActWall   = 1  // solid: carries, stops from all sides
-	ActDeath  = 2  // costs a life
-	ActStart  = 3  // start of the player (N: number; Target: goal it leads back to)
-	ActGoal   = 4  // goal (N: number; Target: start it leads to, 0 = game won)
-	ActEnemy  = 5  // start of an enemy (Enemy: type 0..4, AI)
-	ActStory  = 6  // story point N (1..100)
-	ActDoor   = 7  // wall, open from story point N
-	ActEnergy = 8  // extra energy (vanishes)
-	ActLife   = 9  // extra life (vanishes)
-	ActKey    = 10 // a key (N: colour 1 red, 2 blue, 3 yellow), vanishes
-	ActLock   = 11 // a locked door (N: colour): opens with a key of its colour, the key is used up
-	ActSwitch = 12 // a switch (N: 1..16): opens all gates with its number
-	ActGate   = 13 // a gate (N: 1..16): wall until its switch is touched
-	ActCheck  = 14 // a save point: after losing a life the player starts here
-	ActThru   = 15 // carries from above, open from below
-	ActLadder = 16 // a ladder
-	ActAir    = 17 // nothing, whatever its character is
-	ActGren   = 18 // grenades to pick up
-	ActKinds  = 19
+	ActNone    = 0
+	ActWall    = 1  // solid: carries, stops from all sides
+	ActDeath   = 2  // costs a life
+	ActStart   = 3  // start of the player (N: number; Target: goal it leads back to)
+	ActGoal    = 4  // goal (N: number; Target: start it leads to, 0 = game won)
+	ActEnemy   = 5  // start of an enemy (Enemy: type 0..4, AI)
+	ActStory   = 6  // story point N (1..100)
+	ActDoor    = 7  // wall, open from story point N
+	ActEnergy  = 8  // extra energy (vanishes)
+	ActLife    = 9  // extra life (vanishes)
+	ActKey     = 10 // a key (N: colour 1 red, 2 blue, 3 yellow), vanishes
+	ActLock    = 11 // a locked door (N: colour): opens with a key of its colour, the key is used up
+	ActSwitch  = 12 // a switch (N: 1..16): opens all gates with its number
+	ActGate    = 13 // a gate (N: 1..16): wall until its switch is touched
+	ActCheck   = 14 // a save point: after losing a life the player starts here
+	ActThru    = 15 // carries from above, open from below
+	ActLadder  = 16 // a ladder
+	ActAir     = 17 // nothing, whatever its character is
+	ActGren    = 18 // grenades to pick up
+	ActStation = 19 // a station: recharges energy, grenades, ammunition (Fill)
+	ActAmmo    = 20 // ammunition to pick up
+	ActKinds   = 21
 )
 
 // IsCell: kinds that only say what a cell is (instead of the property of its character).
@@ -54,7 +56,7 @@ func IsCell(kind int) bool {
 }
 
 // ActNames for the editor.
-var ActNames = [ActKinds]string{"Nothing", "Wall", "Death", "Start", "Goal", "Enemy", "Story point", "Door", "Extra energy", "Extra life", "Key", "Locked door", "Switch", "Gate", "Save point", "Platform", "Ladder", "Air", "Grenades"}
+var ActNames = [ActKinds]string{"Nothing", "Wall", "Death", "Start", "Goal", "Enemy", "Story point", "Door", "Extra energy", "Extra life", "Key", "Locked door", "Switch", "Gate", "Save point", "Platform", "Ladder", "Air", "Grenades", "Recharge station", "Ammunition"}
 
 // KeyNames: the colours of the keys (N of a key or a locked door).
 var KeyNames = [4]string{"", "Red", "Blue", "Yellow"}
@@ -118,6 +120,42 @@ type Action struct {
 	AI     int  `json:"ai,omitempty"`
 	Mortal bool `json:"mortal,omitempty"` // a figure that stands there: can be shot
 	Speed  int  `json:"speed,omitempty"`  // enemy: own speed in 1/4 pixels per frame (0: the speed of its type)
+	// objects (see CanUse, CanNeed, CanChange)
+	Use    bool   `json:"use,omitempty"`    // works with down in front of it, not by touching it
+	Need   int    `json:"need,omitempty"`   // works only from this story point on (0: always)
+	Change bool   `json:"change,omitempty"` // done: the cell shows After
+	After  uint16 `json:"after,omitempty"`
+	Fill   int    `json:"fill,omitempty"` // station: FillEnergy + FillGrenades + FillAmmo
+	Once   bool   `json:"once,omitempty"` // station: works once
+}
+
+// What a station recharges (bits of Action.Fill).
+const (
+	FillEnergy   = 1
+	FillGrenades = 2
+	FillAmmo     = 4
+)
+
+// FillNames for the editor (bit 0, 1, 2).
+var FillNames = [3]string{"Energy", "Grenades", "Ammunition"}
+
+// CanUse: kinds that can wait for down instead of working by touch.
+func CanUse(a *Action) bool {
+	switch a.Kind {
+	case ActStory, ActSwitch, ActGoal, ActCheck, ActStation:
+		return true
+	case ActStart:
+		return a.Target > 0
+	}
+	return false
+}
+
+// CanNeed: kinds that can wait for a story point.
+func CanNeed(kind int) bool { return kind == ActSwitch || kind == ActGoal || kind == ActStation }
+
+// CanChange: kinds whose cell can look different when they are done.
+func CanChange(a *Action) bool {
+	return a.Kind == ActStory || a.Kind == ActSwitch || a.Kind == ActStation && a.Once
 }
 
 // MaxEnemySpeed: the fastest own speed of an enemy (in 1/4 pixels per frame: 4 pixels).
@@ -193,11 +231,12 @@ const (
 	FieldHearts = 4 // a heart per life
 	FieldKeys   = 5 // the keys held (3 places: red, blue, yellow)
 	FieldGren   = 6 // grenades (2 digits)
-	FieldKinds  = 7
+	FieldAmmo   = 7 // ammunition (2 digits)
+	FieldKinds  = 8
 )
 
 // FieldNames for the editor.
-var FieldNames = [FieldKinds]string{"Energy bar", "Lives (number)", "Score", "Story point", "Lives (hearts)", "Keys", "Grenades"}
+var FieldNames = [FieldKinds]string{"Energy bar", "Lives (number)", "Score", "Story point", "Lives (hearts)", "Keys", "Grenades", "Ammunition"}
 
 // HUD: position, its characters and colours, and the fields.
 type HUD struct {
@@ -262,6 +301,8 @@ type Project struct {
 	Grenade Shot         `json:"grenade"`
 	Blast   Shot         `json:"blast"`
 	Story   []string     `json:"story"` // dialog of story point 1..100 (index 0 = 1)
+	Hints   []string     `json:"hints"` // shown when something needs story point 1..100 and it is the next one
+	Hint    string       `json:"hint"`  // … for the ones without a text of their own
 	HUD     HUD          `json:"hud"`
 	// pickups and doors: the character (and colour) that replaces them
 	EnergyChar   byte `json:"energyChar"`
@@ -330,11 +371,12 @@ func New() *Project {
 		}
 		p.Enemies[i] = e
 	}
+	p.Hint = "NOT YET. SOMETHING ELSE COMES FIRST."
 	p.Shot = Shot{Frames: [4]int{-1, -1, -1, -1}, Speed: 4}
 	p.EShot = Shot{Frames: [4]int{-1, -1, -1, -1}, Speed: 2}
 	p.Grenade = Shot{Frames: [4]int{-1, -1, -1, -1}, Speed: 1}
 	p.Blast = Shot{Frames: [4]int{-1, -1, -1, -1}, Speed: 1}
-	p.Story = make([]string, 100)
+	p.Story, p.Hints = make([]string, 100), make([]string, 100)
 	for i := range p.Sounds {
 		p.Sounds[i] = defaultSound[i]
 	}
@@ -485,6 +527,7 @@ func (p *Project) Marshal() ([]byte, error) { return json.Marshal(p) }
 // Load reads a project file.
 func Load(data []byte) (*Project, error) {
 	p := New()
+	p.Hint = "" // (old games: silent)
 	if err := json.Unmarshal(data, p); err != nil {
 		return nil, err
 	}
@@ -493,6 +536,9 @@ func Load(data []byte) (*Project, error) {
 	}
 	for len(p.Story) < 100 {
 		p.Story = append(p.Story, "")
+	}
+	for len(p.Hints) < 100 {
+		p.Hints = append(p.Hints, "")
 	}
 	w, h := HUDSize(p.HUD.Pos)
 	if len(p.HUD.Chars) != w*h || len(p.HUD.Colors) != w*h {

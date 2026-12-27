@@ -87,7 +87,10 @@ type Hero struct {
 	Accel   int          `json:"accel"`   // 1/256 pixels per frame²
 	Step    int          `json:"step"`    // pixels per picture while running
 	// shooting
-	FireRate int `json:"fireRate"` // frames between two shots
+	FireRate  int  `json:"fireRate"`       // frames between two shots
+	Ammo      bool `json:"ammo,omitempty"` // his shots are counted
+	AmmoStart int  `json:"ammoStart"`      // at the start of the game
+	AmmoAdd   int  `json:"ammoAdd"`        // in a pickup
 	// grenades (space or the second fire button)
 	Grenades  bool `json:"grenades"`
 	GrenStart int  `json:"grenStart"` // at the start of the game
@@ -106,7 +109,7 @@ type Hero struct {
 // NewHero: the movement of the test room (4 characters high, 1.75 pixels per frame).
 func NewHero() Hero {
 	return Hero{Split: 12, Height: 20, Low: 15, Width: 10, Jump: 4, Speed: 14, Crawl: 6, Gravity: 48, Accel: 40, Step: 5,
-		FireRate: 9, GrenStart: 3, GrenAdd: 3, GrenHits: 4, GrenRange: 28, GrenFuse: 60, Throw: 16,
+		FireRate: 9, AmmoStart: 30, AmmoAdd: 10, GrenStart: 3, GrenAdd: 3, GrenHits: 4, GrenRange: 28, GrenFuse: 60, Throw: 16,
 		FallMode: FallNothing, FallChars: 8, FallDamage: 16}
 }
 
@@ -146,6 +149,8 @@ func (h *Hero) fix() {
 	set(&h.Accel, d.Accel, 8, 255)
 	set(&h.Step, d.Step, 2, 16)
 	set(&h.FireRate, d.FireRate, 2, 60)
+	set(&h.AmmoStart, 0, 0, 99)
+	set(&h.AmmoAdd, d.AmmoAdd, 1, 99)
 	set(&h.GrenStart, 0, 0, 99)
 	set(&h.GrenAdd, d.GrenAdd, 1, 99)
 	set(&h.GrenHits, d.GrenHits, 1, 100)
@@ -309,6 +314,9 @@ func (g *gen) heroConsts(w func(string, ...any), flags map[string]bool) {
 	flags["FALLHURT"] = h.FallMode == FallEnergy
 	flags["FALLDEAD"] = h.FallMode == FallDeath
 	flags["GRENADES"] = h.Grenades
+	flags["AMMO"] = h.CountsShots()
+	flags["OBJECTS"] = p.hasObjects()
+	flags["HINTS"] = p.hasHints()
 	flags["BACKROOM"] = h.Back == BackRoom
 	fwpx := g.fw * 8
 	// the change of the room at the sides: with the HUD beside the field the sprite must not
@@ -337,7 +345,7 @@ func (g *gen) heroConsts(w func(string, ...any), flags map[string]bool) {
 		{"POSERUNAIM", PoseRunAimUp}, {"POSECLIMBUP", PoseClimbUpper}, {"POSEUPSTAND", PoseUpperStand},
 		{"POSEUPRUN", PoseUpperRun}, {"POSEUPAIR", PoseUpperAir}, {"POSEDEAD", PoseDead}, {"POSETHROW", PoseThrow}, {"POSEDUCKTH", PoseDuckThrow},
 		{"GFUSE", clamp(h.GrenFuse, 1, 255)}, {"GRAD", h.GrenRange}, {"GDMG", h.GrenHits}, {"GADD", h.GrenAdd}, {"EGRAV", enemyGravity},
-		{"GSTART", h.GrenStart}} {
+		{"GSTART", h.GrenStart}, {"GFULL", max(h.GrenStart, h.GrenAdd)}, {"ASTART", h.AmmoStart}, {"AADD", h.AmmoAdd}, {"AFULL", max(h.AmmoStart, h.AmmoAdd)}} {
 		w("%-11s = %d", c.n, c.v)
 	}
 }

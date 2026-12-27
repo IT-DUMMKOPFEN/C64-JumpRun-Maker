@@ -285,6 +285,25 @@ func TestAppShots(t *testing.T) {
 		a.collapsed["ge.Act"], a.collapsed["ge.CharProps"] = true, true
 		a.Frame()
 		shotApp(a, dir+"/app_"+lang+"_enemy.png")
+		save := a.ge.p
+		a.ge.p = game.Demo(game.DemoAdventure, false, game.HUDBottom, 2, 2)
+		for _, ac := range a.ge.p.Actions {
+			if ac.Kind == game.ActStory {
+				a.ge.selX, a.ge.selY, a.ge.storyN = ac.X, ac.Y, 1
+				break
+			}
+		}
+		a.ge.tool, a.ge.storyFor, a.ge.hintFor = geSelect, -1, -1
+		a.ge.sx, a.ge.sy = 320, 160
+		openOnly(a, "ge.Props", "ge.Story")
+		a.Frame()
+		shotApp(a, dir+"/app_"+lang+"_object.png")
+		a.ge.selX, a.ge.kind, a.ge.tool = -1, game.ActStation, gePaint
+		a.gameTplDefaults()
+		openOnly(a, "ge.Props", "ge.Move")
+		a.Frame()
+		shotApp(a, dir+"/app_"+lang+"_station.png")
+		a.ge.p, a.ge.tool = save, gePaint
 		a.gameTest()
 		d := a.modal.(*emuDialog)
 		for i := 0; i < 80; i++ {

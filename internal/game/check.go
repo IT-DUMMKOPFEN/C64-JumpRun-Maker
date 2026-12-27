@@ -167,6 +167,23 @@ func (p *Project) Check() []Problem {
 			break
 		}
 	}
+	for i := range p.Actions {
+		a := &p.Actions[i]
+		switch {
+		case a.Kind == ActAmmo && !p.Hero.CountsShots():
+			add(false, a.X, a.Y, "Ammunition lies on the map, but the shots of the player are not counted (Player: controls and movement).")
+		case a.Kind == ActStation && a.Fill&FillEnergy == 0 && (a.Fill&FillGrenades == 0 || !p.Hero.Grenades) && (a.Fill&FillAmmo == 0 || !p.Hero.CountsShots()):
+			add(false, a.X, a.Y, "This recharge station has nothing to give.")
+		default:
+			continue
+		}
+		break
+	}
+	for i := range p.Actions {
+		if a := &p.Actions[i]; CanNeed(a.Kind) && a.Need > 0 && stories[a.Need] == nil {
+			add(true, a.X, a.Y, "It works from story point %d on, which does not exist.", a.Need)
+		}
+	}
 	// story points
 	var ns []int
 	for n := range stories {

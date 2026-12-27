@@ -10,7 +10,7 @@ var helpEN = []helpTopic{
 
 The map does not scroll: the game shows it **room by room**. When the figure leaves a room – to the side, up a ladder, through a hole – the room next to it on the map appears.
 
-> This is an early test version. Objects to use, refill stations, colour animations and bosses of 2 × 2 sprites come in the next versions.
+> This is an early test version. Colour animations and bosses of 2 × 2 sprites come in the next versions.
 
 ## The fastest start
 
@@ -140,7 +140,9 @@ A second layer lies over the map: **one action per cell**. Choose an action on t
 - **Story point** (1–100): works only right after the story point before it, shows its dialog and opens the doors of its number.
 -> story | Story and dialogs
 - **Door**: a wall until story point x is reached.
-- **Extra energy** / **Extra life** / **Grenades**: collected once.
+- **Extra energy** / **Extra life** / **Grenades** / **Ammunition**: collected once.
+- **Recharge station**: fills up energy, grenades or ammunition.
+-> objects | Using objects, recharge stations
 - **Key**, **Locked door**, **Switch**, **Gate**, **Save point**.
 -> keyitems | Keys, switches and save points
 - **Wall**, **Death**, **Platform**, **Ladder**, **Air**: for this one cell only; otherwise set it for the character.
@@ -215,6 +217,10 @@ On the right under **Player: controls and movement** you set how the game feels.
 - **Gravity**: 48 is normal, less floats, more falls heavily. The jump height stays the same.
 - **Pixels per picture**: after how many pixels the next picture of running comes.
 - **Frames per shot**: how fast held fire shoots.
+
+## Ammunition
+
+With **Shots run out** the player has only as many shots as you set. The action **Ammunition** and a **recharge station** give new ones. The HUD field **Ammunition** shows how many are left.
 
 ## Grenades
 
@@ -307,6 +313,38 @@ Under **Pickups and doors** choose for **extra energy**, **extra life** and the 
 
 > Tip: draw pickups as single characters (8 × 8). A pickup of 2 × 2 characters needs an action on each of its cells.
 `},
+	{id: "objects", title: "Using objects, recharge stations", body: `
+# Using objects, recharge stations
+
+## Use with down
+
+Story point, switch, goal, save point and recharge station work by touching them. With **Use with down** they wait: the player stands in front of them and presses **down**. That makes computers, levers and doors to enter. Everywhere else down ducks as usual.
+
+- **Computer**: draw it on the map (2 × 2 characters, for example) and paint a **story point** with the same number and **Use with down** on each of its cells. Its text is under **Story and dialogs**.
+- **Door to enter**: a **goal** with "Use with down" that leads to a start. Set **Back to goal** and "Use with down" at the start too, and it leads back.
+
+> If an object stands right above a ladder going down, down uses the object. Better put it beside the ladder.
+
+## A fixed order
+
+Story points only work one after the other. Switches, goals and recharge stations can wait for a story point too, with **Works from**.
+
+When something is not on yet, a **hint** comes: the one of the **next missing** story point, else the general one. Both are under **Story and dialogs**. If they are empty, nothing happens.
+
+= Example | Goal: "Works from story point 2"
+= Hint at story point 2 | NO POWER. FIND THE COMPUTER.
+
+## Looking different afterwards
+
+Story point, switch and a station that works once can show **another character** after use: a bright screen, a lever turned over. Choose the character under **Characters: walls, ladders …** and click **Take the character above**. This counts for each cell on its own.
+
+## Recharge stations
+
+A **recharge station** fills up **energy**, **grenades** and **ammunition**, whatever is ticked: energy completely, grenades and ammunition to the supply at the start of the game (at least as many as a pickup gives).
+
+- **Works only once**: afterwards it is empty. Cells that touch each other count as one station.
+- Without the tick it recharges again and again.
+`},
 	{id: "keyitems", title: "Keys, switches and save points", body: `
 # Keys, switches and save points
 
@@ -363,7 +401,7 @@ The game fills **fields**: choose one on the left and click into the HUD (right 
 - **Lives (number)** and **Lives (hearts)** – a heart per life, length = most hearts.
 - **Score** – 6 digits.
 - **Story point** – 3 digits.
-- **Grenades** – 2 digits.
+- **Grenades**, **Ammunition** – 2 digits each.
 `},
 	{id: "media", title: "Sounds, pictures, music", body: `
 # Sounds, pictures, music
@@ -751,7 +789,7 @@ The generated program is a 6502 engine (about 12 KB) plus tables and packed data
 - Use **single characters** for pickups.
 - **Calm rooms** pack better: repeated tiles need little memory.
 - Give every room **an idea**: a riddle, a door, a figure that talks.
-- Story figures (behaviour "Story") cannot be shot – use them for hints.
+- Figures that only stand there cannot be shot (except with **Can be shot**) – use them for hints.
 - Keep the edges of a level closed and let **goals** lead to the next level.
 - The C64 shows 8 sprites on a line: when the player and many enemies stand on the same ground, some are missing.
 `},

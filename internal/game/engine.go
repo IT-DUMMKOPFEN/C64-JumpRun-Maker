@@ -231,7 +231,12 @@ newgame lda #LIVES0
         sta gkey
         lda #GSTART
         sta grenn
+        lda #ASTART
+        sta ammo
         lda #0
+        sta usehold
+        sta hintc
+        sta usea
         sta dlgq
         jsr aninit
         lda cursong             ; the tune of the start
@@ -828,7 +833,9 @@ enter
         rts
 
 ; the play field from secbuf, then the actions of the section
-drawsec lda #<secbuf
+drawsec lda #0
+        sta usea
+        lda #<secbuf
         sta p0
         lda #>secbuf
         sta p0+1
@@ -931,6 +938,8 @@ dsloop  lda k
         beq dspj
         cmp #ACTGREN
         beq dspj
+        cmp #ACTAMMO
+        beq dspj
         cmp #ACTLOCK
         beq dslock
         cmp #ACTGATE
@@ -942,6 +951,9 @@ dsact   lda k
         ldx #<cac
         ldy #>cac
         jsr putcell
+!ifdef OBJECTS
+        jsr dsafter
+!endif
 dsnext  inc k
         lda p2
         clc
@@ -1001,6 +1013,43 @@ dspick  ldy #3                  ; pickup: collected?
         ldx #LCOL
         jsr drawcell
         jmp dsnext
+
+!ifdef OBJECTS
+dsafter
+        ldy #5                  ; an object that looks different when it is done?
+        lda (p2),y
+        sta t2
+        and #2
+        beq dsaftx
+        dey
+        lda (p2),y
+        sta t3
+        ldy #2
+        lda (p2),y
+        cmp #ACTSTORY
+        bne +
+        iny
+        lda story
+        cmp (p2),y
+        bcc dsaftx
+        bcs dsaft
++       cmp #ACTSWITCH
+        bne +
+        iny
+        lda (p2),y
+        jsr swtest
+        beq dsaftx
+        bne dsaft
++       iny                     ; a station that works once
+        lda (p2),y
+        jsr isconsumed
+        beq dsaftx
+dsaft   ldy t3
+        ldx colt,y
+        tya
+        jmp drawcell
+dsaftx  rts
+!endif
 
 inc2    inc p2
         bne +
@@ -1451,6 +1500,24 @@ action  sta acid
         jsr actptr
         ldy #2
         lda (p2),y
+!ifdef OBJECTS
+        ldy #5                  ; it waits for down
+        lda (p2),y
+        and #1
+        beq ++
+        lda usea
+        bne +
+        ldx acid
+        inx
+        stx usea
+        lda p0
+        sta usep
+        lda p0+1
+        sta usep+1
++       rts
+++      ldy #2
+        lda (p2),y
+!endif
                                 ; start, goal, story and save point: once per touch
         cmp #ACTSTART
         beq +
@@ -1496,7 +1563,24 @@ actptr  sta t0
         adc #0
         sta p2+1
         rts
-acdo    cmp #ACTSTART
+acdo
+!ifdef OBJECTS
+        pha
+        ldy #6                  ; only from a story point on?
+        lda (p2),y
+        beq +
+        cmp story
+        beq +
+        bcc +
+        pla
+        jmp hint
++       pla
+        cmp #ACTSTAT
+        bne +
+        jmp acstat
++
+!endif
+        cmp #ACTSTART
         beq acstart
         cmp #ACTGOAL
         beq acgoal
@@ -1504,6 +1588,10 @@ acdo    cmp #ACTSTART
         beq acstory
         cmp #ACTENERGY
         beq acenergy
+        cmp #ACTAMMO
+        bne +
+        jmp acammo
++
         cmp #ACTGREN
         bne +
         jmp acgren
@@ -1595,6 +1683,88 @@ acgren  ldy #3
         jsr drawcell
         lda #SNDLIFE
         jmp sound
+; ammunition
+acammo  ldy #3
+        lda (p2),y
+        jsr setconsumed
+        jsr clrcac
+        lda ammo
+        clc
+        adc #AADD
+        cmp #99
+        bcc +
+        lda #99
++       sta ammo
+        lda #1
+        sta hdirty
+        lda #ECHR
+        ldx #ECOL
+        jsr drawcell
+        lda #SNDLIFE
+        jmp sound
+!ifdef OBJECTS
+; a station: fills up what is missing (t3: its flags)
+acstat  ldy #5
+        lda (p2),y
+        sta t3
+        and #4
+        beq +
+        ldy #3                  ; used already?
+        lda (p2),y
+        jsr isconsumed
+        beq +
+        rts
++       lda #0
+        sta t2
+        lda t3
+        and #16
+        beq +
+        lda energy
+        cmp #EMAX
+        bcs +
+        lda #EMAX
+        sta energy
+        inc t2
++
+!ifdef GRENADES
+        lda t3
+        and #32
+        beq +
+        lda grenn
+        cmp #GFULL
+        bcs +
+        lda #GFULL
+        sta grenn
+        inc t2
++
+!endif
+!ifdef AMMO
+        lda t3
+        and #64
+        beq +
+        lda ammo
+        cmp #AFULL
+        bcs +
+        lda #AFULL
+        sta ammo
+        inc t2
++
+!endif
+        lda t2
+        bne +
+        rts                     ; nothing is missing
++       lda #1
+        sta hdirty
+        lda t3
+        and #4
+        beq +
+        ldy #3
+        lda (p2),y
+        jsr setconsumed
+        jsr redraw
++       lda #SNDENERGY
+        jmp sound
+!endif
 ; a key: colour in byte 4 (1..3)
 ackey   ldy #3
         lda (p2),y
@@ -1684,12 +1854,31 @@ storypt sta t0
         sbc #1
         cmp story
         beq +
-        bcs ++                  ; not yet
+        bcs hint                ; not yet
         lda #0                  ; already done: show the dialog again
         sta dlgq
         lda t0
         jmp dlgopen
-++      rts
+; not its turn: what to do first (the text of the next story point; not again while he stays there)
+hint
+!ifdef HINTS
+        ldx hintc
+        lda #20
+        sta hintc
+        cpx #0
+        bne +++
+        ldx story
+        lda htlo,x
+        sta dlgp
+        lda hthi,x
+        sta dlgp+1
+        ora dlgp
+        beq +++
+        lda #0
+        sta dlgq
+        jmp dlgshow
+!endif
++++     rts
 +       ldx t0
         lda stq-1,x             ; a question: counts only with "yes"
         beq +
@@ -2548,9 +2737,9 @@ dlgopen
         lda sthi,x
         sta dlgp+1
         ora dlgp
-        bne +
+        bne dlgshow
         rts
-+       lda #1
+dlgshow lda #1
         sta dlg
         lda #1
         sta dlgfire

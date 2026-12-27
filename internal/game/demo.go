@@ -237,11 +237,54 @@ func (p *Project) demoThings(kind int) {
 	put(nsx-1, last, fw-8, fh-3, Action{Kind: ActEnergy}, chBolt)
 	put(nsx-1, 0, 5, fh-6, Action{Kind: ActLife}, chHeart)
 	put(0, 0, fw-20, fh-8, Action{Kind: ActCheck}, chFlag)
-	put(0, 0, 5, fh-15, Action{Kind: ActGoal, N: 1}, chGoal)
+	goal := Action{Kind: ActGoal, N: 1}
+	if kind == DemoAdventure { // the exit has no power until the computer is used
+		goal.Use, goal.Need = true, 2
+	}
+	put(0, 0, 5, fh-15, goal, chGoal)
+	// big places a thing of 2 × 2 characters on the ground
+	big := func(rx, ry, x int, a Action, ch int, top bool) {
+		rx, ry = min(rx, nsx-1), min(ry, nsy-1)
+		ok := func(x, y int) bool {
+			for i := 0; i < 2; i++ {
+				if x < 1 || x > fw-3 || p.CellKind(rx*fw+x+i, ry*fh+y+1) != ActWall {
+					return false
+				}
+				for j := 0; j < 2; j++ {
+					if xx, yy := rx*fw+x+i, ry*fh+y-j; p.CellKind(xx, yy) != ActNone || p.ActionAt(xx, yy) != nil {
+						return false
+					}
+				}
+			}
+			return true
+		}
+		for d := 0; d < fw; d++ {
+			for _, xx := range []int{x - d, x + d} {
+				if !ok(xx, fh-3) {
+					continue
+				}
+				for i := 0; i < 4; i++ {
+					b := a
+					b.X, b.Y = rx*fw+xx+i&1, ry*fh+fh-4+i/2
+					if top && i < 2 { // its upper half changes
+						b.Change, b.After = true, uint16(ch+4+i)
+					}
+					p.SetAction(b)
+					p.Map.Set(b.X, b.Y, uint16(ch+i))
+				}
+				return
+			}
+		}
+	}
 	switch kind {
 	case DemoAdventure:
 		p.Title = "MY ADVENTURE"
-		p.Story[0] = "WELCOME! THE WAY OUT IS ABOVE ON THE LEFT. // I LOST A RED KEY ON THE UPPER RIGHT."
+		p.Story[0] = "WELCOME! THE WAY OUT IS ABOVE ON THE LEFT, BUT IT HAS NO POWER. // USE THE COMPUTER ON THE LOWER RIGHT: STAND IN FRONT OF IT AND PRESS DOWN. // AND I LOST A RED KEY ON THE UPPER RIGHT."
+		p.Story[1] = "POWER ON. THE EXIT WORKS NOW: STAND IN FRONT OF IT AND PRESS DOWN."
+		p.Hints[0] = "THE SCREEN STAYS DARK. MAYBE THE STRANGER AT THE START KNOWS MORE."
+		p.Hints[1] = "NO POWER. FIND THE COMPUTER ON THE LOWER RIGHT."
+		big(nsx-1, last, 35, Action{Kind: ActStory, N: 2, Use: true}, chComp, true)
+		big(nsx-1, 0, 5, Action{Kind: ActStation, Fill: FillEnergy, Use: true}, chStat, false)
 		put(0, last, fw-12, fh-3, Action{Kind: ActEnemy, Enemy: 4, AI: AIStory, N: 1}, 0)
 		put(nsx-1, 0, 28, fh-10, Action{Kind: ActKey, N: 1}, chKey)
 		p.Map.Chars[chDoor+1] = p.Map.Chars[chDoor]
@@ -255,10 +298,14 @@ func (p *Project) demoThings(kind int) {
 				p.Map.Set(x, yy, chDoor)
 			}
 		}
-		put(nsx-1, last, 34, fh-3, Action{Kind: ActEnemy, Enemy: 0, AI: AIWalk, Speed: 3}, 0)
+		put(nsx-1, last, 18, fh-11, Action{Kind: ActEnemy, Enemy: 0, AI: AIWalk, Speed: 3}, 0)
 	case DemoAction:
 		p.Title = "MY ACTION GAME"
 		p.Highscores = true
+		p.Hero.Ammo = true
+		big(nsx-1, last, 2, Action{Kind: ActStation, Fill: FillEnergy | FillGrenades | FillAmmo, Use: true}, chStat, false)
+		put(nsx-1, 0, 21, fh-7, Action{Kind: ActAmmo}, chAmmo)
+		put(0, 0, 24, fh-3, Action{Kind: ActAmmo}, chAmmo)
 		put(0, last, 25, fh-3, Action{Kind: ActEnemy, Enemy: 0, AI: AIGuard}, 0)
 		put(nsx-1, last, 34, fh-3, Action{Kind: ActEnemy, Enemy: 2, AI: AISentry}, 0)
 		put(nsx-1, 0, 5, fh-3, Action{Kind: ActEnemy, Enemy: 3, AI: AIGuard}, 0)
@@ -288,6 +335,11 @@ func (p *Project) demoHUD(kind int) {
 		}
 		p.HUD.Fields = []HUDField{{Kind: FieldEnergy, X: 1, Y: 3, Len: 8}, {Kind: FieldHearts, X: 2, Y: 6, Len: 5},
 			{Kind: FieldScore, X: 2, Y: 9}, {Kind: FieldKeys, X: 3, Y: 12}}
+		if kind == DemoAction {
+			p.HUD.Fields[3] = HUDField{Kind: FieldGren, X: 4, Y: 12}
+			p.HUD.Fields = append(p.HUD.Fields, HUDField{Kind: FieldAmmo, X: 4, Y: 14})
+			p.HUD.Chars[12*hw+2], p.HUD.Chars[14*hw+2], p.HUD.Colors[14*hw+2] = chBomb, chAmmo, 7
+		}
 		return
 	}
 	put := func(x, y int, s string, c byte) {
@@ -321,7 +373,11 @@ func (p *Project) demoHUD(kind int) {
 	if kind == DemoAction {
 		put(2, 3, "GRENADES", 6)
 		p.HUD.Fields = append(p.HUD.Fields, HUDField{Kind: FieldGren, X: 11, Y: 3})
-		p.HUD.Colors[3*hw+11], p.HUD.Colors[3*hw+12] = 0, 0
+		put(20, 3, "AMMO", 6)
+		p.HUD.Fields = append(p.HUD.Fields, HUDField{Kind: FieldAmmo, X: 25, Y: 3})
+		for _, x := range []int{11, 12, 25, 26} {
+			p.HUD.Colors[3*hw+x] = 0
+		}
 	}
 	if kind == DemoAdventure {
 		put(2, 3, "KEYS", 6)

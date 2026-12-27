@@ -5,6 +5,30 @@ A jump and run maker for the Commodore 64 (test version)
 for Windows 11, macOS (Apple silicon and Intel) and Linux.
 
 
+Version 0.3
+-----------
+
+Objects to use
+- Story points, switches, goals, save points and stations can wait for "down"
+  in front of them: computers, levers, doors to enter.
+- Afterwards their cells can show another character (screen on, lever down).
+
+Fixed storyline
+- Switches, goals and stations can wait for a story point.
+- A hint appears when something is not on yet: one text per story point and a
+  general one.
+
+Recharge stations and ammunition
+- Stations fill up energy, grenades and ammunition, once or again and again.
+- The shots of the player can be limited: supply, pickup, HUD field.
+
+Also new
+- The templates "Adventure" (computer, exit without power, station) and
+  "Action" (ammunition, station) show all this.
+- The check finds things that wait for a missing story point, stations with
+  nothing to give and ammunition nobody needs.
+
+
 Version 0.2
 -----------
 
@@ -60,5 +84,4 @@ Program
   switches, save points, sounds, pictures, SID music, test, check, export as
   PRG and ACME source - as in C64 TopDown GM.
 
-Not in yet: objects to use, refill stations, colour animations, bosses of
-2 x 2 sprites, tutorial.
+Not in yet: colour animations, bosses of 2 x 2 sprites, tutorial.

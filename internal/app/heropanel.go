@@ -148,6 +148,17 @@ func (a *App) gameMovement(x, y, w int) int {
 	if h.Control == game.CtrlShoot {
 		y = a.heroNum(x, y, w, "ge_mrate", "Frames per shot", &h.FireRate, 2, 60, "Holding fire shoots again after so many frames (50 = 1 second)", nil)
 	}
+	if h.Control == game.CtrlShoot {
+		if v := u.Checkbox("ge_ammo", gfx.Rect{X: x, Y: y + 2, W: w, H: 20}, "Shots run out (ammunition)", h.Ammo); v != h.Ammo {
+			e.push()
+			h.Ammo = v
+		}
+		y += 28
+		if h.Ammo {
+			y = a.heroNum(x, y, w, "ge_ast", "At the start", &h.AmmoStart, 0, 99, "Shots at the start of the game; a recharge station fills up to this number", nil)
+			y = a.heroNum(x, y, w, "ge_aad", "In a pickup", &h.AmmoAdd, 1, 99, "The action “Ammunition” on the map gives so many", nil)
+		}
+	}
 	if v := u.Checkbox("ge_gren", gfx.Rect{X: x, Y: y + 2, W: w, H: 20}, "Throws grenades (space or second button)", h.Grenades); v != h.Grenades {
 		e.push()
 		h.Grenades = v

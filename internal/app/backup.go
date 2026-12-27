@@ -116,7 +116,7 @@ func (a *App) gameOpenAutosave() {
 	e := a.ge
 	e.push()
 	e.p, e.path, e.dirty, e.selX = g, a.set.AutosaveOf, true, -1
-	e.storyFor, e.nameFor = -1, -1
+	e.storyFor, e.hintFor, e.nameFor = -1, -1, -1
 	a.setStatus(T("The automatic backup is open – save it to keep it"))
 }
 

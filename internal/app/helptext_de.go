@@ -9,7 +9,7 @@ var helpDE = []helpTopic{
 
 Die Karte scrollt nicht: Das Spiel zeigt sie **Raum für Raum**. Verlässt die Figur einen Raum – zur Seite, über eine Leiter, durch ein Loch –, erscheint der Raum, der auf der Karte daneben liegt.
 
-> Das ist eine frühe Testversion. Benutzbare Gegenstände, Ladestationen, Farbanimationen und Bosse aus 2 × 2 Sprites kommen in den nächsten Versionen.
+> Das ist eine frühe Testversion. Farbanimationen und Bosse aus 2 × 2 Sprites kommen in den nächsten Versionen.
 
 ## Der schnellste Einstieg
 
@@ -139,7 +139,9 @@ Die Aktionen **Mauer**, **Tod**, **Plattform**, **Leiter** und **Luft** gelten n
 - **Story-Punkt** (1–100): wirkt nur direkt nach dem Story-Punkt davor, zeigt seinen Dialog und öffnet die Türen seiner Nummer.
 -> story | Story und Dialoge
 - **Tür**: eine Mauer, bis Story-Punkt x erreicht ist.
-- **Extra-Energie** / **Extra-Leben** / **Granaten**: einmal einsammelbar.
+- **Extra-Energie** / **Extra-Leben** / **Granaten** / **Munition**: einmal einsammelbar.
+- **Ladestation**: füllt Energie, Granaten oder Munition auf.
+-> objects | Gegenstände benutzen, Ladestationen
 - **Schlüssel**, **Verschlossene Tür**, **Schalter**, **Tor**, **Speicherpunkt**.
 -> keyitems | Schlüssel, Schalter und Speicherpunkte
 - **Mauer**, **Tod**, **Plattform**, **Leiter**, **Luft**: nur für diese eine Zelle; sonst legst du das beim Zeichen fest.
@@ -214,6 +216,10 @@ Rechts unter **Spieler: Steuerung und Bewegung** stellst du ein, wie sich das Sp
 - **Schwerkraft**: 48 ist normal, weniger schwebt, mehr fällt schwer. Die Sprunghöhe bleibt gleich.
 - **Pixel je Laufbild**: nach wie vielen Pixeln beim Laufen das nächste Bild kommt.
 - **Bilder pro Schuss**: So schnell schießt gehaltenes Feuer.
+
+## Munition
+
+Mit **Schüsse sind begrenzt** hat der Spieler nur so viele Schüsse wie eingestellt. Nachschub geben die Aktion **Munition** und eine **Ladestation**. Das HUD-Feld **Munition** zeigt den Vorrat.
 
 ## Granaten
 
@@ -306,6 +312,38 @@ Unter **Pickups und Türen** wählst du für **Extra-Energie**, **Extra-Leben** 
 
 > Tipp: Zeichne Pickups als einzelne Zeichen (8 × 8). Ein Pickup aus 2 × 2 Zeichen braucht auf jeder seiner Zellen eine Aktion.
 `},
+	{id: "objects", title: "Gegenstände benutzen, Ladestationen", body: `
+# Gegenstände benutzen, Ladestationen
+
+## Mit Runter benutzen
+
+Story-Punkt, Schalter, Ziel, Speicherpunkt und Ladestation wirken beim Berühren. Mit **Benutzen mit Runter** warten sie: Der Spieler stellt sich davor und drückt **Runter**. So werden sie zu Computern, Hebeln und Türen zum Hineingehen. Überall sonst duckt er sich mit Runter wie gewohnt.
+
+- **Computer**: Zeichne ihn auf die Karte (zum Beispiel 2 × 2 Zeichen) und male auf jede seiner Zellen einen **Story-Punkt** mit derselben Nummer und **Benutzen mit Runter**. Sein Text steht unter **Story und Dialoge**.
+- **Tür zum Hineingehen**: ein **Ziel** mit „Benutzen mit Runter“, das zu einem Start führt. Setzt du beim Start **Zurück zu Ziel** und ebenfalls „Benutzen mit Runter“, geht es dort zurück.
+
+> Steht ein Gegenstand genau über einer Leiter nach unten, benutzt Runter den Gegenstand. Setze ihn besser daneben.
+
+## Feste Reihenfolge
+
+Story-Punkte wirken nur der Reihe nach. Schalter, Ziele und Ladestationen können mit **Funktioniert ab** ebenfalls auf einen Story-Punkt warten.
+
+Ist etwas noch nicht dran, kommt ein **Hinweis**: der des **nächsten fehlenden** Story-Punkts, sonst der allgemeine. Beide stehen unter **Story und Dialoge**. Sind sie leer, passiert nichts.
+
+= Beispiel | Ziel: „Funktioniert ab Story-Punkt 2“
+= Hinweis bei Story-Punkt 2 | NO POWER. FIND THE COMPUTER.
+
+## Danach anders aussehen
+
+Story-Punkt, Schalter und einmalige Ladestation können nach dem Benutzen ein **anderes Zeichen** zeigen: ein heller Bildschirm, ein umgelegter Hebel. Wähle das Zeichen unter **Zeichen: Wände, Leitern …** und klicke **Zeichen von oben nehmen**. Das gilt für jede Zelle einzeln.
+
+## Ladestationen
+
+Eine **Ladestation** füllt **Energie**, **Granaten** und **Munition** auf, je nachdem, was angekreuzt ist: Energie ganz, Granaten und Munition auf den Vorrat vom Spielanfang (mindestens so viel wie ein Pickup).
+
+- **Funktioniert nur einmal**: Danach ist sie leer. Zellen, die sich berühren, zählen als eine Station.
+- Ohne Haken lädt sie immer wieder auf.
+`},
 	{id: "keyitems", title: "Schlüssel, Schalter und Speicherpunkte", body: `
 # Schlüssel, Schalter und Speicherpunkte
 
@@ -362,7 +400,7 @@ Wähle links ein Zeichen und eine Farbe und male mit dem HUD-Werkzeug (rechte Ta
 - **Leben (Zahl)** und **Leben (Herzen)** – ein Herz pro Leben, Länge = höchstens so viele Herzen.
 - **Punkte** – 6 Ziffern.
 - **Story-Punkt** – 3 Ziffern.
-- **Granaten** – 2 Ziffern.
+- **Granaten**, **Munition** – je 2 Ziffern.
 `},
 	{id: "media", title: "Sounds, Bilder, Musik", body: `
 # Sounds, Bilder, Musik
@@ -749,7 +787,7 @@ Das erzeugte Programm ist eine 6502-Engine (etwa 12 KB) plus Tabellen und gepack
 - Pickups als **einzelne Zeichen** zeichnen.
 - **Ruhige Räume** packen besser: wiederkehrende Kacheln brauchen wenig Speicher.
 - Gib jedem Raum **eine Idee**: ein Rätsel, eine Tür, eine Figur, die spricht.
-- Story-Figuren (Verhalten „Story“) kann man nicht abschießen – nutze sie für Hinweise.
+- Figuren, die nur dastehen, kann man nicht abschießen (außer mit **Kann erschossen werden**) – nutze sie für Hinweise.
 - Halte die Ränder eines Levels geschlossen und lass **Ziele** zum nächsten Level führen.
 - Der C64 zeigt 8 Sprites in einer Zeile: Stehen Spieler und viele Gegner auf demselben Boden, fehlen welche.
 `},

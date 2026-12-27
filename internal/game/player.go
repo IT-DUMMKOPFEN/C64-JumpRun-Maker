@@ -334,6 +334,7 @@ player  lda dead                ; he lies there for a moment, then a life less
         stx pside
 pstate  jsr pmove
         lda dead
+        ora dlg
         bne +
         jsr pscan               ; actions of the cells he touches
         lda gstate
@@ -353,6 +354,25 @@ pmove   lda pst
         jmp air
 +       jmp climb
 
+!ifdef OBJECTS
+; down in front of an object: it does its work
+useit   lda #1
+        sta usehold
+        lda usep
+        sta p0
+        lda usep+1
+        sta p0+1
+        lda #0
+        sta hintc
+        ldx usea
+        dex
+        txa
+        jsr actptr
+        ldy #2
+        lda (p2),y
+        jmp acdo
+!endif
+
 ; the jump: pressed anew (remembered for 6 frames), held
 jinput  lda pjold
         eor #$ff
@@ -360,6 +380,12 @@ jinput  lda pjold
         sta joyp
         lda joy
         sta pjold
+!ifdef OBJECTS
+        and #2
+        bne +
+        sta usehold
++
+!endif
 !ifdef FIREJUMP
         lda joy
         and #16
@@ -398,7 +424,23 @@ setheight
         rts
 
 ; ---- on the ground
-ground  lda joy                 ; up alone in front of a ladder: climb
+ground
+!ifdef OBJECTS
+        lda usehold             ; used an object: down does nothing until he lets go
+        beq +
+        jmp gup
++       lda joyp
+        and #2
+        beq +
+        lda usea
+        beq +
+        lda low
+        ora paiming
+        bne +
+        jmp useit
++
+!endif
+        lda joy                 ; up alone in front of a ladder: climb
         and #$0f
         cmp #1
         bne gdown
@@ -437,7 +479,7 @@ glow    ldx #0                  ; down: duck; with fire + side first he aims dow
         sta low
         jsr setheight
         jmp gwalk
-gup     lda low
+gup     lda low                 ; (not down)
         beq gwalk
         jsr stand               ; (stays ducked where it is too low)
 gwalk   jsr carried
@@ -1408,6 +1450,11 @@ flagrows
 pscan   lda #0
         sta acn
         sta entered
+        sta usea
+        lda hintc
+        beq +
+        dec hintc
++
         jsr bodycols
         lda t5
         sta sc0
@@ -1597,7 +1644,15 @@ pashoot stx aim
         cpx #10
         bne -
 paend   rts
-+       lda #FIRERATE
++
+!ifdef AMMO
+        lda ammo
+        beq paend
+        dec ammo
+        lda #1
+        sta hdirty
+!endif
+        lda #FIRERATE
         sta fcool
         lda #1
         sta oact,x

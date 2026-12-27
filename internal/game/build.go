@@ -231,7 +231,7 @@ func (p *Project) Source() (string, *Report, error) {
 		{"ACTSTART", ActStart}, {"ACTGOAL", ActGoal}, {"ACTENEMY", ActEnemy}, {"ACTSTORY", ActStory}, {"ACTDOOR", ActDoor},
 		{"ACTENERGY", ActEnergy}, {"ACTLIFE", ActLife}, {"ACTWALL", ActWall}, {"ACTDEATH", ActDeath},
 		{"AICHASE", AIChase}, {"AIRANDOM", AIRandom}, {"AIWAIT", AIWait}, {"AIFLEE", AIFlee}, {"AISTORY", AIStory},
-		{"AIPATROLH", AIPatrolH}, {"AIPATROLV", AIPatrolV}, {"AIWALK", AIWalk}, {"AIGUARD", AIGuard}, {"AISENTRY", AISentry}, {"ACTGREN", ActGren},
+		{"AIPATROLH", AIPatrolH}, {"AIPATROLV", AIPatrolV}, {"AIWALK", AIWalk}, {"AIGUARD", AIGuard}, {"AISENTRY", AISentry}, {"ACTGREN", ActGren}, {"ACTSTAT", ActStation}, {"ACTAMMO", ActAmmo},
 		{"ACTKEY", ActKey}, {"ACTLOCK", ActLock}, {"ACTSWITCH", ActSwitch}, {"ACTGATE", ActGate}, {"ACTCHECK", ActCheck},
 		{"SONG0", song0}, {"HISCORES", hiscores}, {"GOD", map[bool]int{false: 0, true: 1}[p.God]}, {"ANIMS", len(g.anims())},
 		{"BORDER", int(p.Border & 15)}, {"BG", int(p.BG & 15)}, {"SPRMC1", int(p.SprMC1 & 15)}, {"SPRMC2", int(p.SprMC2 & 15)},
@@ -359,6 +359,11 @@ func (g *gen) charset() error {
 		used[c] = true
 	}
 	used[p.Map.Empty] = true
+	for i := range p.Actions {
+		if a := &p.Actions[i]; a.Change && CanChange(a) {
+			used[a.After] = true
+		}
+	}
 	for _, c := range []byte{p.EnergyChar, p.LifeChar, p.DoorChar} {
 		used[uint16(c)] = true
 	}

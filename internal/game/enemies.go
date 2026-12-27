@@ -37,6 +37,11 @@ eoldf   = $bfa8
 egsp    = $bfa9
 ehdm    = $bfaa
 gslot   = $bfab
+usea    = $bfac         ; an object waits for down: index + 1 of its action; its cell
+usep    = $bfad         ; (2)
+usehold = $bfaf         ; 1: down is still held after using it
+hintc   = $bfb0         ; frames until a hint may come again
+ammo    = $bfb1         ; shots left
 `
 
 const groundCode = `

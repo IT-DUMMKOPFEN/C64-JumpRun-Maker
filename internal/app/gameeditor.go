@@ -67,6 +67,9 @@ type gameEditor struct {
 	storyN       int
 	storyTF      *textField
 	storyFor     int
+	hintTF       *textField // hint of the story point, general hint
+	hint0TF      *textField
+	hintFor      int
 	titleTF      *textField
 	nameTF       *textField
 	nameFor      int
@@ -99,8 +102,8 @@ func (a *App) openGameEditor() {
 	a.menuOpen = -1
 	if a.ge == nil {
 		a.ge = &gameEditor{p: game.New(), zoom: 2, selX: -1, selY: -1, kind: game.ActWall, tool: gePaint,
-			storyTF: &textField{maxLen: 600}, titleTF: &textField{maxLen: 36}, nameTF: &textField{maxLen: 20},
-			storyFor: -1, nameFor: -1, hudChar: 0x66, hudColor: 12, fieldLen: 8, sprSel: -1}
+			storyTF: &textField{maxLen: 600}, hintTF: &textField{maxLen: 300}, hint0TF: &textField{maxLen: 300}, titleTF: &textField{maxLen: 36}, nameTF: &textField{maxLen: 20},
+			storyFor: -1, hintFor: -1, nameFor: -1, hudChar: 0x66, hudColor: 12, fieldLen: 8, sprSel: -1}
 		a.ge.tpl = game.Action{N: 1, Target: 0, AI: game.AIWalk}
 	}
 	a.ge.open = true
@@ -124,7 +127,7 @@ func (e *gameEditor) doUndo() {
 		e.redo = append(e.redo, e.p)
 		e.p = e.undo[n-1]
 		e.undo = e.undo[:n-1]
-		e.storyFor, e.nameFor = -1, -1
+		e.storyFor, e.hintFor, e.nameFor = -1, -1, -1
 		e.gen++
 	}
 }
@@ -134,7 +137,7 @@ func (e *gameEditor) doRedo() {
 		e.undo = append(e.undo, e.p)
 		e.p = e.redo[n-1]
 		e.redo = e.redo[:n-1]
-		e.storyFor, e.nameFor = -1, -1
+		e.storyFor, e.hintFor, e.nameFor = -1, -1, -1
 		e.gen++
 	}
 }
@@ -293,7 +296,7 @@ func (a *App) gameMenus() []*Menu {
 
 func (a *App) gameKeys() {
 	e := a.ge
-	for _, tf := range []*textField{e.storyTF, e.titleTF, e.nameTF} {
+	for _, tf := range []*textField{e.storyTF, e.hintTF, e.hint0TF, e.titleTF, e.nameTF} {
 		if tf.focus {
 			for _, k := range a.in.Keys {
 				switch k.Key {
@@ -389,12 +392,26 @@ func gameActionLabel(ac *game.Action) string {
 		s += " · " + T(game.KeyNames[clampI(ac.N, 1, 3)])
 	case game.ActSwitch, game.ActGate:
 		s += fmt.Sprintf(" %d", ac.N)
+	case game.ActStation:
+		sep := " · "
+		for i, n := range game.FillNames {
+			if ac.Fill>>i&1 != 0 {
+				s += sep + T(n)
+				sep = " + "
+			}
+		}
+	}
+	if ac.Use && game.CanUse(ac) {
+		s += T(" · with down")
+	}
+	if ac.Need > 0 && game.CanNeed(ac.Kind) {
+		s += fmt.Sprintf(T(" · from story point %d"), ac.Need)
 	}
 	return s
 }
 
-var gameActColors = [game.ActKinds]uint32{0, 0x9090A0, 0xFF3030, 0x30E030, 0xFFD020, 0xFF60FF, 0x40C0FF, 0xB07030, 0x40FFB0, 0xFF9090, 0xFFE060, 0xC08040, 0x60A0FF, 0x8080FF, 0x60FFFF, 0xD0A040, 0xF0F060, 0x203040, 0x70C070}
-var gameActLetters = [game.ActKinds]string{"", "W", "X", "S", "G", "E", "*", "D", "+", "L", "K", "Z", "O", "T", "P", "=", "H", " ", "B"}
+var gameActColors = [game.ActKinds]uint32{0, 0x9090A0, 0xFF3030, 0x30E030, 0xFFD020, 0xFF60FF, 0x40C0FF, 0xB07030, 0x40FFB0, 0xFF9090, 0xFFE060, 0xC08040, 0x60A0FF, 0x8080FF, 0x60FFFF, 0xD0A040, 0xF0F060, 0x203040, 0x70C070, 0xFF7050, 0xE0C060}
+var gameActLetters = [game.ActKinds]string{"", "W", "X", "S", "G", "E", "*", "D", "+", "L", "K", "Z", "O", "T", "P", "=", "H", " ", "B", "R", "M"}
 
 // gameKeyColor: the colour of a key or a locked door in the editor.
 var gameKeyColor = [4]uint32{0xFFE060, 0xE04040, 0x4060FF, 0xF0E040}
@@ -443,6 +460,7 @@ func (a *App) gameCanvasInput() {
 	pressed := inside && (in.Pressed[0] || in.Pressed[1])
 	if pressed {
 		e.storyTF.focus, e.titleTF.focus, e.nameTF.focus = false, false, false
+		e.hintTF.focus, e.hint0TF.focus = false, false
 	}
 	if !e.hover {
 		if !in.Down[0] && !in.Down[1] {
@@ -803,7 +821,7 @@ func gameFieldWidth(f game.HUDField) int {
 	switch f.Kind {
 	case game.FieldEnergy, game.FieldHearts:
 		return max(1, f.Len)
-	case game.FieldLives, game.FieldGren:
+	case game.FieldLives, game.FieldGren, game.FieldAmmo:
 		return 2
 	case game.FieldScore:
 		return 6
@@ -930,7 +948,7 @@ func (a *App) gameNewGame(multi bool, hudPos, rx, ry int) {
 	e := a.ge
 	e.push()
 	e.p, e.path, e.dirty, e.selX = game.NewGame(multi, hudPos, rx, ry), "", false, -1
-	e.storyFor, e.nameFor = -1, -1
+	e.storyFor, e.hintFor, e.nameFor = -1, -1, -1
 	e.gen++
 	a.updateTitle()
 }
@@ -958,7 +976,7 @@ func (a *App) gameOpenPath(path string) {
 	}
 	e := a.ge
 	e.p, e.path, e.dirty, e.selX, e.undo, e.redo = g, path, false, -1, nil, nil
-	e.storyFor, e.nameFor = -1, -1
+	e.storyFor, e.hintFor, e.nameFor = -1, -1, -1
 	a.addRecent(path)
 	a.setStatus(T("Opened: ") + filepath.Base(path))
 }

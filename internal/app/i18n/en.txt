@@ -1207,3 +1207,30 @@
 3571	Cursor keys = joystick · Ctrl or Enter = fire · Space = grenade · W shows walls and ladders · Esc closes
 3572	Room %d,%d has %d enemies of two sprites; more than 4 can slow the game down.
 3573	Grenades lie on the map, but the player cannot throw any (Player: controls and movement).
+3574	Recharge station
+3575	Ammunition
+3576	Recharges:
+3577	Works only once
+3578	Cells of a station side by side count together
+3579	Use with down
+3580	Works when the player stands in front of it and presses down; else by touching it
+3581	Works from
+3582	always
+3583	story point %d
+3584	Before this story point only a hint comes (right, “Story and dialogs”)
+3585	Looks different afterwards
+3586	When it is done this cell shows another character
+3587	Take the character above
+3588	Choose the character under “Characters: walls, ladders …” (or with tool 1 on the map) first
+3589	 · with down
+3590	 · from story point %d
+3591	Gives shots (how many: right, “Player: controls and movement”) and vanishes like extra energy.
+3592	It opens all gates with its number – also in other rooms.
+3593	Hint while this story point is still missing and something needs it:
+3594	Hint for all others (empty: nothing happens):
+3595	Shots run out (ammunition)
+3596	Shots at the start of the game; a recharge station fills up to this number
+3597	The action “Ammunition” on the map gives so many
+3598	Ammunition lies on the map, but the shots of the player are not counted (Player: controls and movement).
+3599	This recharge station has nothing to give.
+3600	It works from story point %d on, which does not exist.

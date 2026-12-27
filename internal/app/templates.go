@@ -35,6 +35,6 @@ func (a *App) gameApplyTemplate(t int) {
 	_, fh := game.FieldSize(e.p.HUD.Pos)
 	e.sx, e.sy = 0, (nsy-1)*fh*8 // the start: the lower left room
 	e.undo, e.redo, e.dirty = nil, nil, false
-	e.storyFor, e.nameFor = -1, -1
+	e.storyFor, e.hintFor, e.nameFor = -1, -1, -1
 	e.gen++
 }
