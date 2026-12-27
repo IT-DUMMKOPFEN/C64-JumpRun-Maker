@@ -1306,3 +1306,43 @@
 3675	Tür auf
 3676	Eigenschaften malen (P)
 3677	Q / W: voriges / nächstes Zeichen · Alt+Klick auf der Karte übernimmt ein Zeichen
+3678	Der Dialog dieses Story-Punkts. Lange Texte werden auf Seiten verteilt (Feuer zeigt die nächste); „//“ beginnt eine neue Seite.
+3679	Dialoge: Position und Rahmen
+3680	PETSCII-Editor: Male den Rahmen der Dialoge in den markierten Kasten – zurückgehen übernimmt ihn ins Spiel
+3681	Nur der markierte Bereich lässt sich bemalen
+3682	Rahmen der Dialoge
+3683	Dialog-Kasten
+3684	SO SIEHT EIN DIALOG IM SPIEL AUS.
+3685	Groß auf dem Bildschirm zeigen (F3)
+3686	Position:
+3687	In der Mitte
+3688	Oben, mittig
+3689	Unten, mittig
+3690	Oben links
+3691	Oben rechts
+3692	Unten links
+3693	Unten rechts
+3694	Frei wählbar
+3695	Spalte
+3696	Zeile
+3697	Breite
+3698	Höhe
+3699	Platz für %d Zeilen zu %d Zeichen; längere Texte bekommen weitere Seiten (Feuer).
+3700	Text ab links
+3701	Text mittig
+3702	Rahmen:
+3703	Dünne Linie
+3704	Runde Ecken
+3705	Dicke Linie
+3706	Muster
+3707	Sterne
+3708	Ohne Rahmen
+3709	Rahmen im PETSCII-Editor malen …
+3710	Jedes Feld des Kastens mit beliebigem C64-Zeichen und Farbe. Der Text nimmt die Farbe der Felder, in denen er steht; inverse Leerzeichen innen ergeben einen gefüllten Kasten.
+3711	Farbe des Rahmens:
+3712	Farbe des Textes:
+3713	Die markierten ersten 64 Zeichen (@ bis ?) sind die Schrift des Spiels: HUD, Dialoge und Titel. Die Grafik beginnt dahinter.
+3714	Schrift importieren (nur die ersten 64 Zeichen) …
+3715	C64-Schrift wiederherstellen
+3716	Schrift importieren
+3717	Ein Buchstabe der Spiel-Schrift (HUD, Dialoge, Titel).

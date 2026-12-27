@@ -534,7 +534,7 @@ func (a *App) gameRight(x, y, w int) int {
 			e.gen++
 		}
 		y += 30
-		y = a.panelText(x, y, w, "The dialog of this story point. Long texts are split into pages of 5 lines (fire shows the next one); “//” starts a new page.", true)
+		y = a.panelText(x, y, w, "The dialog of this story point. Long texts are split into pages (fire shows the next one); “//” starts a new page.", true)
 		y = a.panelText(x, y+2, w, "Hint while this story point is still missing and something needs it:", true)
 		if e.hintFor != e.storyN {
 			e.hintTF.Set(p.Hints[e.storyN])
@@ -563,6 +563,10 @@ func (a *App) gameRight(x, y, w int) int {
 			}
 		}
 		y = a.panelText(x, y, w, fmt.Sprintf(T("%d story points have a dialog"), used), true)
+	}
+	if y, open = a.edSection("ge.Dialog", "Dialogs: place and frame", y, 0); open {
+		y = a.dialogPanel(x, y, w)
+		p = e.p
 	}
 	if y, open = a.edSection("ge.Pick", "Pickups and doors", y, 0); open {
 		y = a.panelText(x, y, w, "After collecting (or opening) the cell shows this character in this colour:", true)

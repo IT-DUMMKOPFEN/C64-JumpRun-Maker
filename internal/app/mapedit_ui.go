@@ -92,6 +92,8 @@ func (a *App) mapMenus() []*Menu {
 			sep(),
 			item("Import a CharPad project (.ctm) …", "Ctrl+O", func() { a.later(a.mapOpen) }),
 			item("Import a character set …", "", func() { a.later(a.mapLoadCharset) }),
+			item("Import a font (only the first 64 characters) …", "", func() { a.later(a.mapLoadFont) }),
+			item("Put the C64 font back", "", func() { e.push(); game.ResetFont(e.p) }),
 			sep(),
 			head("Export"),
 			item("CharPad 9 (CharPad Pro / Free 2.8) …", "", func() { a.later(func() { e.version = 9; a.mapSave() }) }),
@@ -176,6 +178,10 @@ func (a *App) mapLeft(x, y, w int) int {
 				m.Frame(gfx.Rect{X: cx, Y: cy, W: cell, H: cell}, 0xFFFFFF)
 			}
 		}
+		if base == 0 { // the letters of the game
+			fr := gfx.Rect{X: x, Y: y, W: 16 * cell, H: 4 * cell}
+			dashedFrame(m, fr, 0xFFD040, 0, 0)
+		}
 		u.mark("mp_charset", grid)
 		if u.hover(grid) {
 			c := base + ((a.in.MY-y)/cell)*16 + (a.in.MX-x)/cell
@@ -191,6 +197,9 @@ func (a *App) mapLeft(x, y, w int) int {
 			}
 		}
 		y += grid.H + 6
+		if base == 0 {
+			y = a.panelText(x, y, w, "The marked first 64 characters (@ to ?) are the font of the game: HUD, dialogs and titles. The graphics start behind them.", true)
+		}
 		y = a.panelText(x, y, w, "Q / W: previous / next character · Alt+click on the map takes a character", true)
 		y += 4
 	}
@@ -380,6 +389,7 @@ func (a *App) roomPixels(gp *game.Project, mp *charmap.Project, n int) []byte {
 	hox, hoy := game.HUDOrigin(gp.HUD.Pos)
 	hw, hh := game.HUDSize(gp.HUD.Pos)
 	side := gp.HUD.Pos >= game.HUDRight
+	sys := a.gameSysCharset()
 	for y := 0; y < hh; y++ {
 		for x := 0; x < hw; x++ {
 			i := y*hw + x
@@ -393,7 +403,7 @@ func (a *App) roomPixels(gp *game.Project, mp *charmap.Project, n int) []byte {
 					g = mp.Chars[ch]
 				}
 			} else {
-				copy(g[:], gameSysCharset()[int(ch)*8:])
+				copy(g[:], sys[int(ch)*8:])
 			}
 			k := gp.HUD.Colors[i]
 			if mp.Multi && !side {
@@ -445,6 +455,7 @@ func (a *App) mapOpenPath(path string) {
 	}
 	e := a.mp
 	note := game.FitMap(p, e.mc, e.p.MC1, e.p.MC2, e.roomW, e.roomH)
+	game.ReserveFont(p)
 	e.push()
 	e.p, e.path, e.sel, e.sx, e.sy, e.block = p, path, false, 0, 0, 0
 	e.setChar(int(e.ch))
@@ -499,6 +510,19 @@ func (a *App) mapLoadCharset() {
 	}
 }
 
+// mapLoadFont takes only the letters (characters 0..63) of a character set.
+func (a *App) mapLoadFont() {
+	p, ok := a.host.OpenFile("Import a font", []Filter{
+		{Name: "Character sets (*.c64font, *.ctm, *.64c, *.bin, *.chr)", Pattern: "*.c64font;*.ctm;*.64c;*.bin;*.chr"},
+		{Name: "All files", Pattern: "*"},
+	}, a.mapDir())
+	if ok {
+		a.mapFontOnly = true
+		a.mapLoadCharsetPath(p)
+		a.mapFontOnly = false
+	}
+}
+
 func (a *App) mapLoadCharsetPath(path string) {
 	data, err := a.host.ReadFile(path)
 	if err != nil {
@@ -538,6 +562,14 @@ func (a *App) mapLoadCharsetPath(path string) {
 		chars = data
 	}
 	e.push()
+	if a.mapFontOnly {
+		n := min(len(chars)/8, charmap.FontChars)
+		for c := 0; c < n; c++ {
+			copy(e.p.Chars[c][:], chars[c*8:c*8+8])
+		}
+		a.setStatus(fmt.Sprintf(T("%s: %d characters loaded"), filepath.Base(path), n))
+		return
+	}
 	n := min(len(chars)/8, charmap.MaxChars)
 	e.p.SetCount(max(e.p.N(), n))
 	for c := 0; c < n; c++ {
@@ -548,6 +580,7 @@ func (a *App) mapLoadCharsetPath(path string) {
 			e.p.Colors[i] = c & 15
 		}
 	}
+	game.ReserveFont(e.p) // graphics of the map among the letters move behind them
 	a.setStatus(fmt.Sprintf(T("%s: %d characters loaded"), filepath.Base(path), n))
 }
 

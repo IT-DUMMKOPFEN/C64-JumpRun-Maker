@@ -130,3 +130,59 @@ func TestDialogHeights(t *testing.T) {
 		shotIf(a, "newgame_"+l.Code)
 	}
 }
+
+// The PETSCII editor changes only the HUD or the box of the dialogs; a painted frame comes into the
+// game and keeps its edges when the box grows.
+func TestPetsciiArea(t *testing.T) {
+	a := newTestApp(t)
+	a.setLang("de")
+	defer a.setLang("en")
+	for _, dialog := range []bool{false, true} {
+		a.gameNewGame(false, game.HUDBottom, 2, 2)
+		a.gameApplyTemplate(tplAction)
+		a.openPetArea(dialog)
+		a.Frame()
+		e := a.pet
+		_, _, x, y, w, h := a.petTarget()
+		cell := func(cx, cy int) (int, int) {
+			return e.canvas.X + (cx*8+4)*e.zoom, e.canvas.Y + (cy*8+4)*e.zoom
+		}
+		e.tool, e.ch, e.color = petDraw, 0x51, 5
+		mx, my := cell(0, 0)
+		click(a, mx, my)
+		if len(e.undo) != 0 || e.scr.Chars[0] != 32 {
+			t.Fatal("painted outside")
+		}
+		mx, my = cell(x, y)
+		click(a, mx, my)
+		e.shift(1, 0)
+		if e.scr.Chars[y*40+x+1] != 0x51 {
+			t.Fatalf("not painted: %v", dialog)
+		}
+		a.in.MX, a.in.MY = 0, 0
+		a.Frame()
+		shotIf(a, map[bool]string{false: "pet_hud", true: "pet_dialog"}[dialog])
+		a.closePetscii()
+		p := a.ge.p
+		if dialog {
+			if p.Dialog.Chars[1] != 0x51 || p.Dialog.Colors[1] != 5 || p.Dialog.Frame != game.FrameOwn {
+				t.Fatal("the frame did not come into the game")
+			}
+			c := append([]byte(nil), p.Dialog.Chars...)
+			p.Dialog.Resize(w-8, h+2)
+			d := &p.Dialog
+			if d.Chars[1] != 0x51 || d.Chars[len(d.Chars)-1] != c[len(c)-1] {
+				t.Fatal("the painted frame lost its edges")
+			}
+		} else if p.HUD.Chars[1] != 0x51 {
+			t.Fatal("the HUD did not come into the game")
+		}
+	}
+	a.ge.view, a.ge.showDlg = 1, true
+	a.ge.p.Dialog.Pos = game.DlgTopLeft
+	a.Resize(1360, 1100)
+	openOnly(a, "ge.Dialog", "ge.HUDPos")
+	a.Frame()
+	a.Frame()
+	shotIf(a, "dialogpanel")
+}

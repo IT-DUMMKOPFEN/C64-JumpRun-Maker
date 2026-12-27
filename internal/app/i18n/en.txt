@@ -1311,3 +1311,43 @@
 3675	Door open
 3676	Paint properties (P)
 3677	Q / W: previous / next character · Alt+click on the map takes a character
+3678	The dialog of this story point. Long texts are split into pages (fire shows the next one); “//” starts a new page.
+3679	Dialogs: place and frame
+3680	PETSCII editor: paint the frame of the dialogs inside the marked box – go back to take it into the game
+3681	Only the marked area can be painted
+3682	frame of the dialogs
+3683	Dialog box
+3684	THIS IS HOW A DIALOG LOOKS IN THE GAME.
+3685	Show it large on the screen (F3)
+3686	Where:
+3687	In the middle
+3688	Top, centred
+3689	Bottom, centred
+3690	Top left
+3691	Top right
+3692	Bottom left
+3693	Bottom right
+3694	Free position
+3695	Column
+3696	Row
+3697	Width
+3698	Height
+3699	Room for %d lines of %d characters; longer texts get more pages (fire).
+3700	Text from the left
+3701	Text centred
+3702	Frame:
+3703	Thin line
+3704	Round corners
+3705	Thick line
+3706	Pattern
+3707	Stars
+3708	No frame
+3709	Paint the frame in the PETSCII editor …
+3710	Every cell of the box with any C64 character and colour. The text takes the colour of the cells it is in; reversed spaces inside make a filled box.
+3711	Colour of the frame:
+3712	Colour of the text:
+3713	The marked first 64 characters (@ to ?) are the font of the game: HUD, dialogs and titles. The graphics start behind them.
+3714	Import a font (only the first 64 characters) …
+3715	Put the C64 font back
+3716	Import a font
+3717	A letter of the game font (HUD, dialogs, titles).

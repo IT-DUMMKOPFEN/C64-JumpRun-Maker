@@ -73,6 +73,7 @@ type App struct {
 	needAnim      bool
 	animSel       int // colour chosen in animSection
 	quitting      bool
+	mapFontOnly   bool            // an import takes only the letters
 	collapsed     map[string]bool // folded side panel sections
 
 	// the full-window editors: their menus, title, help topic and close button,
