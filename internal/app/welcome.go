@@ -36,23 +36,41 @@ func (a *App) modeButtons(id string, x, y, w int, multi bool) bool {
 	return multi
 }
 
+// dialogFrame: the height of the title bar and the margins around the content of a dialog.
+const dialogFrame = 54
+
+// panelTextH: the height panelText needs for a text.
+func panelTextH(w int, s string) int { return len(wrapText(font.UI, T(s), w))*(font.UI.Height+2) + 2 }
+
+var welcomeTexts = []string{
+	"C64 JumpRun Maker makes complete jump and run games for the Commodore 64: rooms with platforms and ladders, a figure that runs, jumps, climbs, crawls and shoots, enemies, story, HUD, sounds and music become a C64 program.",
+	"First choose the graphics mode of the game. It stays fixed for this game (sprites can be hires or multicolour in both modes):",
+	"New here? The tutorial makes a small game of two rooms with you, step by step. You can stop it at any time and go on later (menu Help). Or open a ready-made level, press F5 and change whatever you like.",
+}
+
 // welcomeDialog: shown at the first start: a ready-made level, the help or an empty game, in hires or multicolour.
 type welcomeDialog struct{ multi bool }
 
-func (d *welcomeDialog) Title() string          { return "Welcome to " + AppName }
-func (d *welcomeDialog) Size(a *App) (int, int) { return 680, 304 }
+func (d *welcomeDialog) Title() string { return "Welcome to " + AppName }
+func (d *welcomeDialog) Size(a *App) (int, int) {
+	h := 4 + 8 + 6 + 44 + 14 + 50 + font.UI.Height + 8
+	for _, t := range welcomeTexts {
+		h += panelTextH(680-32, t)
+	}
+	return 680, h + dialogFrame
+}
 func (d *welcomeDialog) Draw(a *App, r gfx.Rect) {
 	m := a.img
 	th := a.th
 	u := &a.ui
 	y := r.Y + 4
-	y = a.panelText(r.X, y, r.W, "C64 JumpRun Maker makes complete jump and run games for the Commodore 64: rooms with platforms and ladders, a figure that runs, jumps, climbs, crawls and shoots, enemies, story, HUD, sounds and music become a C64 program.", false)
+	y = a.panelText(r.X, y, r.W, welcomeTexts[0], false)
 	y += 8
-	y = a.panelText(r.X, y, r.W, "First choose the graphics mode of the game. It stays fixed for this game (sprites can be hires or multicolour in both modes):", false)
+	y = a.panelText(r.X, y, r.W, welcomeTexts[1], false)
 	y += 6
 	d.multi = a.modeButtons("wel_m", r.X, y, r.W, d.multi)
 	y += 44
-	y = a.panelText(r.X, y, r.W, "New here? The tutorial makes a small game of two rooms with you, step by step. You can stop it at any time and go on later (menu Help). Or open a ready-made level, press F5 and change whatever you like.", false)
+	y = a.panelText(r.X, y, r.W, welcomeTexts[2], false)
 	y += 14
 	bw := (r.W - 24) / 4
 	if u.ButtonEx("wel_tut", gfx.Rect{X: r.X, Y: y, W: bw, H: 34}, "Start the tutorial", true, true) {
@@ -82,6 +100,11 @@ func (d *welcomeDialog) Draw(a *App, r gfx.Rect) {
 	m.Text(font.UI, r.X, y, T("F1 opens the help at any time · the tutorial is in the Help menu"), th.TextDim)
 }
 
+const (
+	newGameText = "Graphics mode and HUD position stay fixed for this game. Sprites can be hires or multicolour in both modes."
+	newRoomText = "A room is %d × %d characters (the screen beside the HUD); the map has %d × %d characters. The map editor (F9) can add or remove rooms later."
+)
+
 // newGameDialog: a new game – hires or multicolour, the HUD position and the size of the map in
 // rooms (at the start and with File → New). Mode and HUD position stay fixed for the game.
 type newGameDialog struct {
@@ -93,8 +116,16 @@ type newGameDialog struct {
 	initted bool
 }
 
-func (d *newGameDialog) Title() string          { return "New game" }
-func (d *newGameDialog) Size(a *App) (int, int) { return 600, 532 }
+func (d *newGameDialog) Title() string { return "New game" }
+func (d *newGameDialog) Size(a *App) (int, int) {
+	const w = 600 - 32
+	tip := 0 // the longest one: the dialog keeps its size
+	for _, t := range tplTips {
+		tip = max(tip, panelTextH(w, t))
+	}
+	h := 4 + panelTextH(w, newGameText) + 8 + 22 + 40 + 22 + 60 + 22 + 30 + panelTextH(w, fmt.Sprintf(T(newRoomText), 40, 20, 640, 300)) + 6 + 22 + (tplCount+2)/3*32 + 2 + tip + 8 + 34
+	return 600, h + dialogFrame
+}
 func (d *newGameDialog) Draw(a *App, r gfx.Rect) {
 	u := &a.ui
 	m := a.img
@@ -104,7 +135,7 @@ func (d *newGameDialog) Draw(a *App, r gfx.Rect) {
 	}
 	x, w := r.X, r.W
 	y := r.Y + 4
-	y = a.panelText(x, y, w, "Graphics mode and HUD position stay fixed for this game. Sprites can be hires or multicolour in both modes.", false)
+	y = a.panelText(x, y, w, newGameText, false)
 	y += 8
 	m.TextL(font.UIB, gfx.Rect{X: x, Y: y, W: w, H: 20}, T("Graphics mode"), th.Text)
 	y += 22
@@ -141,7 +172,7 @@ func (d *newGameDialog) Draw(a *App, r gfx.Rect) {
 	m.TextL(font.UI, gfx.Rect{X: x + hw + 8, Y: y, W: 80, H: 24}, "Down", th.Text)
 	d.ry = u.Spinner("ng_ry", gfx.Rect{X: x + hw + 90, Y: y, W: hw - 82, H: 24}, d.ry, 1, maxRoomsDown, 1, "")
 	y += 30
-	y = a.panelText(x, y, w, fmt.Sprintf(T("A room is %d × %d characters (the screen beside the HUD); the map has %d × %d characters. The map editor (F9) can add or remove rooms later."), fw, fh, d.rx*fw, d.ry*fh), true)
+	y = a.panelText(x, y, w, fmt.Sprintf(T(newRoomText), fw, fh, d.rx*fw, d.ry*fh), true)
 	y += 6
 	m.TextL(font.UIB, gfx.Rect{X: x, Y: y, W: w, H: 20}, T("Template"), th.Text)
 	y += 22
@@ -153,7 +184,7 @@ func (d *newGameDialog) Draw(a *App, r gfx.Rect) {
 		}
 		u.Tip("ng_tpl"+itoa(t), br, tplTips[t])
 	}
-	y += 66
+	y += (tplCount+2)/3*32 + 2
 	y = a.panelText(x, y, w, tplTips[d.tpl], true)
 	by := r.Bottom() - 34
 	if u.ButtonEx("ng_ok", gfx.Rect{X: r.Right() - 340, Y: by, W: 170, H: 30}, "Make the game", true, true) {

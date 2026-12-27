@@ -1270,3 +1270,44 @@
 3634	Exactly
 3635	stands
 3636	Pixels per frame (¼ steps)
+3637	Colour brush
+3638	Change only the colour of the cells; right button: back to the colour of the character; Shift+click: the whole area (C)
+3639	Colour of the character
+3640	The cells show the colour their character has in the set
+3641	Colour brush (C)
+3642	Colour selection
+3643	All tools paint with this colour. The colour brush changes only the colour of the cells on the map: right button back to the colour of the character, Shift+click the whole area.
+3644	Colour on the map
+3645	1: stands still · 2–8: the block changes its picture in the game (steam, water, a door …)
+3646	Picture %d
+3647	closed
+3648	open
+3649	Shows for
+3650	%d · %.2f s
+3651	How long this picture shows, in frames (50 = one second). Each picture has its own time.
+3652	This block is a door
+3653	Picture 1 is the closed door (a wall), the last picture the open one; pictures between them are its movement. By itself it opens and closes in these times. With an action “Door” (story), “Gate” or “Locked door” on it, the game opens and closes it.
+3654	Closed
+3655	Click puts the character into the block, right click empties a cell, Alt+click takes it. With the colour brush only the colour changes.
+3656	Paint what the characters are: wall, platform, ladder … (P)
+3657	 (open from the start)
+3658	 · closed from story point %d
+3659	Paint properties with the mouse (P)
+3660	The brush makes the characters:
+3661	Choose a character (or click a cell with tool 1), then say what it is. It counts for the whole map. Or paint: choose a property with the brush on and drag over the characters here or on the map with the mouse button held.
+3662	Opens
+3663	Closes again
+3664	from the start
+3665	never
+3666	The door is a wall until this story point is reached; 0: it is open from the start.
+3667	From this story point on the door is closed again; 0: it stays open.
+3668	It moves the door block here: %s
+3669	Without a door block these cells are walls and show the door character when open. For a door with its own pictures make a block with 2 or more pictures in the map editor (F9), tick “This block is a door” and place it here.
+3670	A door that is closed from the start and opened by the story: “Opens” from a point on. A door that closes behind the player: open from the start, “Closes again” from a point on.
+3671	Room %d,%d has %d blocks that change their picture; at most %d move.
+3672	The block %q at %d,%d lies across the edge of a room: it does not move in the game.
+3673	The door at %d,%d closes at story point %d, before it opens (%d).
+3674	Door closed
+3675	Door open
+3676	Paint properties (P)
+3677	Q / W: previous / next character · Alt+click on the map takes a character

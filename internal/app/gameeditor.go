@@ -26,6 +26,7 @@ const (
 	geHand
 	geHUDChar  // HUD view: paint characters
 	geHUDField // HUD view: place a field
+	geProp     // paint what the characters are (e.propKind)
 	geToolCount
 )
 
@@ -56,7 +57,9 @@ type gameEditor struct {
 	dragSX     int
 	dragSY     int
 	stroke     bool
-	section    int // section shown in the screen view
+	propKind   int  // what geProp makes of the characters
+	propStroke bool // a stroke with it
+	section    int  // section shown in the screen view
 	// sprites and figures
 	sprSel       int    // sprite chosen in the strip
 	slotPend     string // a figure place clicked before a sprite ("" none)
@@ -213,6 +216,7 @@ func (a *App) gameToolBtns() []toolBtn {
 			edToolBtn("ge_sel", "select", "Select a cell and change its action (1)", is(geSelect), set(geSelect)),
 			edToolBtn("ge_paint", "draw", "Paint the action chosen on the left (2)", is(gePaint), set(gePaint)),
 			edToolBtn("ge_erase", "eraser", "Erase actions (3)", is(geErase), set(geErase)),
+			edToolBtn("ge_prop", "colorize", "Paint what the characters are: wall, platform, ladder … (P)", is(geProp), set(geProp)),
 			edToolBtn("ge_edges", "rect", "Close or open the edges of sections: click near an edge (4)", is(geEdges), set(geEdges)),
 			edToolBtn("ge_hand", "hand", "Move the view (also middle button or Space) (5)", is(geHand), set(geHand)))
 	} else {
@@ -359,6 +363,8 @@ func (a *App) gameKeys() {
 			a.later(a.openRooms)
 		case k.Key == KeyF8:
 			a.later(a.gameEditHUD)
+		case !m.Ctrl && !m.Alt && k.Key == 'P' && e.view == 0:
+			e.tool = geProp
 		case !m.Ctrl && k.Key >= '1' && k.Key <= '5' && e.view == 0:
 			e.tool = int(k.Key - '1')
 		case k.Key == '+' || k.Key == '=':
@@ -389,7 +395,14 @@ func gameActionLabel(ac *game.Action) string {
 	case game.ActStory:
 		s += fmt.Sprintf(" %d", ac.N)
 	case game.ActDoor:
-		s += fmt.Sprintf(T(" (open from story point %d)"), ac.N)
+		if ac.N == 0 {
+			s += T(" (open from the start)")
+		} else {
+			s += fmt.Sprintf(T(" (open from story point %d)"), ac.N)
+		}
+		if ac.Until > 0 {
+			s += fmt.Sprintf(T(" · closed from story point %d"), ac.Until)
+		}
 	case game.ActEnemy:
 		s += fmt.Sprintf(" %d · %s", ac.Enemy+1, T(game.AINames[clampI(ac.AI, 0, game.AIs-1)]))
 	case game.ActKey, game.ActLock:
@@ -481,6 +494,13 @@ func (a *App) gameCanvasInput() {
 				e.kind = ac.Kind
 			}
 		}
+	case geProp:
+		if pressed {
+			a.propStroke()
+		}
+		if e.propStroke && (in.Down[0] || in.Down[1]) {
+			a.propPaint(e.p.Map.At(e.hx, e.hy), right)
+		}
 	case geEdges:
 		if in.Pressed[0] {
 			a.gameToggleEdge()
@@ -511,6 +531,18 @@ func (a *App) gamePutAction(x, y int, erase bool) {
 	}
 	ac := e.tpl
 	ac.X, ac.Y, ac.Kind = x, y, e.kind
+	if ac.Kind == game.ActDoor || ac.Kind == game.ActGate || ac.Kind == game.ActLock {
+		if b := e.p.DoorBlockAt(x, y); b != nil { // the whole door block
+			for ty := 0; ty < e.p.Map.TileH; ty++ {
+				for tx := 0; tx < e.p.Map.TileW; tx++ {
+					ac.X, ac.Y = b.X+tx, b.Y+ty
+					e.p.SetAction(ac)
+				}
+			}
+			e.selX, e.selY = x, y
+			return
+		}
+	}
 	if ac.Kind == game.ActEnemy {
 		if old := e.p.ActionAt(x, y); (old == nil || old.Kind != game.ActEnemy) && e.p.EnemiesIn(e.p.SectionOf(x, y)) >= 6 {
 			a.setStatus(T("At most 6 enemies per section"))
@@ -565,9 +597,10 @@ func (a *App) gameDrawMap() {
 		for cx := x0; cx < p.Map.W && (cx*8-e.sx)*z < r.W; cx++ {
 			c := p.Map.At(cx, cy)
 			px, py := r.X+(cx*8-e.sx)*z, r.Y+(cy*8-e.sy)*z
+			show := p.Map.ColorAt(cx, cy)
 			for yy := 0; yy < 8; yy++ {
 				for xx := 0; xx < 8; xx++ {
-					m.Fill(gfx.Rect{X: px + xx*z, Y: py + yy*z, W: z, H: z}, pal[p.Map.CharPixel(c, xx, yy)])
+					m.Fill(gfx.Rect{X: px + xx*z, Y: py + yy*z, W: z, H: z}, pal[p.Map.PixelIn(c, show, xx, yy)])
 				}
 			}
 		}
@@ -755,11 +788,11 @@ func (a *App) gameScreenView() {
 	for y := 0; y < fh; y++ {
 		for x := 0; x < fw; x++ {
 			mx, my := ssx*fw+x, ssy*fh+y
-			c := p.Map.Empty
+			c, k := p.Map.Empty, p.Map.ColorOf(p.Map.Empty, charmap.NoColor)
 			if mx < p.Map.W && my < p.Map.H {
-				c = p.Map.At(mx, my)
+				c, k = p.Map.At(mx, my), p.Map.ColorAt(mx, my)
 			}
-			cell(fox+x, foy+y, p.Map.Chars[c], p.Map.Colors[c], p.Map.Multi)
+			cell(fox+x, foy+y, p.Map.Chars[c], k, p.Map.Multi)
 		}
 	}
 	side := p.HUD.Pos >= game.HUDRight

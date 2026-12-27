@@ -395,7 +395,7 @@ func (a *App) gameEditMap() {
 	a.menuOpen = -1
 	fw, fh := game.FieldSize(e.p.HUD.Pos)
 	if a.mp == nil {
-		a.mp = &mapEditor{zoom: 2, snap: true, blockGrid: true, roomGrid: true, showActs: true, autoBase: -1, version: 9, preview: -1}
+		a.mp = &mapEditor{zoom: 2, snap: true, blockGrid: true, roomGrid: true, showActs: true, autoBase: -1, penCol: -1, version: 9, preview: -1}
 	}
 	m := a.mp
 	m.p = e.p.Map.Clone()

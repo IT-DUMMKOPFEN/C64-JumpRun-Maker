@@ -1265,3 +1265,44 @@
 3634	Genau
 3635	steht
 3636	Pixel pro Bild (Viertelschritte)
+3637	Farbpinsel
+3638	Nur die Farbe der Felder ändern; rechte Taste: zurück zur Farbe des Zeichens; Umschalt+Klick: ganze Fläche (C)
+3639	Farbe des Zeichens
+3640	Die Felder zeigen die Farbe, die ihr Zeichen im Zeichensatz hat
+3641	Farbpinsel (C)
+3642	Auswahl färben
+3643	Alle Werkzeuge malen mit dieser Farbe. Der Farbpinsel ändert nur die Farbe der Felder auf der Karte: rechte Taste zurück zur Farbe des Zeichens, Umschalt+Klick die ganze Fläche.
+3644	Farbe auf der Karte
+3645	1: steht still · 2–8: der Block wechselt im Spiel sein Bild (Dampf, Wasser, eine Tür …)
+3646	Bild %d
+3647	zu
+3648	auf
+3649	Dauer
+3650	%d · %.2f s
+3651	Wie lange dieses Bild zu sehen ist, in Bildern des C64 (50 = eine Sekunde). Jedes Bild hat seine eigene Dauer.
+3652	Dieser Block ist eine Tür
+3653	Bild 1 ist die geschlossene Tür (eine Wand), das letzte Bild die offene; Bilder dazwischen sind ihre Bewegung. Von allein geht sie in diesen Zeiten auf und zu. Liegt im Spiel-Editor eine Tür (Story), ein Schalttor oder eine verschlossene Tür darauf, öffnet und schließt das Spiel sie.
+3654	Geschlossen
+3655	Klick setzt das Zeichen in den Block, Rechtsklick leert ein Feld, Alt+Klick übernimmt es. Mit dem Farbpinsel ändert sich nur die Farbe.
+3656	Malen, was die Zeichen sind: Wand, Plattform, Leiter … (P)
+3657	 (von Anfang an offen)
+3658	 · zu ab Story-Punkt %d
+3659	Eigenschaften mit der Maus malen (P)
+3660	Der Pinsel macht die Zeichen zu:
+3661	Ein Zeichen wählen (oder mit Werkzeug 1 ein Feld anklicken), dann festlegen, was es ist. Das gilt für die ganze Karte. Oder malen: Pinsel einschalten, Eigenschaft wählen und mit gedrückter Maustaste über die Zeichen hier oder auf der Karte ziehen.
+3662	Öffnet
+3663	Schließt wieder
+3664	von Anfang an
+3665	nie
+3666	Bis zu diesem Story-Punkt ist die Tür eine Wand; 0: sie ist von Anfang an offen.
+3667	Ab diesem Story-Punkt ist die Tür wieder zu; 0: sie bleibt offen.
+3668	Bewegt den Tür-Block hier: %s
+3669	Ohne Tür-Block sind diese Felder Wände und zeigen offen das Tür-Zeichen. Für eine Tür mit eigenen Bildern im Karten-Editor (F9) einen Block mit 2 oder mehr Bildern machen, „Dieser Block ist eine Tür“ ankreuzen und hierhin setzen.
+3670	Eine Tür, die erst zu ist und durch die Story aufgeht: „Öffnet“ ab einem Punkt. Eine Tür, die hinter dem Spieler zufällt: von Anfang an offen, „Schließt wieder“ ab einem Punkt.
+3671	Raum %d,%d hat %d Blöcke, die ihr Bild wechseln; höchstens %d bewegen sich.
+3672	Der Block %q bei %d,%d liegt über einer Raumgrenze: Er bewegt sich im Spiel nicht.
+3673	Die Tür bei %d,%d schließt bei Story-Punkt %d, bevor sie öffnet (%d).
+3674	Tür zu
+3675	Tür auf
+3676	Eigenschaften malen (P)
+3677	Q / W: voriges / nächstes Zeichen · Alt+Klick auf der Karte übernimmt ein Zeichen

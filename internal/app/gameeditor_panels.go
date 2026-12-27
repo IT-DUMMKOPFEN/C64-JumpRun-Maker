@@ -77,7 +77,12 @@ func (a *App) gameLeft(x, y, w int) int {
 		case game.ActStory:
 			num("Story point", &target.N, 1, 100, "Works only after the story point before it")
 		case game.ActDoor:
-			num("Open from story", &target.N, 1, 100, "A wall until this story point is reached")
+			y = a.doorPanel(x, y, w, target, func() {
+				if target != &e.tpl && !changed {
+					e.push()
+				}
+				changed = true
+			})
 		case game.ActEnemy:
 			en := target.Enemy + 1
 			num("Enemy type", &en, 1, 5, "Which of the 5 enemy types (sprites, speed, hits)")
@@ -168,8 +173,11 @@ func (a *App) gameLeft(x, y, w int) int {
 			num("Number", &target.N, 1, game.MaxSwitch, "Opens all gates with this number")
 			y = a.panelText(x, y, w, "It opens all gates with its number – also in other rooms.", true)
 		case game.ActGate:
+			old := target.N
 			num("Switch", &target.N, 1, game.MaxSwitch, "The switch that opens it")
+			a.doorSame(target, func(ac *game.Action) { ac.N = target.N }, target.N != old)
 			y = a.panelText(x, y, w, "A wall until its switch is touched; then the door character.", true)
+			y = a.doorBlockText(x, y, w, target)
 		case game.ActCheck:
 			y = a.panelText(x, y, w, "After losing a life the player starts at the last save point he touched.", true)
 		}
@@ -194,7 +202,15 @@ func (a *App) gameCharProps(x, y, w int) int {
 	u := &a.ui
 	m := a.img
 	p := e.p
-	y = a.panelText(x, y, w, "Choose a character (or click a cell with tool 1), then say what it is. It counts for the whole map.", true)
+	y = a.panelText(x, y, w, "Choose a character (or click a cell with tool 1), then say what it is. It counts for the whole map. Or paint: choose a property with the brush on and drag over the characters here or on the map with the mouse button held.", true)
+	if u.ButtonEx("ge_propbr", gfx.Rect{X: x, Y: y, W: w, H: 24}, "Paint properties (P)", e.tool == geProp, true) {
+		if e.tool == geProp {
+			e.tool = geSelect
+		} else {
+			e.tool = geProp
+		}
+	}
+	y += 30
 	if e.tool == geSelect && e.selX >= 0 && e.selX < p.Map.W && e.selY < p.Map.H && (e.selX != e.propX || e.selY != e.propY) {
 		e.propX, e.propY = e.selX, e.selY
 		e.propChar = int(p.Map.At(e.selX, e.selY))
@@ -229,6 +245,14 @@ func (a *App) gameCharProps(x, y, w int) int {
 			if a.in.Pressed[0] {
 				e.propChar = c
 			}
+			if e.tool == geProp && !u.blocked {
+				if a.in.Pressed[0] || a.in.Pressed[1] {
+					a.propStroke()
+				}
+				if e.propStroke && (a.in.Down[0] || a.in.Down[1]) {
+					a.propPaint(uint16(c), a.in.Down[1] && !a.in.Down[0])
+				}
+			}
 		}
 	}
 	rows := (len(list) + per - 1) / per
@@ -237,11 +261,22 @@ func (a *App) gameCharProps(x, y, w int) int {
 	e.propAll = u.Checkbox("ge_propall", gfx.Rect{X: x, Y: y, W: w, H: 20}, "Also characters not on the map", e.propAll)
 	y += 26
 	c := uint16(e.propChar)
-	y = a.panelText(x, y, w, fmt.Sprintf("Character $%02X, in %d cells:", c, p.CountChar(c)), false)
+	brush := e.tool == geProp
+	if brush {
+		y = a.panelText(x, y, w, "The brush makes the characters:", false)
+	} else {
+		y = a.panelText(x, y, w, fmt.Sprintf("Character $%02X, in %d cells:", c, p.CountChar(c)), false)
+	}
 	cur := int(p.Map.Prop(c))
+	if brush {
+		cur = e.propKind
+	}
 	for k := 0; k < game.Props; k++ {
 		r := gfx.Rect{X: x, Y: y, W: w, H: 22}
 		if u.ButtonEx("ge_prop"+itoa(k), r, "", cur == k, true) && cur != k {
+			if e.propKind = k; brush {
+				continue
+			}
 			e.push()
 			e.p.Map.SetProp(c, byte(k))
 		}

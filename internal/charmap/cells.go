@@ -255,3 +255,12 @@ func (p *Project) PlacedTiles() []Placed {
 	}
 	return out
 }
+
+// CopyTile adds a copy of block k with everything it has and returns its number.
+func (p *Project) CopyTile(k int) int {
+	n := p.AddTile(append([]uint16(nil), p.Tiles[k]...))
+	in := p.Info(k).clone()
+	*p.Info(n) = in
+	p.SetTileInfo(n, p.TileName(k), p.TileFlag(k))
+	return n
+}
