@@ -123,7 +123,11 @@ type gen struct {
 	psr, psl []int
 	pscn     []int
 	placed   []charmap.Placed // blocks with several pictures
-	repl     [3]int           // local characters of energy, life, door replacement (-1: the map's)
+	dlgInv   byte             // $80: the text of the dialogs is inverse
+	dlgChars []byte           // characters of the dialogs in the set of the map, from dlgFirst on
+	dlgCode  map[byte]byte    // … and where each is (nil: the lines of the box show the C64 letters)
+	dlgFirst int
+	repl     [3]int // local characters of energy, life, door replacement (-1: the map's)
 }
 
 // Source makes the ACME source of the game.
@@ -252,7 +256,6 @@ func (p *Project) Source() (string, *Report, error) {
 		top = 0x04
 	}
 	w("D18TOP   = %d", top)
-	boxr := foy + (g.fh-7)/2
 	last, bottom := 250, 251 // no sprite begins at or below the bottom line
 	if p.HUD.Pos == HUDBottom {
 		last, bottom = 207, 50+8*fh(p)
@@ -261,11 +264,7 @@ func (p *Project) Source() (string, *Report, error) {
 	w("FEND     = 251")
 	w("SPBOT    = %d", bottom)
 	w("SPTOP    = %d", 50+8*foy)
-	w("BOXR0    = %d", boxr)
-	w("BOXLC    = 0")
-	w("BOXRC    = 39")
-	w("BOXLINE0 = %d", 50+8*boxr)
-	w("BOXLINE1 = %d", 50+8*(boxr+7))
+	g.dialogConsts(w)
 	// sounds
 	var used []Sound
 	sndIdx := map[int]int{}
@@ -301,6 +300,7 @@ func (p *Project) Source() (string, *Report, error) {
 	flags := map[string]bool{"HUDTOP": p.HUD.Pos == HUDTop, "HUDBOT": p.HUD.Pos == HUDBottom}
 	g.heroConsts(w, flags)
 	flags["BLOCKS"] = len(g.placed) > 0
+	flags["DLGSPLIT"] = g.dlgCode == nil
 	for s := 0; s < g.nsx*g.nsy; s++ {
 		if g.colorPlane(s%g.nsx, s/g.nsx) != nil {
 			flags["CELLCOL"] = true
@@ -410,14 +410,22 @@ func (g *gen) charset() error {
 	g.colOver = map[int]int{}
 	g.glyph0 = len(g.chars)
 	g.rep.Chars = len(g.chars)
+	g.dialogSet()
 	return nil
 }
 
-// sysCharset: the character set of the HUD and the dialogs: the C64 letters and graphics,
+// SysCharset: the character set of the HUD and the dialogs: the letters of the game (characters
+// 0..63 of the map), the C64 graphics,
 // with bar pieces (0..8 pixels), a heart and blanks.
-func sysCharset() []byte {
+func (p *Project) SysCharset() []byte {
 	cs := make([]byte, 2048)
 	copy(cs, c64.CharsetUpper)
+	for c := 0; c < charmap.FontChars && c < p.Map.N(); c++ { // the letters of the game, also inverse
+		copy(cs[c*8:], p.Map.Chars[c][:])
+		for y, b := range p.Map.Chars[c] {
+			cs[(c+128)*8+y] = ^b
+		}
+	}
 	for v := 0; v <= 8; v++ {
 		var b byte
 		for x := 0; x < v; x++ {
@@ -447,7 +455,7 @@ func (g *gen) mapCharset() []byte {
 		copy(cs[i*8:], g.p.Map.Chars[c][:])
 	}
 	if g.p.HUD.Pos >= HUDRight {
-		sys := sysCharset()
+		sys := g.p.SysCharset()
 		for d := 0; d < 10; d++ {
 			copy(cs[(g.glyph0+d)*8:], sys[(0x30+d)*8:(0x31+d)*8])
 		}
@@ -456,6 +464,12 @@ func (g *gen) mapCharset() []byte {
 		}
 		copy(cs[(g.glyph0+19)*8:], heartGlyph[:])
 		copy(cs[(g.glyph0+21)*8:], keyGlyph[:])
+	}
+	if g.dlgCode != nil {
+		sys := g.p.SysCharset()
+		for i, c := range g.dlgChars {
+			copy(cs[(g.dlgFirst+i)*8:], sys[int(c)*8:int(c)*8+8])
+		}
 	}
 	return cs
 }

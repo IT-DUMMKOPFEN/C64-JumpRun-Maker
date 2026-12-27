@@ -340,6 +340,7 @@ type Project struct {
 	Hints   []string     `json:"hints"` // shown when something needs story point 1..100 and it is the next one
 	Hint    string       `json:"hint"`  // … for the ones without a text of their own
 	HUD     HUD          `json:"hud"`
+	Dialog  DialogBox    `json:"dialog"` // the box of the dialogs
 	// pickups and doors: the character (and colour) that replaces them
 	EnergyChar   byte `json:"energyChar"`
 	EnergyColor  byte `json:"energyColor"`
@@ -369,8 +370,8 @@ type Project struct {
 
 const formatName = "c64jumprun-game"
 
-// fileVersion: 2 has the sounds of the grenades, 3 the speeds of enemies in 1/4 pixels.
-const fileVersion = 3
+// fileVersion: 4 has the letters of the game in the characters 0..63, 2 has the sounds of the grenades, 3 the speeds of enemies in 1/4 pixels.
+const fileVersion = 4
 
 // New: an empty game with a small map.
 // NewMode makes an empty game in hires or multicolour (fixed for the game).
@@ -418,6 +419,8 @@ func New() *Project {
 		p.Sounds[i] = defaultSound[i]
 	}
 	p.SetHUDPos(HUDBottom)
+	p.reserveFont()
+	p.fixDialog()
 	return p
 }
 
@@ -471,6 +474,7 @@ func (p *Project) SetHUDPos(pos int) {
 		p.HUD.Colors[i] = 1
 	}
 	p.fixEdges()
+	p.fixDialog()
 }
 
 // FitMap makes an imported map fit a game: the graphics mode of the game (a hires map in a
@@ -595,7 +599,11 @@ func Load(data []byte) (*Project, error) {
 			e.Angry = e.Speed + 1
 		}
 	}
+	if p.Version < 4 {
+		p.reserveFont()
+	}
 	p.Version = fileVersion
+	p.fixDialog()
 	p.Hero.fix()
 	for i := range p.Enemies {
 		p.Enemies[i].Size = clamp(p.Enemies[i].Size, 0, Sizes-1)

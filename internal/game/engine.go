@@ -2923,14 +2923,14 @@ dlgclose
 
 ; the answers of a question in the last line of the box: > YES   NO
 dlgshowch
-        lda scrl+BOXR0+5
+        lda scrl+BOXR0+BOXH-2
         clc
-        adc #10
+        adc #ANSX
         sta p1
-        lda scrh+BOXR0+5
+        lda scrh+BOXR0+BOXH-2
         adc scradd
         sta p1+1
-        ldy #19
+        ldy #ANSW-1
 -       lda dlgans,y
         sta (p1),y
         dey
@@ -2938,81 +2938,76 @@ dlgshowch
         ldy #0                  ; the marker
         lda dlgch
         beq +
-        ldy #12
-+       lda #$3e
+        ldy #ANSNO
++       lda #ANSMARK
         sta (p1),y
         rts
-dlgans  !byte $20, $20, 25, 5, 19, $20, $20, $20, $20, $20, $20, $20, $20, $20, 14, 15, $20, $20, $20, $20
 
-; the box (rows BOXR0 .. BOXR0+6, 40 wide) and the lines of the next page
-dlgpage ldx #0
--       lda scrl+BOXR0,x
+; the box with its frame (dlgfr: runs of count, character, colour) and the lines of the next page
+dlgpage lda #<dlgfr
+        sta lzsrc
+        lda #>dlgfr
+        sta lzsrc+1
+        ldx #0
+dprow
+!ifdef DLGSPLIT
+        lda scrl+BOXR0,x        ; these lines show the C64 letters: empty beside the box
         sta p1
         lda scrh+BOXR0,x
         clc
         adc scradd
         sta p1+1
         ldy #39
---      lda #$20
-        cpx #0
-        bne +
-        lda #$40
-+       cpx #6
-        bne +
-        lda #$40
-+       cpy #BOXLC
-        bne +
-        lda #$5d
-+       cpy #BOXRC
-        bne +
-        lda #$5d
-+       cpy #BOXLC              ; outside the box: empty
-        bcs +
         lda #$20
-+       cpy #BOXRC+1
-        bcc +
-        lda #$20
-+       sta (p1),y
+-       sta (p1),y
         dey
-        bpl --
-        lda p1+1
-        sec
-        sbc scradd
+        bpl -
+!endif
+        lda scrl+BOXR0,x
+        clc
+        adc #BOXX
+        sta p1
+        sta p2
+        lda scrh+BOXR0,x
+        adc #0
+        pha
+        clc
+        adc scradd
+        sta p1+1
+        pla
         clc
         adc #>($d800-SCR)
-        sta p1+1
-        ldy #39
-        lda #1
---      sta (p1),y
+        sta p2+1
+        ldy #0
+dprun   sty t4
+        ldy #2
+        lda (lzsrc),y
+        sta t1
         dey
-        bpl --
-        inx
-        cpx #7
+        lda (lzsrc),y
+        sta t0
+        dey
+        lda (lzsrc),y
+        sta t3
+        lda lzsrc
+        clc
+        adc #3
+        sta lzsrc
+        bcc +
+        inc lzsrc+1
++       ldy t4
+-       lda t0
+        sta (p1),y
+        lda t1
+        sta (p2),y
+        iny
+        dec t3
         bne -
-        lda scrl+BOXR0          ; corners
-        sta p1
-        lda scrh+BOXR0
-        clc
-        adc scradd
-        sta p1+1
-        ldy #BOXLC
-        lda #$70
-        sta (p1),y
-        ldy #BOXRC
-        lda #$6e
-        sta (p1),y
-        lda scrl+BOXR0+6
-        sta p1
-        lda scrh+BOXR0+6
-        clc
-        adc scradd
-        sta p1+1
-        ldy #BOXLC
-        lda #$6d
-        sta (p1),y
-        ldy #BOXRC
-        lda #$7d
-        sta (p1),y
+        cpy #BOXW
+        bne dprun
+        inx
+        cpx #BOXH
+        bne dprow
         lda #1                  ; the lines
         sta t2
 dpline  ldy #0
@@ -3026,7 +3021,7 @@ dpline  ldy #0
         ldx t2
         lda scrl+BOXR0,x
         clc
-        adc #2
+        adc #BOXX+2
         sta p1
         lda scrh+BOXR0,x
         adc scradd
@@ -3290,15 +3285,17 @@ spev    lda nvis                ; the events: fixed splits, then the sprites 8..
         lda #0
         sta nev
 SPLITS
+!ifdef DLGSPLIT
         lda dlg
         beq +
         lda #BOXLINE0
         ldy #D18SYS
         jsr addev
         lda #BOXLINE1
-        ldy #D18FIELD
+        ldy #D18DEND
         jsr addev
 +
+!endif
         ldx #8
 --      cpx nvis
         bcs spevs

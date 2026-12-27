@@ -1,6 +1,7 @@
 package game
 
 import (
+	"bytes"
 	"fmt"
 	"strings"
 
@@ -723,7 +724,8 @@ func (g *gen) tables(w func(string, ...any), starts, goals map[int]*Action) {
 		b = append(b, 0xfe)
 		w("%s", strings.TrimRight(byteList("", bytesToInts(b)), "\n"))
 	}
-	// story dialogs: pages of 5 lines of 36 characters
+	g.dialogData(w)
+	// story dialogs: pages of lines
 	var lo, hi []string
 	for n := 0; n < 100; n++ {
 		if n < len(p.Story) && strings.TrimSpace(p.Story[n]) != "" {
@@ -752,7 +754,7 @@ func (g *gen) tables(w func(string, ...any), starts, goals map[int]*Action) {
 			continue
 		}
 		w("sty%d", n)
-		w("%s", strings.TrimRight(byteList("", bytesToInts(dialogBytes(p.Story[n]))), "\n"))
+		w("%s", strings.TrimRight(byteList("", g.dlgText(p.Story[n])), "\n"))
 	}
 	if p.hasHints() {
 		var lo, hi []string
@@ -760,13 +762,13 @@ func (g *gen) tables(w func(string, ...any), starts, goals map[int]*Action) {
 		general := "0"
 		if strings.TrimSpace(p.Hint) != "" {
 			general = "hint0"
-			fmt.Fprintf(&texts, "hint0\n%s", byteList("", bytesToInts(dialogBytes(p.Hint))))
+			fmt.Fprintf(&texts, "hint0\n%s", byteList("", g.dlgText(p.Hint)))
 		}
 		for n := 0; n < 100; n++ {
 			l := general
 			if n < len(p.Hints) && strings.TrimSpace(p.Hints[n]) != "" {
 				l = fmt.Sprintf("hint%d", n+1)
-				fmt.Fprintf(&texts, "%s\n%s", l, byteList("", bytesToInts(dialogBytes(p.Hints[n]))))
+				fmt.Fprintf(&texts, "%s\n%s", l, byteList("", g.dlgText(p.Hints[n])))
 			}
 			lo, hi = append(lo, "<"+l), append(hi, ">"+l)
 		}
@@ -833,7 +835,7 @@ func (g *gen) data(w func(string, ...any)) {
 		w("%s", strings.TrimRight(byteList(name, bytesToInts(Pack(b))), "\n"))
 	}
 	blob("pkmapcs", g.mapCharset())
-	blob("pksyscs", sysCharset())
+	blob("pksyscs", p.SysCharset())
 	var spr []byte
 	for _, s := range g.sprList {
 		spr = append(spr, s.Data[:]...)
@@ -1060,19 +1062,19 @@ func splitQuestion(t string) (string, bool) {
 	return t, false
 }
 
-// dialogBytes: a dialog as pages of up to 5 lines (length + screen codes), $ff after a page,
+// dialogBytes: a dialog as pages of lines that fit the box (length + screen codes), $ff after a page,
 // $fe at the end. An empty line in the text starts a new page. A question keeps the last line of
-// the box free for the answers (pages of 4 lines).
-func dialogBytes(t string) []byte {
+// the box free for the answers.
+func (d *DialogBox) dialogBytes(t string) []byte {
 	t, q := splitQuestion(t)
 	t = strings.ReplaceAll(t, "//", "\n\n")
 	var out []byte
 	lines := 0
-	most := 5
+	width, most := d.TextSize()
 	if q {
-		most = 4
+		most = max(1, most-1)
 	}
-	for _, l := range wrap(t, 36) {
+	for _, l := range wrap(t, width) {
 		if l == "" {
 			if lines > 0 {
 				out = append(out, 0xff)
@@ -1085,6 +1087,9 @@ func dialogBytes(t string) []byte {
 			lines = 0
 		}
 		sc := screenCodes(l)
+		if d.Centre {
+			sc = append(bytes.Repeat([]byte{32}, (width-len(sc))/2), sc...)
+		}
 		out = append(out, byte(len(sc)))
 		out = append(out, sc...)
 		lines++
