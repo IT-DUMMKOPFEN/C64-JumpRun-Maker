@@ -1,0 +1,1155 @@
+# C64 DPainter – the English texts of the interface (id, tab, text).
+# The other languages use the same ids. \n is a line break.
+1	   ·   click or drag to place the frame, arrow keys move it
+2	   ·   click the first cell; cells are read row by row
+3	   ·   comparing with the ROM
+22	 is a 
+31	 moved up
+32	 to PETSCII
+35	 · animation range %d–%d
+53	! Press F1 for help.
+54	" already exists. Click Save again to replace it.
+64	%d characters selected
+65	%d characters: $%02X – $%02X
+68	%d different characters · %d in the set (of 256) · map 40 × 25
+70	%d new
+73	%d overwritten
+81	%d sprites across, %d down
+98	(no matching files)
+109	.art (Art Studio) …
+112	.kla (Koala) …
+113	0  Transparent (background)
+116	1× and 2× (expand X/Y)
+125	4 colors
+128	4 × 8 double wide pixels in four colors (the bits stay, as on the C64) – C switches
+130	5 colors
+135	8 × 8 pixels in the character color
+148	ACME assembler source (*.asm)
+152	ACME source (*.asm)
+153	ACME source (.asm) …
+161	Add
+167	Adjust the image
+168	Adjustments
+169	Advanced Art Studio
+170	After
+175	All
+178	All 256 characters one after another, 40 per row, as a 320 × 200 picture
+179	All 256 characters one after another, 40 per row, as a C64 bitmap (hires: Art Studio, multicolor: Koala)
+181	All files
+184	Also as animation in the next sprites
+185	Also inverted characters
+186	Alt+←
+187	Alt+↑
+188	Alt+→
+189	Alt+↓
+191	An empty character set
+193	Angle
+195	Animation
+197	Animation: sprites %d–%d, %d° per step – Space plays it
+199	Any angle, clockwise or counter-clockwise, also as animation (Shift+R)
+200	Append
+205	Arrangement
+206	Arrangement of the characters (also in the Characters menu)
+207	Art Studio hires
+208	Art Studio hires (*.art)
+219	Auto
+229	Automatic contrast
+230	Automatic contrast: stretch every color channel
+236	Back to the ROM character
+237	Back to the character of the C64 ROM
+242	Background
+244	Background ($D021)
+246	Background (transparent)
+261	Before
+280	Block pen 2×2
+281	Blocks
+282	Blocks & shades
+283	Blue
+287	Border
+288	Border ($D020)
+292	Brightness
+293	Brush
+304	C64 DPAINTER
+310	C64 ROM
+318	C64 font lower case
+319	C64 font upper case
+321	C64 picture
+322	C64 program (*.prg)
+323	C64 program (.prg)
+324	C64 program (.prg) …
+328	C: switch (the bits stay, as on the C64)
+333	Cancel
+334	Cannot open the file:\n
+336	Cannot read image: %v
+340	Cannot read the image:\n
+355	Cells
+358	Cells → characters
+362	Change only the characters, keep their colors (3)
+363	Change only the color of characters (2)
+365	Changes
+367	Character
+368	Character 
+369	Character $%02X   ·   %s   ·   %s
+370	Character color
+371	Character color (0–7)
+374	Character only
+375	Character set
+376	Character set from %s: %d characters – File "Export picture" saves the map too
+377	Character sets (*.c64font, *.bin, *.64c)
+379	Characters
+380	Characters 128–255 become the inverted characters 0–127
+381	Characters that differ in at most this many pixels become one
+388	Choose automatically
+389	Choose folder
+391	Choose palette (%d palettes)
+394	Choose the working folder
+395	Choose …
+404	Clear
+405	Clear 
+411	Clear, invert, flip, copy and paste work on all selected characters.
+412	Click a cell and type (6)
+413	Click a place to choose its sprite.
+415	Click and type – Enter or Esc ends
+420	Click to fold this section in
+421	Click to show this section
+422	Click, then click the sprite for this place in the list above
+429	Clicks snap to the sprite grid (24×21)
+431	Close
+432	Close PETSCII editor
+434	Close font editor
+435	Close sprite editor
+440	Col %2d  Row %2d   $%02X  %s
+441	Color
+445	Color 1: 
+457	Color matching
+462	Colorize
+463	Colors
+466	Columns
+468	Compare with the C64 ROM
+469	Compare with the C64 ROM (B, hires)
+470	Computer /
+474	Contrast
+475	Convert
+478	Convert to
+479	Convert to PETSCII
+480	Converted
+481	Converted 
+485	Copy
+490	Copy sprite
+513	Current: 
+514	Curve
+516	Curves, diagonals & symbols
+528	Dark
+532	Degrees
+535	Delete
+536	Delete 
+537	Delete (Del)
+547	Desktop
+557	Direction
+569	Documents
+583	Downloads
+584	Drag a rectangle to copy it as brush, then click to stamp it (5)
+586	Drag a rectangle; drag the selection to copy it, Del deletes, I inverts, X / Y mirror (7)
+599	Drag inside the selection to place a copy elsewhere.
+613	Draw
+615	Draw the character in the color (1)
+616	Drazpaint
+617	Drop brush (Esc)
+619	Drop the brush
+621	Duplicate
+627	Edit
+628	Edit several sprites as one large picture.
+629	Edit the group in the middle
+630	Edit the sprite group
+638	Erase: space characters (4)
+639	Eraser
+646	Every 8 × 8 cell gets the character and color that fit it best.
+653	Every pixel pair gets the nearest of the four colors: background, multicolor 1 and 2 and the character color (0–7).
+654	Every pixel that is not the background color becomes a set pixel. A multicolor picture is read with its double wide pixels.
+660	Expand
+661	Expand X
+662	Expand Y
+665	Export
+666	Export .asm …
+667	Export .prg …
+669	Export ASM + PRG saves
+670	Export ASM + PRG …
+672	Export PETSCII
+684	Export character set
+686	Export failed:\n
+688	Export map (.asm, PRG) …
+689	Export picture
+690	Export picture as characters (program .asm, data, PRG)
+694	Export sprites
+695	Export the characters as a picture
+696	Exported: %s (%d bytes)
+697	Exported: %s (320 × 200, 40 characters per row)
+705	Fewer characters leave room for text characters – similar characters are merged
+706	File
+708	File name
+709	File not found: 
+710	Fill
+712	Fill the places with the current sprite and the ones after it
+713	Filled box
+722	Find automatically
+723	Find colors
+726	First cell
+727	First use "Picture → chars" to make a map
+735	Flip left ↔ right
+736	Flip left ↔ right (X)
+737	Flip top ↕ bottom
+738	Flip top ↕ bottom (Y)
+747	Folder: 
+748	Font
+749	Font editor
+760	Frame %d
+763	Free
+764	Free for private use.
+771	From sprite
+772	From sprite %d
+774	Gamma
+775	Gap X / Y
+787	Green
+794	Grid
+795	Grid (G)
+800	HELLO C64 DPAINTER 1234
+806	Help
+807	Help (F1)
+809	Help – 
+815	Hires
+816	Hires 24×21
+825	Home
+834	Hue
+836	IT-Dummköpfen
+841	Image for PETSCII
+842	Image with characters
+843	Image with sprites
+844	Images (*.png, *.bmp, *.jpg, *.gif)
+845	Import
+848	Import characters
+849	Import characters …
+853	Import sprites
+854	Imported %d characters from %s
+855	Imported %d sprites from %s
+865	Interpretations of the 16 C64 colors (source: c64gfx.com/palettes).
+866	Inverse half (128–255 = inverted 0–127)
+867	Inverse half (128–255)
+868	Invert
+869	Invert (F)
+870	Invert (I)
+871	Invert the character
+872	Invert the character (F)
+876	Keep colors
+877	Keep current
+879	Keep the colors of the character set
+881	Key 
+882	Keyboard shortcuts
+883	Koala Painter (*.kla)
+889	Language
+910	Left
+916	Length
+917	Letters, digits & signs
+918	Light
+923	Line
+926	Lines
+927	Lines & frames
+932	Load an image (320×200) …
+933	Load an image …
+936	Load image …
+944	Lower case
+945	Lower case set
+947	MC%d %s
+955	Make animation
+956	Map: 
+960	Max chars
+965	Mirror 
+966	Mirror left/right (M)
+967	Mirror left/right while painting
+968	Mirror ↔ (X)
+969	Mirror ↕ (Y)
+975	Mode
+978	More characters than allowed (%d > %d): similar characters were merged.
+980	Most frequent color
+981	Mouse wheel: more sprites
+986	Move left
+987	Move right
+991	Move →
+993	Multicolor
+994	Multicolor 1
+996	Multicolor 1 and 2 (shared)
+997	Multicolor 1, 2 and the character color (0–7) become the most frequent colors
+998	Multicolor 12×21
+999	Multicolor 2
+1012	Name
+1016	Neighbors
+1020	New
+1021	New (empty screen)
+1022	New character set
+1033	New sprite bank
+1034	New …
+1035	Next character to the right (+1) and below (+16) in the grid
+1036	Next color
+1039	Next sprite
+1046	No letters
+1047	No room: this is sprite 63, the last one.
+1059	Number
+1062	Off
+1068	On
+1071	One full turn
+1073	Only %d of %d fit (max. %d sprites)
+1077	Open
+1078	Open PETSCII (Petmate file)
+1079	Open character set
+1084	Open sprites
+1086	Open … (.c64font, .bin, .64c)
+1088	Open … (.petmate)
+1090	Opened: 
+1095	Original
+1106	Overlay
+1107	Overlay sprite
+1108	Overlay sprite (O)
+1110	PETSCII editor
+1111	PETSCII editor help
+1112	PETSCII editor …
+1120	PNG image (*.png)
+1122	PNG of all 256 characters …
+1123	PNG sheet of all sprites …
+1124	PNG with border (384 × 272) …
+1125	PNG …
+1129	Page Up/Down scrolls · Backspace = back · Esc closes
+1140	Paint with quarter blocks: every cell is 2 × 2 blocks, the right character is chosen; right button erases (8)
+1148	Paste
+1149	Paste sprite
+1161	Pencil
+1162	Pencil: left: chosen color (0–3), right: background, Shift: straight line
+1171	Petmate file (*.petmate)
+1175	Picture
+1178	Picture for the character set (320 × 200)
+1179	Picture made of characters (.asm, data, .prg) …
+1180	Picture of the characters: Art Studio / Koala …
+1181	Picture of the characters: PNG (320 × 200) …
+1182	Picture to character set + map
+1183	Picture → characters
+1184	Picture → characters + map …
+1185	Picture → chars …
+1186	Pictures
+1187	Pictures and data are saved in this folder. The save and open dialogs start here, and F2 saves a numbered PNG picture into it.
+1188	Ping-pong
+1196	Place %d: click a sprite in the list above.
+1197	Places
+1199	Play
+1201	Play the animation
+1202	Play the animation (Space)
+1205	Position and raster
+1209	Preview
+1210	Previous color
+1213	Previous sprite
+1218	Purple
+1222	Q / E: previous / next
+1223	Quarters
+1229	Raw character set (*.bin)
+1230	Raw character set (.bin, 2048 bytes) …
+1231	Raw data (.bin, 64 bytes per sprite) …
+1235	Raw sprite data (*.bin)
+1240	Rectangle
+1242	Red
+1243	Redo
+1244	Redo (Ctrl+Y)
+1247	Reference ROM
+1253	Remove
+1268	Reset
+1269	Reset adjustments
+1273	Result
+1277	Right
+1278	Right +64, below +128 (classic 2×2 fonts)
+1282	Rotate
+1283	Rotate 90°
+1285	Rotate 90° clockwise
+1286	Rotate 90° clockwise (T, square hires tiles)
+1288	Rotate sprite
+1289	Rotate …
+1290	Rotate … (any angle, also as animation)
+1291	Rotate … (any angle, also as animation) – Shift+R
+1301	Rows
+1304	Saturation
+1305	Save
+1307	Save PETSCII (Petmate file)
+1308	Save as
+1310	Save as …
+1313	Save character set
+1318	Save sprites
+1321	Save …
+1322	Save … (.petmate)
+1323	Saved 
+1325	Saved %s.asm, %s and %s.prg (%d characters)
+1328	Saved: 
+1329	Saved: %s (%d bytes)
+1331	Saving failed:\n
+1340	Select
+1342	Select all
+1343	Select all (Ctrl+A)
+1344	Select all characters
+1347	Select one character
+1348	Select tool
+1349	Selection
+1365	Shift down
+1366	Shift left
+1367	Shift right
+1368	Shift screen down
+1369	Shift screen left
+1370	Shift screen right
+1371	Shift screen up
+1372	Shift up
+1373	Shift ←
+1374	Shift ↑
+1375	Shift →
+1376	Shift ↓
+1389	Show
+1407	Similar
+1425	Sorted by shape (Petmate)
+1426	Source: 
+1433	Speed
+1434	Split
+1437	Sprite
+1438	Sprite 
+1439	Sprite %d
+1441	Sprite %d of %d   ·   %s   ·   Zoom %d×
+1442	Sprite %d turned %d° %s
+1444	Sprite color
+1445	Sprite editor
+1446	Sprite editor help
+1448	Sprite format
+1450	Sprite group
+1451	Sprite group 2 × 2 from the current sprite
+1454	Sprites  %d / %d
+1455	Sprites %d … in order
+1462	Standard PETSCII
+1464	Star
+1471	Start with:
+1478	Step 1 (sprite %d)
+1479	Steps
+1482	Stop
+1511	Target
+1516	Test text
+1517	Text
+1522	The C64 font, lower / upper case
+1523	The C64 font, upper case / graphics
+1525	The PETSCII picture has been changed.\n\nSave it first?
+1530	The character set has been changed.\n\nSave it first?
+1543	The palette only changes the display and PNG export – KLA/PRG stay the same.
+1545	The picture made of characters: program .asm, data .asm and PRG
+1557	The sprites have been changed.\n\nSave them first?
+1570	Tile 
+1575	Tile size
+1579	Tip: less contrast, less saturation or fewer details need fewer characters.
+1581	To character
+1583	To sprite
+1584	Toggle light / dark
+1585	Tools
+1591	Transparent
+1598	Turn 180°
+1599	Turn a 320 × 200 picture into a character set plus a 40 × 25 map (equal characters only once)
+1600	Turns the current sprite. Pixels that leave
+1603	Type
+1604	Undo
+1605	Undo (Ctrl+Z)
+1610	Untitled
+1612	Upper case
+1613	Upper case set
+1617	Use as
+1618	Use as brush
+1620	Use as character set
+1626	Use the multicolor picture
+1634	View
+1635	W A S D: move in the characters
+1637	Warning: the picture needs %d characters – a character set has only 256. Similar characters were merged.
+1641	Welcome to 
+1659	Working folder
+1661	Working folder: 
+1662	Writes sprites %d–%d (%d° … %d°)
+1663	X %2d  Y %2d   sprite pixel %d, %d   %s
+1672	Zoom in
+1674	Zoom out
+1687	color RAM
+1690	column %d, row %d
+1712	drag a filled box
+1713	drag a line
+1714	drag a rectangle
+1715	drag: select
+1718	fill an area
+1736	hires 24 × 21
+1739	left button: color, right button: transparent, Shift: straight line
+1741	left: set (on a set pixel: clear), right: clear, Shift: straight line
+1744	lower case
+1750	multicolor 12 × 21
+1751	name.asm · name_data.asm · name.prg
+1757	nothing overwritten
+1774	removed (ROM compare)
+1791	the 24 × 21 area are cut off.
+1792	the C64 font (lower case)
+1793	the C64 font (upper case)
+1797	the multicolor picture
+1803	upper case
+1812	• Color map: 1000 bytes for $D800
+1813	• Colors: $D021
+1814	• Colors: $D021, $D022, $D023
+1815	• Font: %d characters, %d bytes (%s)
+1816	• Map: 40 × 25 screen codes, 1000 bytes
+1817	← Back
+1818	← Move
+1819	↑ Up
+1823	↺  Counter-clockwise
+1824	↻  Clockwise
+2000	Black
+2001	White
+2002	Cyan
+2003	Yellow
+2004	Orange
+2005	Brown
+2006	Light red
+2007	Dark grey
+2008	Grey
+2009	Light green
+2010	Light blue
+2011	Light grey
+2012	Hires free
+2018	Keep
+2041	Water
+2070	empty
+# FlipperJ (1.2)
+2075	Prepare
+2143	Open …
+2184	ACME source (.asm)
+2196	.prg …
+2237	Load …
+# Intro generator
+2412	Quit
+2418	Multicolour
+2428	Top
+2450	Music
+2452	Song
+2479	SID music (*.sid)
+2511	Gap
+2542	Still
+2589	Block
+2608	Cursor keys = joystick in port 2 · Space ends the viewer · Esc closes
+2619	Map
+2627	Move the view
+2634	Pick
+2657	The viewer ended (space) – on the C64 it makes a reset
+2660	Viewer (as on the C64)
+2665	not a CharPad file (CTM)
+2666	the file is shorter than its header says
+2667	bitmap projects are not supported, only character modes
+2669	extended colour project: shown and saved as hires
+2670	blocks without size
+2671	the map has no size
+2697	Char
+2698	BG
+2726	solid
+2727	deadly
+2729	goal
+2733	Add …
+2740	Cursor keys = joystick · Ctrl or Enter = fire (jump) · Space ends · Esc closes
+2743	Deadly
+2745	Goal
+2750	Up
+2751	Down
+2803	Viewer
+2818	%d story points have a dialog
+2819	%d × %d characters · %d × %d sections of %d × %d · zoom %d×
+2820	A wall until this story point is reached
+2821	Add sprites …
+2822	After collecting (or opening) the cell shows this character in this colour:
+2823	Back to goal
+2824	Behaviour:
+2825	Blip
+2826	Border and background:
+2827	Bottom (40 × 5)
+2828	Chase the player
+2829	Chime
+2830	Click a sprite, then a place of a figure below.
+2831	Click on the HUD places the field, right click removes it. The game fills it.
+2832	Click paints the action, right click erases; Ctrl+wheel zooms
+2834	Damage
+2835	Death
+2836	Door
+2837	Door opens
+2838	Down left
+2839	Down right
+2840	E-shot
+2841	Enemy
+2842	Enemy 1
+2843	Enemy 2
+2844	Enemy 3
+2845	Enemy 4
+2846	Enemy 5
+2847	Enemy defeated
+2848	Enemy hit
+2849	Enemy shot
+2850	Enemy type
+2851	Energy
+2852	Energy bar
+2853	Erase actions (3)
+2854	Explosion
+2855	Export the ACME source (.asm) …
+2856	Export the game (.prg) …
+2857	Extra energy
+2858	Extra life
+2859	Fanfare
+2860	Flee from the player
+2862	Game over
+2863	Gives a life and vanishes.
+2864	Gives energy and vanishes (the character that replaces it: right, “Pickups and doors”).
+2865	HUD: paint characters or place fields; the play field shows a section of the map
+2866	Hits needed
+2867	Laser
+2868	Leads to start
+2869	Left (10 × 25)
+2870	Left directions: mirror the right ones
+2871	Lives
+2872	Lives (hearts)
+2873	Lives (number)
+2874	Load map (CharPad .ctm) …
+2875	Load sprites …
+2876	Map %d × %d, %d characters
+2877	Map and actions
+2878	Map and actions (F2)
+2879	Move the view (also middle button or Space) (5)
+2880	Multicolour 1 and 2:
+2881	Music (SID)
+2882	New game
+2883	Next dialog page
+2884	Next section
+2886	Number of the goal
+2887	Open door
+2888	Open from story
+2889	Open game …
+2890	Paint HUD characters (right button: pick)
+2891	Pickup
+2892	Play field: section %d,%d (choose it on the left)
+2893	Player
+2894	Player hit
+2895	Player loses a life
+2896	Points
+2897	Power up
+2898	Remove all actions
+2899	Remove the action
+2900	Right (10 × 25)
+2901	Score
+2902	Screen with HUD
+2903	Screen with HUD (F3)
+2904	Select a cell and change its action (1)
+2905	Paint the action chosen on the left (2)
+2906	Close or open the edges of sections: click near an edge (4)
+2907	Place the field chosen on the left (right button removes)
+2908	Shoots at the player
+2909	Shot
+2910	Small hit
+2911	Sprites per direction (3 frames: 1 2 3 2). Empty: taken from another direction.
+2912	Standing
+2913	Start
+2914	Start 1 is where the game begins
+2915	Story (dialog)
+2916	Story point
+2917	Test the game
+2918	Test the game (F5)
+2919	Test the game in the C64 (F5)
+2920	The dialog of this story point. Long texts are split into pages of 5 lines (fire shows the next one); “//” starts a new page.
+2921	The player cannot walk over it. Drag to paint many cells.
+2922	The start the player goes to (0: the game is won)
+2923	Thud
+2924	Title
+2925	Title picture
+2926	Top (40 × 5)
+2927	Top / bottom: the C64 letters and graphics. Left / right: the characters of the map (digits, bar and heart are added).
+2928	Touching it costs a life.
+2929	Touching the figure works like this story point (and shows its dialog)
+2930	Up left
+2931	Up right
+2932	Up to 4 sprites, played in a loop:
+2933	Walk and wait
+2934	Walk at random
+2935	Walking onto this start again leads back to this goal (0: nowhere)
+2936	Wall
+2937	Which of the 5 enemy types (sprites, speed, hits)
+2938	Whoosh
+2939	Without a picture the game shows a text screen.
+2940	Won
+2941	Works only after the story point before it
+2942	none
+2943	Actions
+2944	New actions
+2945	Selected cell
+2946	HUD position
+2947	Fields
+2948	Section shown
+2949	Game
+2950	Sprites
+2951	Player, enemies, shots
+2952	Story and dialogs
+2953	Pickups and doors
+2954	Sounds
+2955	Pictures and music
+2956	Test and export
+2957	Change …
+2958	Song 0: the start song of the tune.
+2959	Click for the next sound of the library
+2960	Click: the chosen sprite · right click: empty
+2961	At most 6 enemies per section
+2962	A new HUD position starts an empty HUD. Go on?
+2963	The game cannot be built:
+2964	%d bytes · %d characters · %d sprites · %d sections
+2965	Game test (as on the C64)
+2966	Cursor keys = joystick · Ctrl or Enter = fire (hold: aim and shoot) · Esc closes
+2967	Export the game
+2968	Open game
+2969	Save game
+2970	Load map
+2971	Map loaded: %s (%d × %d)
+2972	Load sprites
+2973	%d sprites loaded from %s
+2974	Drop a .c64jump or sprite file here
+2975	Load picture
+2976	Picture loaded: 
+2977	Load music
+2978	Music loaded: 
+2979	The game has been changed.\n\nSave it first?
+2980	 (back to goal %d)
+2981	 → start %d
+2982	 (game won)
+2983	 (open from story point %d)
+2984	X %d  Y %d  ·  section %d/%d
+2985	Nothing
+2987	the game needs a start: put a start (number 1) on the map
+2988	Memory
+2989	Character sets
+2990	Rooms
+2991	Dialogs
+2992	Engine
+2993	Free: %d bytes (%d %%)
+2994	%d rooms, on average %d bytes. The biggest:
+2995	Room %d,%d
+2996	Room for about %d more rooms of this size.
+2997	the music ($%04X–$%04X) overlaps the game ($%04X–$%04X)
+2998	the game is too big: it needs memory up to $%04X, there is room up to $%04X
+2999	C64 JumpRun Maker
+3000	Character editor
+3001	sprites of the game
+3002	characters of the map
+3003	HUD of the game
+3004	Back to the game editor
+3005	Changes taken into the game (undo: Ctrl+Z)
+3006	Back to the game editor (no changes)
+3007	Replace it with the data of the game?
+3008	The sprite editor has unsaved sprites.
+3009	The character editor has an unsaved character set.
+3010	The PETSCII editor has an unsaved picture.
+3011	Sprite editor: the sprites of the game – close it to take the changes into the game
+3012	Character editor: characters 0–255 of %d – close it to take the changes into the game
+3013	Character editor: the characters of the map – close it to take the changes into the game
+3014	The HUD on the left or right uses the characters of the map, not the C64 letters.\n\nPaint it in the game editor (view "Screen with HUD"), or change its characters in the character editor.
+3015	PETSCII editor: the HUD is in rows %d–%d – close it to take the changes into the game
+3016	Sprite editor: sprites of the game …
+3017	Character editor: characters of the map …
+3018	PETSCII editor: HUD of the game …
+3019	Sprite editor (own files) …
+3020	Character editor (own files) …
+3021	PETSCII editor (own files) …
+3022	Sprite editor: sprites of the game (F6)
+3023	Character editor: characters of the map (F7)
+3024	PETSCII editor: HUD of the game (F8)
+3025	Edit the characters …
+3026	Paint in the sprite editor …
+3027	Paint in the PETSCII editor …
+3028	Show me
+3029	Tutorial
+3030	Tutorial closed – Help → Tutorial goes on where you stopped
+3031	Fold / unfold the tutorial
+3032	Close the tutorial (it goes on later from here)
+3033	Read, then go on with “Next”.
+3034	Done! Go on with “Next”.
+3035	Do it yourself – or let the program do it: “Show me”.
+3036	◀ Back
+3037	Next ▶
+3038	Finish
+3039	C64 JumpRun Maker makes complete top view games for the Commodore 64: a map, an action layer, sprites, enemies, story, HUD, sounds and music become a C64 program.
+3040	New here? The tutorial builds a small game with 6 rooms step by step and shows every function. You can stop it at any time and continue later (menu Help).
+3041	Start the tutorial
+3042	Read the help
+3043	Start right away
+3044	F1 opens the help at any time · the tutorial is in the Help menu
+3045	Welcome to C64 JumpRun Maker
+3046	Open the example game
+3047	Tutorial: make a game step by step …
+3048	Start the tutorial again from the beginning
+3049	Info: version, credits
+3050	Map character $%02X
+3051	Used in %d cells of the map.
+3052	All walls
+3053	Every cell with this character becomes a wall
+3054	All deadly
+3055	Every cell with this character costs a life
+3056	Remove walls and deadly cells there
+3057	%d cells changed
+3058	No sprites yet: load them (SpritePad, .c64sprites, raw) or paint them (F6). Without sprites the game uses circles.
+3059	Open … (.c64sprites, .spd, .bin)
+3060	Import from the title picture or an image …
+3061	Convert the title picture or an image …
+3062	Character editor help
+3063	C64 sprites (*.c64sprites)
+3064	Sprites (*.c64sprites, *.spd, *.bin, *.prg)
+3065	the title picture
+3066	Use the title picture
+3067	Character set (*.c64font)
+3068	Welcome to C64 JumpRun Maker 0.4! Press F1 for help.
+3069	The tutorial has done %d skipped steps for you
+3070	type (%d)
+3071	Pixels per frame of this enemy (¼ steps); the lowest value takes the speed of its type
+3072	Graphics mode: multicolor (characters with colour 8–15 show in four colours)
+3073	Graphics mode: hires
+3074	Multicolor 1 and 2 of the map ($D022, $D023):
+3075	First choose the graphics mode of the game. It stays fixed for this game (sprites can be hires or multicolour in both modes):
+3076	New here? The tutorial builds a small game with 6 rooms step by step and shows every function – in the mode chosen above. You can stop it at any time and continue later (menu Help).
+3077	Characters with 8 × 8 pixels in one colour each – sharp and detailed
+3078	Characters with 4 × 8 double-wide pixels in up to 4 colours (background, multicolour 1 and 2, character colour)
+3079	Which graphics mode should the new game use? It stays fixed for this game. Sprites can be hires or multicolour in both modes.
+3080	New hires game
+3081	New multicolor game
+3082	Open a game …
+3083	Tutorial from the beginning: hires game
+3084	Tutorial from the beginning: multicolor game
+3085	Hires map: the colours 8–15 became 0–7 (the game is multicolour).
+3086	Multicolour map: it shows as hires (the game is hires).
+3087	Click for the next sound (the library, then your own sounds ★)
+3088	Listen
+3089	Sound generator
+3090	Walk
+3091	Enemy death
+3092	Enemy walk
+3093	Random
+3094	Makes a new sound of the chosen kind by chance and plays it
+3095	Use
+3096	Keeps the sound in the game and gives it to the event below
+3097	for:
+3098	Click for the next event
+3099	Own sounds
+3100	Delete this sound (events with it get none)
+3101	%s is now the sound of: %s
+3102	No sound output found: 
+3103	Triangle
+3104	Saw
+3105	Pulse
+3106	Noise
+3107	frames
+3108	Player walks
+3109	Enemy walks
+3110	Sound off (M)
+3111	Sound on (M)
+3112	Cursor keys = joystick · Ctrl or Enter = fire · M = sound on/off · Space ends · Esc closes
+3113	Welcome to C64 JumpRun Maker %s! Press F1 for help.
+3114	Click a sprite, then a place below (or a place first, then a sprite). Right click empties a place.
+3115	No sprites yet: load them under “Sprites” or paint them (F6).
+3116	Now click a sprite above for this place
+3117	Click a character below (it takes its colour from the map); change the colour underneath.
+3118	Save the game
+3119	Import sprites from a file … (.c64sprites, .spd, .bin)
+3120	Sprite file (.c64sprites) …
+3121	Import a character set from a file … (.c64font, .bin, .64c)
+3122	Start again from a C64 character set …
+3123	Character set file (.c64font) …
+3124	Import a screen from a file … (.petmate)
+3125	Empty the screen
+3126	Petmate file (.petmate) …
+3127	New HUD position – an empty HUD (undo: Ctrl+Z)
+3128	%d blocks were made from the map
+3129	%d new blocks
+3130	%d × %d characters  ·  %d blocks  ·  zoom %d×
+3131	A character set has 2048 bytes (or 1024 for 128 characters), with or without load address.
+3132	Background ($D021) – pixel pair 00
+3133	Block %d
+3134	Block grid
+3135	Blocks on the block raster
+3136	CharPad project (*.ctm)
+3137	Character grid
+3138	Character grid (G)
+3139	Character sets (*.c64font, *.ctm, *.64c, *.bin, *.chr)
+3140	Click a cell: take its character (6)
+3141	Click puts the character into the block, right click empties a cell, Alt+click takes it.
+3142	Click to paste the copy; right button or Esc stops
+3143	Close the map editor
+3144	Colour 8–15 in the colour RAM: pairs of pixels in four colours. Off: a hires character in colour 0–7
+3145	Colour of the character (colour RAM) – pixel pair 11
+3146	Colour of this character (0–7, everywhere on the map):
+3147	Colour of this character (everywhere on the map):
+3148	Copy the pixels and the colour of the character
+3149	Cut
+3150	Drag a rectangle filled with the character (4)
+3151	Drag a rectangle; then copy, delete or make it a block (7)
+3152	Drag the map (also with the middle button or Space) (8)
+3153	Draw with the character; right button erases (1)
+3154	Empty character
+3155	Erase with the empty character (3)
+3156	Fill a connected area of equal characters (5)
+3157	From selection
+3158	Invert (multicolour: pens 0 ↔ 3 and 1 ↔ 2)
+3159	Map as picture (.png) …
+3160	Map editor
+3161	Map editor help
+3162	Map editor help (F1)
+3163	Mirror left ↔ right
+3164	Mirror top ↕ bottom
+3165	Multicolour 1 ($D022)
+3166	Multicolour 1 ($D022) – pixel pair 01
+3167	Multicolour 2 ($D023)
+3168	Multicolour 2 ($D023) – pixel pair 10
+3169	Multicolour character
+3170	New block
+3171	No blocks yet. Make one with “New block” or from a selection on the map (Ctrl+B).
+3172	Page %d/%d · $%03X–$%03X
+3173	Pen for the left button (right button: background):
+3174	Save the map as picture
+3175	Selection → new blocks
+3176	Shift the pixels (around the edge)
+3177	Size
+3178	Stamp the block (2)
+3179	The map editor takes .ctm projects and character sets
+3180	To the start of the map
+3181	Turn by 90° (hires characters only)
+3182	Zoom in (+)
+3183	Zoom out (−)
+3184	%d characters used
+3185	A room is %d × %d characters (the play field beside the HUD). The map is %d × %d characters; new rooms come at the right and at the bottom, removed ones go from there.
+3186	A room is %d × %d characters (the screen beside the HUD); the map has %d × %d characters. The map editor (F9) can add or remove rooms later.
+3187	Across
+3188	CharPad 5 (older CharPad 2.x) …
+3189	CharPad 9 (CharPad Pro / Free 2.8) …
+3190	Chosen when the game was made; it stays fixed, because the rooms of the map (%d × %d characters) depend on it.
+3191	Edit the map …
+3192	Export as CharPad %d
+3193	Exported as CharPad %d: %s
+3194	Graphics mode
+3195	Graphics mode and HUD position stay fixed for this game. Sprites can be hires or multicolour in both modes.
+3196	Import a CharPad project
+3197	Import a CharPad project (.ctm) …
+3198	Import a character set
+3199	Import a character set …
+3200	Make the game
+3201	Map editor: the map of the game (F9)
+3202	Map editor: the map of the game – go back to take the changes into the game
+3203	Map editor: the map of the game …
+3204	Mouse
+3205	Room with HUD
+3206	Rooms of the game
+3207	Show the room under the mouse
+3208	Size of the map in rooms
+3209	The character of empty cells: eraser, new rooms and padding
+3210	X %d  Y %d  ·  room %d,%d  ·  $%02X
+3211	map of the game
+3212	the room under the mouse
+3213	used %d×
+3214	Room overview (F4)
+3215	Open the automatic backup
+3216	Room overview …
+3217	Check the game …
+3218	Test from this room
+3219	Test without damage
+3220	Show walls and deadly cells in the test
+3221	Test the sound
+3222	Colour
+3223	Picked up it opens one locked door of its colour (it is used up). It is replaced by the character of extra energy.
+3224	A door that pushes the player back – unless he has a key of its colour. Enemies and shots cannot pass it.
+3225	Opens all gates with this number
+3226	Walking onto it opens all gates with its number – also in other rooms.
+3227	Switch
+3228	The switch that opens it
+3229	A wall until its switch is touched; then the door character.
+3230	After losing a life the player starts at the last save point he walked over.
+3231	List of the 5 best scores after a game
+3232	Shots
+3233	Click for the next pattern: at the player, a spread of three, a cross + or a cross ×
+3234	Boss: with half its hits left twice as fast and shoots more
+3235	No sound output found:
+3236	Sound test: three effects through %s – do you hear them?
+3237	Auto tiles
+3238	Paths, water and walls that put their own corners and edges: 16 characters from the base on (9)
+3239	A frame of the animation of character $%02X.
+3240	Frames: this character and the ones after it in the set (1 = no animation)
+3241	Frames per picture
+3242	How long each frame shows (50 = one second)
+3243	Frames $%02X–$%02X
+3244	Actions of the game
+3245	Choose the first of 16 characters in a row: character base + n has edges where its neighbours do not belong to the group (n = up 1 + right 2 + down 4 + left 8). Then paint with the auto-tile tool (9).
+3246	The character $%s as base
+3247	There are not 16 characters from this one on
+3248	$%s–$%s: none, up, right, up+right, down … (all four)
+3249	Template
+3250	Key
+3251	Locked door
+3252	Gate
+3253	Save point
+3254	Patrol left / right
+3255	Patrol up / down
+3256	At the player
+3257	Spread of three
+3258	Cross +
+3259	Cross ×
+3260	Keys
+3261	Recently opened
+3262	Automatic backup written (File → Open the automatic backup)
+3263	The automatic backup is open – save it to keep it
+3264	Check the game
+3265	No problems found: the game is ready.
+3266	%d problems, %d of them serious. Click a problem with a place to show it on the map.
+3267	Export anyway
+3268	Exports the game with the warnings (serious problems must be fixed first)
+3269	Rooms %d and %d swapped
+3270	Tune of the room
+3271	keep the tune
+3272	tune %d
+3273	The tune (sub-tune of the SID file) that starts when the player enters this room; “keep” leaves the tune that plays
+3274	Show on the map
+3275	Shows this room in the map view (also: double click)
+3276	Test from here
+3277	Starts the game test in this room (Shift+F5)
+3278	Remembers this room
+3279	Room %d,%d copied
+3280	Paste here
+3281	Puts the copied room over this one: characters, actions (without starts and goals), edges, tune
+3282	Room %d,%d pasted
+3283	Swap with …
+3284	Click a room …
+3285	Exchanges this room with the next room you click
+3286	Game test from a room
+3287	Cursor keys = joystick · Ctrl or Enter = fire · W = walls and deadly cells · M = sound · Esc closes
+3288	Test from room %d,%d – press fire on the title
+3289	Empty
+3290	Adventure
+3291	Action
+3292	Labyrinth
+3293	An empty map, no figures – everything from the beginning
+3294	Like Zelda: a village room, figures that walk and chase, a story figure, a key and a locked door
+3295	Like Gauntlet: many enemies that shoot in patterns, a boss, extra energy
+3296	Walls and gates: no shooting, patrolling guards, switches, keys and save points
+3297	There is no start 1: the game does not know where to begin.
+3298	No goal ends the game (a goal that leads to start 0): the game cannot be won.
+3299	Goal %d leads to start %d, which does not exist.
+3300	Start %d leads back to goal %d, which does not exist.
+3301	Room %d,%d cannot be reached (closed edges, no goal leads there).
+3302	The player has no sprites: a ready-made shape is used.
+3303	Enemy type %d has no sprites: a ready-made shape is used.
+3304	Story point %d can never be reached: story point %d is missing.
+3305	Story point %d has no dialog.
+3306	A door opens at story point %d, which does not exist.
+3307	A locked door (%s) has no key of its colour.
+3308	Gate %d has no switch.
+3309	Room %d,%d has %d enemies; only 6 appear.
+3310	Room %d,%d has %d actions; only %d work.
+3311	The game cannot be built: %s
+3312	The memory is almost full: %d bytes free.
+3313	High score list
+3314	Soft scrolling: the map moves with the player
+3315	Instead of changing the screen at the edge of a room, the map scrolls smoothly in all directions (HUD at the top or the bottom only)
+3316	Soft scrolling needs the HUD at the top or the bottom.
+3317	Soft scrolling
+3318	The map moves smoothly with the player instead of changing the screen at the edge of a room
+3319	All characters in one colour (faster)
+3320	The colour RAM does not have to move with the map: more time for enemies and music
+3321	Room %d,%d has %d enemies; with soft scrolling more than 3 can slow the game down.
+3400	Platform
+3401	Ladder
+3402	Air
+3403	Nothing (background)
+3404	Wall / floor
+3405	Platform (open from below)
+3406	Player jumps
+3407	Player lands
+3408	Running
+3409	Jumping
+3410	Falling
+3411	Ducking
+3412	Crawling
+3413	Climbing
+3414	Ducking, shooting
+3415	Aiming up
+3416	Aiming up / side
+3417	Aiming to the side
+3418	Aiming down / side
+3419	Aiming down
+3420	Running, aiming up / side
+3421	Running, aiming to the side
+3422	Running, aiming down / side
+3423	Upper body: climbing
+3424	Upper body: standing
+3425	Upper body: running
+3426	Upper body: in the air
+3427	Losing a life
+3428	does nothing
+3429	costs energy
+3430	costs a life
+3431	at the last save point or start
+3432	where he entered the room
+3433	legs
+3434	one sprite
+3435	upper body
+3436	Upper body
+3437	Draw him looking to the right: the pictures for the left side are mirrored in the game. Empty poses take the nearest one.
+3438	Two sprites: legs and upper body are separate, so he can run and aim at the same time.
+3439	1 sprite high
+3440	2 sprites high
+3441	Lines the upper sprite lies above the legs (21: directly on top, less: they overlap)
+3442	Standing, as in the game
+3443	%d characters
+3444	Controls (joystick port 2):
+3445	Up jumps, fire shoots
+3446	Fire jumps (no shots)
+3447	Jump height
+3448	Holding jumps this high, a tap jumps lower
+3449	Pixels per frame
+3450	Gravity
+3451	How fast he falls: 48 is normal, less floats, more is heavy. The jump height stays.
+3452	Pixels per picture
+3453	The next picture of running and crawling comes after so many pixels
+3454	Frames per shot
+3455	Holding fire shoots again after so many frames (50 = 1 second)
+3456	A fall from high up:
+3457	From
+3458	Counted from the highest point
+3459	Energy lost
+3460	Every character deeper costs an eighth of the full energy more
+3461	After losing a life he starts again:
+3462	His body in pixels (what touches walls and enemies):
+3463	He needs so much room above the ground (8 pixels = 1 character)
+3464	Ducked
+3465	Up to 16 he fits through a passage of 2 characters
+3466	Of the body, not of the sprite
+3467	Characters: walls, ladders …
+3468	Player: controls and movement
+3469	Choose a character (or click a cell with tool 1), then say what it is. It counts for the whole map.
+3470	Also characters not on the map
+3471	Character $%02X, in %d cells:
+3472	Solid for this cell only, whatever its character is. Drag to paint many cells. Usually a character gets the property (above).
+3473	This cell carries from above and is open from below.
+3474	This cell is a ladder.
+3475	Nothing for this cell only: a secret passage through a wall, for example.
+3476	A wall until the player walks against it with a key of its colour. Then all cells of this colour in the room open.
+3477	Touching it opens all gates with its number – also in other rooms.
+3478	After losing a life the player starts at the last save point he touched.
+3479	Touching this start again leads back to this goal (0: nowhere)
+3480	Show walls, platforms and ladders
+3481	Cursor keys = joystick · Ctrl or Enter = fire · W shows walls and ladders · Esc closes
+3482	C64 JumpRun Maker makes complete jump and run games for the Commodore 64: rooms with platforms and ladders, a figure that runs, jumps, climbs, crawls and shoots, enemies, story, HUD, sounds and music become a C64 program.
+3483	New here? Open the ready-made level: four rooms and a figure with all its pictures. Press F5 to play it, then change whatever you like.
+3484	Open the ready-made level
+3485	F1 opens the help at any time · F5 plays the game
+3486	Platforms
+3487	A small figure (1 sprite), fire jumps: rooms with platforms, ladders and a guard
+3488	A tall figure (2 sprites) that shoots in all directions: guards and drones, high scores
+3489	A tall figure without a gun: somebody to talk to, a key and a locked door
+3490	Start %d lies in a wall or a deadly cell.
+3491	Nothing on the map carries the player: give a character the property wall or platform.
+3492	not a C64 JumpRun Maker project (.c64jump)
+3500	Height standing
+3501	Height ducked
+3502	Body width
+3503	Standing still

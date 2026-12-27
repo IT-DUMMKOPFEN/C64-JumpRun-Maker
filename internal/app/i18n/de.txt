@@ -1,0 +1,1150 @@
+# Deutsch – Übersetzung der Texte aus en.txt (gleiche Nummern).
+1	   ·   klicken oder ziehen setzt den Rahmen, Pfeiltasten verschieben ihn
+2	   ·   die erste Zelle anklicken; die Zellen werden zeilenweise gelesen
+3	   ·   Vergleich mit dem ROM
+22	 ist ein
+31	 nach oben verschoben
+32	 nach PETSCII
+35	 · Animationsbereich %d–%d
+53	! F1 öffnet die Hilfe.
+54	“ gibt es schon. Noch einmal auf Speichern klicken, um sie zu ersetzen.
+64	%d Zeichen ausgewählt
+65	%d Zeichen: $%02X – $%02X
+68	%d verschiedene Zeichen · %d im Satz (von 256) · Karte 40 × 25
+70	%d neu
+73	%d überschrieben
+81	%d Sprites nebeneinander, %d untereinander
+98	(keine passenden Dateien)
+109	.art (Art Studio) …
+112	.kla (Koala) …
+113	0  Durchsichtig (Hintergrund)
+116	1× und 2× (Expand X/Y)
+125	4 Farben
+128	4 × 8 doppelt breite Pixel in vier Farben (die Bits bleiben, wie auf dem C64) – C schaltet um
+130	5 Farben
+135	8 × 8 Pixel in der Zeichenfarbe
+148	ACME-Assembler-Quelltext (*.asm)
+152	ACME-Quelltext (*.asm)
+153	ACME-Quelltext (.asm) …
+161	Hinzufügen
+167	Bild anpassen
+168	Anpassungen
+169	Advanced Art Studio
+170	Danach
+175	Alle
+178	Alle 256 Zeichen nacheinander, 40 pro Zeile, als Bild 320 × 200
+179	Alle 256 Zeichen nacheinander, 40 pro Zeile, als C64-Bitmap (Hires: Art Studio, Multicolor: Koala)
+181	Alle Dateien
+184	Auch als Animation in die folgenden Sprites
+185	Auch invertierte Zeichen
+191	Ein leerer Zeichensatz
+193	Winkel
+195	Animation
+197	Animation: Sprites %d–%d, %d° pro Schritt – Leertaste spielt sie ab
+199	Beliebiger Winkel, im oder gegen den Uhrzeigersinn, auch als Animation (Umschalt+R)
+200	Anhängen
+205	Anordnung
+206	Anordnung der Zeichen (auch im Menü Zeichen)
+207	Art Studio hires
+208	Art Studio hires (*.art)
+219	Auto
+229	Automatischer Kontrast
+230	Automatischer Kontrast: jeden Farbkanal strecken
+236	Zurück zum ROM-Zeichen
+237	Zurück zum Zeichen des C64-ROMs
+242	Hintergrund
+244	Hintergrund ($D021)
+246	Hintergrund (durchsichtig)
+261	Vorher
+280	Blockstift 2×2
+281	Blöcke
+282	Blöcke & Schattierungen
+283	Blau
+287	Rahmen
+288	Rahmen ($D020)
+292	Helligkeit
+293	Pinsel
+304	C64 DPAINTER
+310	C64-ROM
+318	C64-Schrift Kleinbuchstaben
+319	C64-Schrift Großbuchstaben
+321	C64-Bild
+322	C64-Programm (*.prg)
+323	C64-Programm (.prg)
+324	C64-Programm (.prg) …
+328	C: umschalten (die Bits bleiben, wie auf dem C64)
+333	Abbrechen
+334	Die Datei lässt sich nicht öffnen:\n
+336	Bild kann nicht gelesen werden: %v
+340	Das Bild lässt sich nicht lesen:\n
+355	Zellen
+358	Zellen → Zeichen
+362	Nur die Zeichen ändern, ihre Farben behalten (3)
+363	Nur die Farbe der Zeichen ändern (2)
+365	Änderungen
+367	Zeichen
+368	Zeichen
+369	Zeichen $%02X   ·   %s   ·   %s
+370	Zeichenfarbe
+371	Zeichenfarbe (0–7)
+374	Nur Zeichen
+375	Zeichensatz
+376	Zeichensatz aus %s: %d Zeichen – Datei „Bild exportieren“ speichert auch die Karte
+377	Zeichensätze (*.c64font, *.bin, *.64c)
+379	Zeichen
+380	Die Zeichen 128–255 werden die invertierten Zeichen 0–127
+381	Zeichen, die sich in höchstens so vielen Pixeln unterscheiden, werden eins
+388	Automatisch wählen
+389	Ordner wählen
+391	Palette wählen (%d Paletten)
+394	Den Arbeitsordner wählen
+395	Wählen …
+404	Löschen
+405	Leeren:
+411	Löschen, Invertieren, Spiegeln, Kopieren und Einfügen wirken auf alle ausgewählten Zeichen.
+412	Eine Zelle anklicken und tippen (6)
+413	Einen Platz anklicken, um sein Sprite zu wählen.
+415	Klicken und tippen – Enter oder Esc beendet
+420	Klicken, um diesen Abschnitt einzuklappen
+421	Klicken, um diesen Abschnitt zu zeigen
+422	Klicken, dann das Sprite für diesen Platz in der Liste oben anklicken
+429	Klicks rasten am Sprite-Raster (24×21) ein
+431	Schließen
+432	PETSCII-Editor schließen
+434	Schrift-Editor schließen
+435	Sprite-Editor schließen
+440	Spalte %2d  Zeile %2d   $%02X  %s
+441	Farbe
+445	Farbe 1: 
+457	Farbabgleich
+462	Einfärben
+463	Farben
+466	Spalten
+468	Mit dem C64-ROM vergleichen
+469	Mit dem C64-ROM vergleichen (B, Hires)
+470	Computer /
+474	Kontrast
+475	Umwandeln
+478	Umwandeln in
+479	In PETSCII umwandeln
+480	Umgewandelt
+481	Umgewandelt:
+485	Kopieren
+490	Sprite kopieren
+513	Aktuell: 
+514	Kurve
+516	Kurven, Diagonalen & Symbole
+528	Dunkel
+532	Grad
+535	Löschen
+536	Löschen:
+537	Löschen (Entf)
+547	Schreibtisch
+557	Richtung
+569	Dokumente
+583	Downloads
+584	Ein Rechteck ziehen, um es als Pinsel zu kopieren, dann klicken zum Stempeln (5)
+586	Ein Rechteck ziehen; die Auswahl ziehen kopiert sie, Entf löscht, I invertiert, X / Y spiegeln (7)
+599	In die Auswahl ziehen, um eine Kopie woanders abzulegen.
+613	Zeichnen
+615	Das Zeichen in der Farbe zeichnen (1)
+616	Drazpaint
+617	Pinsel ablegen (Esc)
+619	Den Pinsel ablegen
+621	Duplizieren
+627	Bearbeiten
+628	Mehrere Sprites als ein großes Bild bearbeiten.
+629	Die Gruppe in der Mitte bearbeiten
+630	Die Sprite-Gruppe bearbeiten
+638	Radieren: Leerzeichen (4)
+639	Radierer
+646	Jede 8 × 8-Zelle bekommt das Zeichen und die Farbe, die am besten passen.
+653	Jedes Pixelpaar bekommt die nächste der vier Farben: Hintergrund, Multicolor 1 und 2 und die Zeichenfarbe (0–7).
+654	Jedes Pixel, das nicht die Hintergrundfarbe hat, wird ein gesetztes Pixel. Ein Multicolor-Bild wird mit seinen doppelt breiten Pixeln gelesen.
+660	Erweitern
+661	Breite verdoppeln (Expand X)
+662	Höhe verdoppeln (Expand Y)
+665	Exportieren
+666	.asm exportieren …
+667	.prg exportieren …
+669	Export ASM + PRG speichert
+670	ASM + PRG exportieren …
+672	PETSCII exportieren
+684	Zeichensatz exportieren
+686	Export fehlgeschlagen:\n
+688	Karte exportieren (.asm, PRG) …
+689	Bild exportieren
+690	Bild als Zeichen exportieren (Programm .asm, Daten, PRG)
+694	Sprites exportieren
+695	Die Zeichen als Bild exportieren
+696	Exportiert: %s (%d Bytes)
+697	Exportiert: %s (320 × 200, 40 Zeichen pro Zeile)
+705	Weniger Zeichen lassen Platz für Textzeichen – ähnliche Zeichen werden zusammengelegt
+706	Datei
+708	Dateiname
+709	Datei nicht gefunden:
+710	Füllen
+712	Die Plätze mit dem aktuellen Sprite und den folgenden füllen
+713	Gefüllte Box
+722	Automatisch finden
+723	Farben finden
+726	Erste Zelle
+727	Zuerst „Bild → Zeichen“ benutzen, um eine Karte zu machen
+735	Spiegeln links ↔ rechts
+736	Spiegeln links ↔ rechts (X)
+737	Spiegeln oben ↕ unten
+738	Spiegeln oben ↕ unten (Y)
+747	Ordner:
+748	Schrift
+749	Schrift-Editor
+760	Bild %d
+763	Frei
+764	Frei für den privaten Gebrauch.
+771	Ab Sprite
+772	Ab Sprite %d
+774	Gamma
+775	Abstand X / Y
+787	Grün
+794	Gitter
+795	Raster (G)
+800	HALLO C64 DPAINTER 1234
+806	Hilfe
+807	Hilfe (F1)
+809	Hilfe – 
+815	Hires
+816	Hires 24×21
+825	Home
+834	Farbton
+836	IT-Dummköpfen
+841	Bild für PETSCII
+842	Bild mit Zeichen
+843	Bild mit Sprites
+844	Bilder (*.png, *.bmp, *.jpg, *.gif)
+845	Importieren
+848	Zeichen importieren
+849	Zeichen importieren …
+853	Sprites importieren
+854	%d Zeichen aus %s importiert
+855	%d Sprites aus %s importiert
+865	Interpretationen der 16 C64-Farben (Quelle: c64gfx.com/palettes).
+866	Invertierte Hälfte (128–255 = invertierte 0–127)
+867	Invertierte Hälfte (128–255)
+868	Invertieren
+869	Invertieren (F)
+870	Invertieren (I)
+871	Das Zeichen invertieren
+872	Das Zeichen invertieren (F)
+876	Farben behalten
+877	Aktuelle behalten
+879	Die Farben des Zeichensatzes behalten
+881	Taste
+882	Tastenkürzel
+883	Koala Painter (*.kla)
+889	Sprache
+910	Links
+916	Länge
+917	Buchstaben, Ziffern & Zeichen
+918	Hell
+923	Linie
+926	Linien
+927	Linien & Rahmen
+932	Ein Bild laden (320×200) …
+933	Ein Bild laden …
+936	Bild laden …
+944	Kleinbuchstaben
+945	Satz mit Kleinbuchstaben
+947	MC%d %s
+955	Animation erstellen
+956	Karte:
+960	Höchstzahl Zeichen
+965	Spiegeln:
+966	Links/rechts spiegeln (M)
+967	Beim Malen links/rechts spiegeln
+968	Spiegeln ↔ (X)
+969	Spiegeln ↕ (Y)
+975	Modus
+978	Mehr Zeichen als erlaubt (%d > %d): ähnliche Zeichen wurden zusammengelegt.
+980	Häufigste Farbe
+981	Mausrad: mehr Sprites
+986	Nach links
+987	Nach rechts
+991	Schieben →
+993	Multicolor
+994	Multicolor 1
+996	Multicolor 1 und 2 (gemeinsam)
+997	Multicolor 1, 2 und die Zeichenfarbe (0–7) werden die häufigsten Farben
+998	Multicolor 12×21
+999	Multicolor 2
+1012	Name
+1016	Nachbarn
+1020	Neu
+1021	Neu (leerer Bildschirm)
+1022	Neuer Zeichensatz
+1033	Neue Sprite-Bank
+1034	Neu …
+1035	Nächstes Zeichen rechts (+1) und darunter (+16) im Raster
+1036	Nächste Farbe
+1039	Nächstes Sprite
+1046	Keine Buchstaben
+1047	Kein Platz: das ist Sprite 63, das letzte.
+1059	Nummer
+1062	Aus
+1068	An
+1071	Eine ganze Drehung
+1073	Nur %d von %d passen (höchstens %d Sprites)
+1077	Öffnen
+1078	PETSCII öffnen (Petmate-Datei)
+1079	Zeichensatz öffnen
+1084	Sprites öffnen
+1086	Öffnen … (.c64font, .bin, .64c)
+1088	Öffnen … (.petmate)
+1090	Geöffnet:
+1095	Original
+1106	Überlagerung
+1107	Überlagerungs-Sprite
+1108	Überlagerungs-Sprite (O)
+1110	PETSCII-Editor
+1111	Hilfe zum PETSCII-Editor
+1112	PETSCII-Editor …
+1120	PNG-Bild (*.png)
+1122	PNG mit allen 256 Zeichen …
+1123	PNG-Bogen mit allen Sprites …
+1124	PNG mit Rahmen (384 × 272) …
+1125	PNG …
+1129	Bild ↑/↓ blättert · Rücktaste = zurück · Esc schließt
+1140	Mit Viertelblöcken malen: jede Zelle hat 2 × 2 Blöcke, das passende Zeichen wird gewählt; rechte Taste radiert (8)
+1148	Einfügen
+1149	Sprite einfügen
+1161	Stift
+1162	Stift: links: gewählte Farbe (0–3), rechts: Hintergrund, Umschalt: gerade Linie
+1171	Petmate-Datei (*.petmate)
+1175	Bild
+1178	Bild für den Zeichensatz (320 × 200)
+1179	Bild aus Zeichen (.asm, Daten, .prg) …
+1180	Bild der Zeichen: Art Studio / Koala …
+1181	Bild der Zeichen: PNG (320 × 200) …
+1182	Bild zu Zeichensatz + Karte
+1183	Bild → Zeichen
+1184	Bild → Zeichen + Karte …
+1185	Bild → Zeichen …
+1186	Bilder
+1187	Bilder und Daten werden in diesem Ordner gespeichert. Die Dialoge zum Speichern und Öffnen beginnen hier, und F2 speichert hier ein nummeriertes PNG-Bild.
+1188	Ping-Pong
+1196	Platz %d: ein Sprite in der Liste oben anklicken.
+1197	Plätze
+1199	Abspielen
+1201	Die Animation abspielen
+1202	Die Animation abspielen (Leertaste)
+1205	Position und Raster
+1209	Vorschau
+1210	Vorherige Farbe
+1213	Vorheriges Sprite
+1218	Lila
+1222	Q / E: vorherige / nächste
+1223	Viertel
+1229	Roher Zeichensatz (*.bin)
+1230	Roher Zeichensatz (.bin, 2048 Bytes) …
+1231	Rohdaten (.bin, 64 Bytes pro Sprite) …
+1235	Rohe Sprite-Daten (*.bin)
+1240	Rechteck
+1242	Rot
+1243	Wiederholen
+1244	Wiederholen (Strg+Y)
+1247	Referenz-ROM
+1253	Entfernen
+1268	Zurücksetzen
+1269	Anpassungen zurücksetzen
+1273	Ergebnis
+1277	Rechts
+1278	Rechts +64, darunter +128 (klassische 2×2-Schriften)
+1282	Drehen
+1283	Um 90° drehen
+1285	90° drehen (im Uhrzeigersinn)
+1286	Um 90° im Uhrzeigersinn drehen (T, quadratische Hires-Kacheln)
+1288	Sprite drehen
+1289	Drehen …
+1290	Drehen … (beliebiger Winkel, auch als Animation)
+1291	Drehen … (beliebiger Winkel, auch als Animation) – Umschalt+R
+1301	Zeilen
+1304	Sättigung
+1305	Speichern
+1307	PETSCII speichern (Petmate-Datei)
+1308	Speichern unter
+1310	Speichern unter …
+1313	Zeichensatz speichern
+1318	Sprites speichern
+1321	Speichern …
+1322	Speichern … (.petmate)
+1323	Gespeichert:
+1325	%s.asm, %s und %s.prg gespeichert (%d Zeichen)
+1328	Gespeichert:
+1329	Gespeichert: %s (%d Byte)
+1331	Speichern fehlgeschlagen:\n
+1340	Auswahl
+1342	Alles auswählen
+1343	Alles auswählen (Strg+A)
+1344	Alle Zeichen auswählen
+1347	Ein Zeichen auswählen
+1348	Auswahlwerkzeug
+1349	Auswahl
+1365	Nach unten schieben
+1366	Nach links schieben
+1367	Nach rechts schieben
+1368	Bildschirm nach unten schieben
+1369	Bildschirm nach links schieben
+1370	Bildschirm nach rechts schieben
+1371	Bildschirm nach oben schieben
+1372	Nach oben schieben
+1373	Schieben ←
+1374	Schieben ↑
+1375	Schieben →
+1376	Schieben ↓
+1389	Zeigen
+1407	Ähnlich
+1425	Nach Form sortiert (Petmate)
+1426	Quelle:
+1433	Tempo
+1434	Teilen
+1437	Sprite
+1438	Sprite
+1439	Sprite %d
+1441	Sprite %d von %d   ·   %s   ·   Zoom %d×
+1442	Sprite %d um %d° gedreht %s
+1444	Sprite-Farbe
+1445	Sprite-Editor
+1446	Hilfe zum Sprite-Editor
+1448	Sprite-Format
+1450	Sprite-Gruppe
+1451	Sprite-Gruppe 2 × 2 ab dem aktuellen Sprite
+1454	Sprites  %d / %d
+1455	Sprites %d … der Reihe nach
+1462	Standard-PETSCII
+1464	Stern
+1471	Beginnen mit:
+1478	Schritt 1 (Sprite %d)
+1479	Schritte
+1482	Stopp
+1511	Ziel
+1516	Testtext
+1517	Text
+1522	Die C64-Schrift, Klein- / Großbuchstaben
+1523	Die C64-Schrift, Großbuchstaben / Grafik
+1525	Das PETSCII-Bild wurde geändert.\n\nZuerst speichern?
+1530	Der Zeichensatz wurde geändert.\n\nZuerst speichern?
+1543	Die Palette ändert nur die Darstellung und den PNG-Export – KLA/PRG bleiben gleich.
+1545	Das Bild aus Zeichen: Programm .asm, Daten .asm und PRG
+1557	Die Sprites wurden geändert.\n\nZuerst speichern?
+1570	Kachel
+1575	Kachelgröße
+1579	Tipp: weniger Kontrast, weniger Sättigung oder weniger Details brauchen weniger Zeichen.
+1581	Zum Zeichen
+1583	Bis Sprite
+1584	Hell / Dunkel umschalten
+1585	Werkzeuge
+1591	Durchsichtig
+1598	Um 180° drehen
+1599	Ein Bild 320 × 200 in einen Zeichensatz plus eine Karte 40 × 25 verwandeln (gleiche Zeichen nur einmal)
+1600	Dreht das aktuelle Sprite. Pixel, die
+1603	Art
+1604	Rückgängig
+1605	Rückgängig (Strg+Z)
+1610	Unbenannt
+1612	Großbuchstaben
+1613	Satz mit Großbuchstaben
+1617	Benutzen als
+1618	Als Pinsel
+1620	Als Zeichensatz benutzen
+1626	Das Multicolor-Bild benutzen
+1634	Ansicht
+1635	W A S D: in den Zeichen bewegen
+1637	Warnung: das Bild braucht %d Zeichen – ein Zeichensatz hat nur 256. Ähnliche Zeichen wurden zusammengelegt.
+1641	Willkommen bei
+1659	Arbeitsordner
+1661	Arbeitsordner:
+1662	Schreibt die Sprites %d–%d (%d° … %d°)
+1663	X %2d  Y %2d   Sprite-Pixel %d, %d   %s
+1672	Vergrößern
+1674	Verkleinern
+1687	Color-RAM
+1690	Spalte %d, Zeile %d
+1712	eine gefüllte Box ziehen
+1713	eine Linie ziehen
+1714	ein Rechteck ziehen
+1715	ziehen: auswählen
+1718	eine Fläche füllen
+1736	Hires 24 × 21
+1739	linke Taste: Farbe, rechte Taste: durchsichtig, Umschalt: gerade Linie
+1741	links: setzen (auf einem gesetzten Pixel: löschen), rechts: löschen, Umschalt: gerade Linie
+1744	Kleinbuchstaben
+1750	Multicolor 12 × 21
+1751	name.asm · name_data.asm · name.prg
+1757	nichts überschrieben
+1774	entfernt (ROM-Vergleich)
+1791	die 24 × 21-Fläche verlassen, werden abgeschnitten.
+1792	die C64-Schrift (Kleinbuchstaben)
+1793	die C64-Schrift (Großbuchstaben)
+1797	das Multicolor-Bild
+1803	Großbuchstaben
+1812	• Farbkarte: 1000 Bytes für $D800
+1813	• Farben: $D021
+1814	• Farben: $D021, $D022, $D023
+1815	• Schrift: %d Zeichen, %d Bytes (%s)
+1816	• Karte: 40 × 25 Bildschirmcodes, 1000 Bytes
+1817	← Zurück
+1818	← Schieben
+1819	↑ Hoch
+1823	↺  Gegen den Uhrzeigersinn
+1824	↻  Im Uhrzeigersinn
+2000	Schwarz
+2001	Weiß
+2002	Cyan
+2003	Gelb
+2004	Orange
+2005	Braun
+2006	Hellrot
+2007	Dunkelgrau
+2008	Grau
+2009	Hellgrün
+2010	Hellblau
+2011	Hellgrau
+2012	Hires frei
+2018	Behalten
+2041	Wasser
+2070	leer
+# FlipperJ (1.2)
+2075	Vorbereiten
+2143	Öffnen …
+2184	ACME-Quelltext (.asm)
+2196	.prg …
+2237	Laden …
+# Intro generator
+2412	Beenden
+2418	Multicolor
+2428	Oben
+2450	Musik
+2452	Stück
+2479	SID-Musik (*.sid)
+2511	Abstand
+2542	Steht
+2589	Block
+2608	Cursortasten = Joystick in Port 2 · Leertaste beendet den Betrachter · Esc schließt
+2619	Karte
+2627	Ansicht verschieben
+2634	Pipette
+2657	Der Betrachter wurde beendet (Leertaste) – am C64 folgt ein Reset
+2660	Betrachter (wie am C64)
+2665	keine CharPad-Datei (CTM)
+2666	die Datei ist kürzer, als ihr Kopf angibt
+2667	Bitmap-Projekte werden nicht unterstützt, nur Zeichenmodi
+2669	Extended-Color-Projekt: wird als Hires gezeigt und gespeichert
+2670	Blöcke ohne Größe
+2671	die Karte hat keine Größe
+2697	Zeichen
+2698	HG
+2726	fest
+2727	tödlich
+2729	Ziel
+2733	Hinzufügen …
+2740	Cursortasten = Joystick · Strg oder Enter = Feuer (springen) · Leertaste beendet · Esc schließt
+2743	Tödlich
+2745	Ziel
+2750	Hoch
+2751	Runter
+2803	Betrachter
+2818	%d Story-Punkte haben einen Dialog
+2819	%d × %d Zeichen · %d × %d Abschnitte zu %d × %d · Zoom %d×
+2820	Eine Mauer, bis dieser Story-Punkt erreicht ist
+2821	Sprites hinzufügen …
+2822	Nach dem Einsammeln (oder Öffnen) zeigt die Zelle dieses Zeichen in dieser Farbe:
+2823	Zurück zu Ziel
+2824	Verhalten:
+2825	Blip
+2826	Rahmen und Hintergrund:
+2827	Unten (40 × 5)
+2828	Verfolgt den Spieler
+2829	Glocke
+2830	Klick auf ein Sprite, dann auf einen Platz einer Figur unten.
+2831	Klick ins HUD setzt das Feld, Rechtsklick entfernt es. Das Spiel füllt es.
+2832	Klick malt die Aktion, Rechtsklick löscht; Strg+Mausrad zoomt
+2834	Schaden
+2835	Tod
+2836	Tür
+2837	Tür geht auf
+2838	Links runter
+2839	Rechts runter
+2840	G-Schuss
+2841	Gegner
+2842	Gegner 1
+2843	Gegner 2
+2844	Gegner 3
+2845	Gegner 4
+2846	Gegner 5
+2847	Gegner besiegt
+2848	Gegner getroffen
+2849	Gegner-Schuss
+2850	Gegnertyp
+2851	Energie
+2852	Energie-Balken
+2853	Aktionen löschen (3)
+2854	Explosion
+2855	ACME-Quelltext exportieren (.asm) …
+2856	Spiel exportieren (.prg) …
+2857	Extra-Energie
+2858	Extra-Leben
+2859	Fanfare
+2860	Flieht vor dem Spieler
+2862	Game Over
+2863	Gibt ein Leben und verschwindet.
+2864	Gibt Energie und verschwindet (das Ersatz-Zeichen: rechts, „Pickups und Türen“).
+2865	HUD: Zeichen malen oder Felder setzen; das Spielfeld zeigt einen Abschnitt der Karte
+2866	Treffer nötig
+2867	Laser
+2868	Führt zu Start
+2869	Links (10 × 25)
+2870	Linke Richtungen: die rechten spiegeln
+2871	Leben
+2872	Leben (Herzen)
+2873	Leben (Zahl)
+2874	Karte laden (CharPad .ctm) …
+2875	Sprites laden …
+2876	Karte %d × %d, %d Zeichen
+2877	Karte und Aktionen
+2878	Karte und Aktionen (F2)
+2879	Ansicht verschieben (auch mittlere Taste oder Leertaste) (5)
+2880	Multicolor 1 und 2:
+2881	Musik (SID)
+2882	Neues Spiel
+2883	Nächste Dialogseite
+2884	Nächster Abschnitt
+2886	Nummer des Ziels
+2887	Offene Tür
+2888	Offen ab Story
+2889	Spiel öffnen …
+2890	HUD-Zeichen malen (rechte Taste: aufnehmen)
+2891	Einsammeln
+2892	Spielfeld: Abschnitt %d,%d (links wählen)
+2893	Spieler
+2894	Spieler getroffen
+2895	Spieler verliert ein Leben
+2896	Punkte
+2897	Power-up
+2898	Alle Aktionen entfernen
+2899	Aktion entfernen
+2900	Rechts (10 × 25)
+2901	Punkte
+2902	Bildschirm mit HUD
+2903	Bildschirm mit HUD (F3)
+2904	Zelle auswählen und ihre Aktion ändern (1)
+2905	Die links gewählte Aktion malen (2)
+2906	Ränder von Abschnitten schließen oder öffnen: nahe am Rand klicken (4)
+2907	Das links gewählte Feld setzen (rechte Taste entfernt)
+2908	Schießt auf den Spieler
+2909	Schuss
+2910	Kleiner Treffer
+2911	Sprites pro Richtung (3 Bilder: 1 2 3 2). Leer: von einer anderen Richtung.
+2912	Stillstand
+2913	Start
+2914	Bei Start 1 beginnt das Spiel
+2915	Story (Dialog)
+2916	Story-Punkt
+2917	Spiel testen
+2918	Spiel testen (F5)
+2919	Spiel im C64 testen (F5)
+2920	Der Dialog dieses Story-Punkts. Lange Texte werden in Seiten zu 5 Zeilen geteilt (Feuer zeigt die nächste); „//“ beginnt eine neue Seite.
+2921	Der Spieler kommt nicht darüber. Ziehen malt viele Zellen.
+2922	Der Start, zu dem der Spieler kommt (0: das Spiel ist gewonnen)
+2923	Dumpf
+2924	Titel
+2925	Titelbild
+2926	Oben (40 × 5)
+2927	Oben / unten: die C64-Buchstaben und Grafikzeichen. Links / rechts: die Zeichen der Karte (Ziffern, Balken und Herz kommen dazu).
+2928	Berühren kostet ein Leben.
+2929	Die Figur berühren wirkt wie dieser Story-Punkt (und zeigt seinen Dialog)
+2930	Links hoch
+2931	Rechts hoch
+2932	Bis zu 4 Sprites, in einer Schleife gespielt:
+2933	Laufen und warten
+2934	Läuft per Zufall
+2935	Wer diesen Start wieder betritt, kommt zu diesem Ziel zurück (0: nirgends)
+2936	Mauer
+2937	Welcher der 5 Gegnertypen (Sprites, Tempo, Treffer)
+2938	Wusch
+2939	Ohne Bild zeigt das Spiel einen Text-Bildschirm.
+2940	Gewonnen
+2941	Wirkt erst nach dem Story-Punkt davor
+2942	keiner
+2943	Aktionen
+2944	Neue Aktionen
+2945	Ausgewählte Zelle
+2946	HUD-Position
+2947	Felder
+2948	Gezeigter Abschnitt
+2949	Spiel
+2950	Sprites
+2951	Spieler, Gegner, Schüsse
+2952	Story und Dialoge
+2953	Pickups und Türen
+2954	Sounds
+2955	Bilder und Musik
+2956	Testen und Export
+2957	Ändern …
+2958	Song 0: der Start-Song der Melodie.
+2959	Klick für den nächsten Sound der Bibliothek
+2960	Klick: das gewählte Sprite · Rechtsklick: leer
+2961	Höchstens 6 Gegner pro Abschnitt
+2962	Eine neue HUD-Position beginnt mit einem leeren HUD. Weiter?
+2963	Das Spiel lässt sich nicht bauen:
+2964	%d Bytes · %d Zeichen · %d Sprites · %d Abschnitte
+2965	Spieltest (wie am C64)
+2966	Cursortasten = Joystick · Strg oder Enter = Feuer (halten: zielen und schießen) · Esc schließt
+2967	Spiel exportieren
+2968	Spiel öffnen
+2969	Spiel speichern
+2970	Karte laden
+2971	Karte geladen: %s (%d × %d)
+2972	Sprites laden
+2973	%d Sprites geladen aus %s
+2974	Zieh eine .c64jump- oder Sprite-Datei hierher
+2975	Bild laden
+2976	Bild geladen: 
+2977	Musik laden
+2978	Musik geladen: 
+2979	Das Spiel wurde geändert.\n\nErst speichern?
+2980	 (zurück zu Ziel %d)
+2981	 → Start %d
+2982	 (Spiel gewonnen)
+2983	 (offen ab Story-Punkt %d)
+2984	X %d  Y %d  ·  Abschnitt %d/%d
+2985	Nichts
+2987	das Spiel braucht einen Start: setze einen Start (Nummer 1) auf die Karte
+2988	Speicher
+2989	Zeichensätze
+2990	Räume
+2991	Dialoge
+2992	Engine
+2993	Frei: %d Bytes (%d %%)
+2994	%d Räume, im Schnitt %d Bytes. Die größten:
+2995	Raum %d,%d
+2996	Platz für etwa %d weitere Räume dieser Größe.
+2997	die Musik ($%04X–$%04X) überschneidet sich mit dem Spiel ($%04X–$%04X)
+2998	das Spiel ist zu groß: es braucht Speicher bis $%04X, Platz ist bis $%04X
+2999	C64 JumpRun Maker
+3000	Zeichen-Editor
+3001	Sprites des Spiels
+3002	Zeichen der Karte
+3003	HUD des Spiels
+3004	Zurück zum Game Editor
+3005	Änderungen ins Spiel übernommen (rückgängig: Strg+Z)
+3006	Zurück zum Game Editor (keine Änderungen)
+3007	Durch die Daten des Spiels ersetzen?
+3008	Der Sprite-Editor hat ungesicherte Sprites.
+3009	Der Zeichen-Editor hat einen ungesicherten Zeichensatz.
+3010	Der PETSCII-Editor hat ein ungesichertes Bild.
+3011	Sprite-Editor: die Sprites des Spiels – beim Schließen werden die Änderungen ins Spiel übernommen
+3012	Zeichen-Editor: Zeichen 0–255 von %d – beim Schließen werden die Änderungen ins Spiel übernommen
+3013	Zeichen-Editor: die Zeichen der Karte – beim Schließen werden die Änderungen ins Spiel übernommen
+3014	Das HUD links oder rechts nutzt die Zeichen der Karte, nicht die C64-Buchstaben.\n\nMale es im Game Editor (Ansicht „Bildschirm mit HUD“) oder ändere seine Zeichen im Zeichen-Editor.
+3015	PETSCII-Editor: das HUD steht in den Zeilen %d–%d – beim Schließen werden die Änderungen ins Spiel übernommen
+3016	Sprite-Editor: Sprites des Spiels …
+3017	Zeichen-Editor: Zeichen der Karte …
+3018	PETSCII-Editor: HUD des Spiels …
+3019	Sprite-Editor (eigene Dateien) …
+3020	Zeichen-Editor (eigene Dateien) …
+3021	PETSCII-Editor (eigene Dateien) …
+3022	Sprite-Editor: Sprites des Spiels (F6)
+3023	Zeichen-Editor: Zeichen der Karte (F7)
+3024	PETSCII-Editor: HUD des Spiels (F8)
+3025	Zeichen bearbeiten …
+3026	Im Sprite-Editor malen …
+3027	Im PETSCII-Editor malen …
+3028	Zeig es mir
+3029	Tutorial
+3030	Tutorial geschlossen – Hilfe → Tutorial macht dort weiter
+3031	Tutorial ein-/ausklappen
+3032	Tutorial schließen (später geht es hier weiter)
+3033	Lesen, dann weiter mit „Weiter“.
+3034	Geschafft! Weiter mit „Weiter“.
+3035	Mach es selbst – oder lass es das Programm machen: „Zeig es mir“.
+3036	◀ Zurück
+3037	Weiter ▶
+3038	Fertig
+3039	C64 JumpRun Maker baut komplette Draufsicht-Spiele für den Commodore 64: Aus Karte, Aktions-Ebene, Sprites, Gegnern, Story, HUD, Sounds und Musik wird ein C64-Programm.
+3040	Neu hier? Das Tutorial baut Schritt für Schritt ein kleines Spiel mit 6 Räumen und zeigt dabei jede Funktion. Du kannst jederzeit aufhören und später weitermachen (Menü Hilfe).
+3041	Tutorial starten
+3042	Hilfe lesen
+3043	Gleich loslegen
+3044	F1 öffnet jederzeit die Hilfe · das Tutorial steht im Menü Hilfe
+3045	Willkommen bei C64 JumpRun Maker
+3046	Beispielspiel öffnen
+3047	Tutorial: ein Spiel Schritt für Schritt …
+3048	Tutorial von vorn beginnen
+3049	Info: Version, Danksagungen
+3050	Kartenzeichen $%02X
+3051	Auf %d Zellen der Karte.
+3052	Alles Mauern
+3053	Jede Zelle mit diesem Zeichen wird eine Mauer
+3054	Alles tödlich
+3055	Jede Zelle mit diesem Zeichen kostet ein Leben
+3056	Mauern und tödliche Felder dort entfernen
+3057	%d Zellen geändert
+3058	Noch keine Sprites: lade sie (SpritePad, .c64sprites, roh) oder male sie (F6). Ohne Sprites nimmt das Spiel Kreise.
+3059	Öffnen … (.c64sprites, .spd, .bin)
+3060	Import aus dem Titelbild oder einem Bild …
+3061	Titelbild oder ein Bild umwandeln …
+3062	Hilfe zum Zeichen-Editor
+3063	C64-Sprites (*.c64sprites)
+3064	Sprites (*.c64sprites, *.spd, *.bin, *.prg)
+3065	das Titelbild
+3066	Titelbild nehmen
+3067	Zeichensatz (*.c64font)
+3068	Willkommen bei C64 JumpRun Maker 0.4! F1 öffnet die Hilfe.
+3069	Das Tutorial hat %d übersprungene Schritte für dich erledigt
+3070	Art (%d)
+3071	Pixel pro Bild für diesen Gegner (Viertelschritte); der niedrigste Wert nimmt das Tempo seiner Art
+3072	Grafikmodus: Multicolor (Zeichen mit Farbe 8–15 erscheinen in vier Farben)
+3073	Grafikmodus: Hires
+3074	Multicolor 1 und 2 der Karte ($D022, $D023):
+3075	Wähle zuerst den Grafikmodus des Spiels. Er bleibt für dieses Spiel fest (Sprites können in beiden Modi Hires oder Multicolor sein):
+3076	Neu hier? Das Tutorial baut Schritt für Schritt ein kleines Spiel mit 6 Räumen und zeigt jede Funktion – im oben gewählten Modus. Du kannst jederzeit aufhören und später weitermachen (Menü Hilfe).
+3077	Zeichen mit 8 × 8 Pixeln in je einer Farbe – scharf und detailreich
+3078	Zeichen mit 4 × 8 doppelt breiten Pixeln in bis zu 4 Farben (Hintergrund, Multicolor 1 und 2, Zeichenfarbe)
+3079	Welchen Grafikmodus soll das neue Spiel nutzen? Er bleibt für dieses Spiel fest. Sprites können in beiden Modi Hires oder Multicolor sein.
+3080	Neues Hires-Spiel
+3081	Neues Multicolor-Spiel
+3082	Ein Spiel öffnen …
+3083	Tutorial von vorn: Hires-Spiel
+3084	Tutorial von vorn: Multicolor-Spiel
+3085	Hires-Karte: Die Farben 8–15 wurden zu 0–7 (das Spiel ist Multicolor).
+3086	Multicolor-Karte: Sie erscheint in Hires (das Spiel ist Hires).
+3087	Klick wählt den nächsten Sound (die Bibliothek, dann deine eigenen Sounds ★)
+3088	Anhören
+3089	Sound-Generator
+3090	Laufen
+3091	Gegner-Tod
+3092	Gegner-Laufen
+3093	Zufall
+3094	Macht per Zufall einen neuen Sound der gewählten Art und spielt ihn ab
+3095	Verwenden
+3096	Behält den Sound im Spiel und gibt ihn dem Ereignis darunter
+3097	für:
+3098	Klick wählt das nächste Ereignis
+3099	Eigene Sounds
+3100	Diesen Sound löschen (Ereignisse damit bekommen keinen)
+3101	%s ist jetzt der Sound für: %s
+3102	Keine Tonausgabe gefunden: 
+3103	Dreieck
+3104	Sägezahn
+3105	Puls
+3106	Rauschen
+3107	Bilder
+3108	Spieler läuft
+3109	Gegner läuft
+3110	Ton aus (M)
+3111	Ton an (M)
+3112	Cursortasten = Joystick · Strg oder Enter = Feuer · M = Ton an/aus · Leertaste beendet · Esc schließt
+3113	Willkommen bei C64 JumpRun Maker %s! F1 öffnet die Hilfe.
+3114	Klick ein Sprite an, dann einen Platz darunter (oder erst den Platz, dann das Sprite). Rechtsklick leert einen Platz.
+3115	Noch keine Sprites: lade sie unter „Sprites“ oder male sie (F6).
+3116	Klick jetzt oben ein Sprite für diesen Platz an
+3117	Klick unten ein Zeichen an (es übernimmt seine Farbe aus der Karte); die Farbe änderst du darunter.
+3118	Spiel speichern
+3119	Sprites aus einer Datei importieren … (.c64sprites, .spd, .bin)
+3120	Sprite-Datei (.c64sprites) …
+3121	Zeichensatz aus einer Datei importieren … (.c64font, .bin, .64c)
+3122	Neu beginnen mit einem C64-Zeichensatz …
+3123	Zeichensatz-Datei (.c64font) …
+3124	Bildschirm aus einer Datei importieren … (.petmate)
+3125	Bildschirm leeren
+3126	Petmate-Datei (.petmate) …
+3127	Neue HUD-Position – ein leeres HUD (rückgängig: Strg+Z)
+3128	%d Blöcke wurden aus der Karte gebildet
+3129	%d neue Blöcke
+3130	%d × %d Zeichen  ·  %d Blöcke  ·  Zoom %d×
+3131	Ein Zeichensatz hat 2048 Bytes (oder 1024 für 128 Zeichen), mit oder ohne Ladeadresse.
+3132	Hintergrund ($D021) – Pixelpaar 00
+3133	Block %d
+3134	Blockraster
+3135	Blöcke am Blockraster einrasten
+3136	CharPad-Projekt (*.ctm)
+3137	Zeichenraster
+3138	Zeichenraster (G)
+3139	Zeichensätze (*.c64font, *.ctm, *.64c, *.bin, *.chr)
+3140	Zelle anklicken: ihr Zeichen übernehmen (6)
+3141	Klick setzt das Zeichen in den Block, Rechtsklick leert eine Zelle, Alt+Klick übernimmt es.
+3142	Klick fügt die Kopie ein; rechte Taste oder Esc beendet
+3143	Map-Editor schließen
+3144	Farbe 8–15 im Farb-RAM: Pixelpaare in vier Farben. Aus: ein Hires-Zeichen in Farbe 0–7
+3145	Farbe des Zeichens (Farb-RAM) – Pixelpaar 11
+3146	Farbe dieses Zeichens (0–7, überall auf der Karte):
+3147	Farbe dieses Zeichens (überall auf der Karte):
+3148	Pixel und Farbe des Zeichens kopieren
+3149	Ausschneiden
+3150	Ein mit dem Zeichen gefülltes Rechteck ziehen (4)
+3151	Rechteck ziehen; dann kopieren, löschen oder zum Block machen (7)
+3152	Karte verschieben (auch mit der mittleren Taste oder Leertaste) (8)
+3153	Mit dem Zeichen malen; rechte Taste löscht (1)
+3154	Leerzeichen
+3155	Mit dem Leerzeichen löschen (3)
+3156	Zusammenhängende Fläche gleicher Zeichen füllen (5)
+3157	Aus Auswahl
+3158	Invertieren (Multicolor: Stifte 0 ↔ 3 und 1 ↔ 2)
+3159	Karte als Bild (.png) …
+3160	Map-Editor
+3161	Hilfe zum Map-Editor
+3162	Hilfe zum Map-Editor (F1)
+3163	Spiegeln links ↔ rechts
+3164	Spiegeln oben ↕ unten
+3165	Multicolor 1 ($D022)
+3166	Multicolor 1 ($D022) – Pixelpaar 01
+3167	Multicolor 2 ($D023)
+3168	Multicolor 2 ($D023) – Pixelpaar 10
+3169	Multicolor-Zeichen
+3170	Neuer Block
+3171	Noch keine Blöcke. Lege einen mit „Neuer Block“ an oder aus einer Auswahl auf der Karte (Strg+B).
+3172	Seite %d/%d · $%03X–$%03X
+3173	Stift für die linke Taste (rechte Taste: Hintergrund):
+3174	Karte als Bild speichern
+3175	Auswahl → neue Blöcke
+3176	Pixel verschieben (rundherum)
+3177	Größe
+3178	Den Block stempeln (2)
+3179	Der Map-Editor nimmt .ctm-Projekte und Zeichensätze
+3180	Zum Anfang der Karte
+3181	Um 90° drehen (nur Hires-Zeichen)
+3182	Vergrößern (+)
+3183	Verkleinern (−)
+3184	%d Zeichen benutzt
+3185	Ein Raum ist %d × %d Zeichen groß (das Spielfeld neben dem HUD). Die Karte hat %d × %d Zeichen; neue Räume kommen rechts und unten dazu, entfernte gehen dort weg.
+3186	Ein Raum ist %d × %d Zeichen groß (der Bildschirm neben dem HUD); die Karte hat %d × %d Zeichen. Der Map-Editor (F9) kann später Räume hinzufügen oder entfernen.
+3187	Waagerecht
+3188	CharPad 5 (älteres CharPad 2.x) …
+3189	CharPad 9 (CharPad Pro / Free 2.8) …
+3190	Beim Anlegen des Spiels gewählt; sie bleibt fest, weil die Räume der Karte (%d × %d Zeichen) davon abhängen.
+3191	Karte bearbeiten …
+3192	Als CharPad %d exportieren
+3193	Als CharPad %d exportiert: %s
+3194	Grafikmodus
+3195	Grafikmodus und HUD-Position bleiben für dieses Spiel fest. Sprites können in beiden Modi Hires oder Multicolor sein.
+3196	CharPad-Projekt importieren
+3197	CharPad-Projekt importieren (.ctm) …
+3198	Zeichensatz importieren
+3199	Zeichensatz importieren …
+3200	Spiel anlegen
+3201	Map-Editor: die Karte des Spiels (F9)
+3202	Map-Editor: die Karte des Spiels – geh zurück, um die Änderungen ins Spiel zu übernehmen
+3203	Map-Editor: die Karte des Spiels …
+3204	Maus
+3205	Raum mit HUD
+3206	Räume des Spiels
+3207	Den Raum unter der Maus zeigen
+3208	Größe der Karte in Räumen
+3209	Das Zeichen leerer Zellen: Radierer, neue Räume und Auffüllen
+3210	X %d  Y %d  ·  Raum %d,%d  ·  $%02X
+3211	Karte des Spiels
+3212	der Raum unter der Maus
+3213	%d× benutzt
+3214	Raumübersicht (F4)
+3215	Die automatische Sicherung öffnen
+3216	Raumübersicht …
+3217	Das Spiel prüfen …
+3218	Test ab diesem Raum
+3219	Test ohne Schaden
+3220	Wände und tödliche Zellen im Test zeigen
+3221	Den Ton testen
+3222	Farbe
+3223	Aufgehoben öffnet er eine verschlossene Tür seiner Farbe (er wird verbraucht). An seiner Stelle erscheint das Zeichen der Extra-Energie.
+3224	Eine Tür, die den Spieler zurückschiebt – außer er hat einen Schlüssel ihrer Farbe. Gegner und Schüsse kommen nicht durch.
+3225	Öffnet alle Tore mit dieser Nummer
+3226	Wer darauf tritt, öffnet alle Tore mit seiner Nummer – auch in anderen Räumen.
+3227	Schalter
+3228	Der Schalter, der es öffnet
+3229	Eine Wand, bis sein Schalter berührt wird; dann das Tür-Zeichen.
+3230	Nach einem verlorenen Leben startet der Spieler am letzten Speicherpunkt, über den er gelaufen ist.
+3231	Liste der 5 besten Punktzahlen nach einem Spiel
+3232	Schüsse
+3233	Klick für das nächste Muster: auf den Spieler, ein Fächer aus drei, ein Kreuz + oder ein Kreuz ×
+3234	Boss: ab der Hälfte seiner Treffer doppelt so schnell und schießt öfter
+3235	Keine Tonausgabe gefunden:
+3236	Tontest: drei Effekte über %s – hörst du sie?
+3237	Auto-Kacheln
+3238	Wege, Wasser und Mauern, die ihre Ecken und Ränder selbst setzen: 16 Zeichen ab der Basis (9)
+3239	Ein Bild der Animation von Zeichen $%02X.
+3240	Bilder: dieses Zeichen und die folgenden im Satz (1 = keine Animation)
+3241	Takte pro Bild
+3242	Wie lange jedes Bild zu sehen ist (50 = eine Sekunde)
+3243	Bilder $%02X–$%02X
+3244	Aktionen des Spiels
+3245	Wähle das erste von 16 Zeichen in Folge: Zeichen Basis + n hat Ränder, wo seine Nachbarn nicht zur Gruppe gehören (n = oben 1 + rechts 2 + unten 4 + links 8). Dann male mit dem Auto-Kachel-Werkzeug (9).
+3246	Das Zeichen $%s als Basis
+3247	Ab diesem Zeichen gibt es keine 16 Zeichen mehr
+3248	$%s–$%s: keiner, oben, rechts, oben+rechts, unten … (alle vier)
+3249	Vorlage
+3250	Schlüssel
+3251	Verschlossene Tür
+3252	Tor
+3253	Speicherpunkt
+3254	Patrouille links / rechts
+3255	Patrouille hoch / runter
+3256	Auf den Spieler
+3257	Fächer aus drei
+3258	Kreuz +
+3259	Kreuz ×
+3260	Schlüssel
+3261	Zuletzt geöffnet
+3262	Automatische Sicherung geschrieben (Datei → Die automatische Sicherung öffnen)
+3263	Die automatische Sicherung ist offen – speichere sie, um sie zu behalten
+3264	Das Spiel prüfen
+3265	Keine Probleme gefunden: Das Spiel ist fertig.
+3266	%d Probleme, davon %d ernst. Klicke ein Problem mit Ort an, um ihn auf der Karte zu zeigen.
+3267	Trotzdem exportieren
+3268	Exportiert das Spiel mit den Warnungen (ernste Probleme müssen vorher behoben sein)
+3269	Räume %d und %d getauscht
+3270	Melodie des Raums
+3271	Melodie behalten
+3272	Melodie %d
+3273	Die Melodie (Sub-Tune der SID-Datei), die startet, wenn der Spieler den Raum betritt; „behalten“ lässt die laufende Melodie
+3274	Auf der Karte zeigen
+3275	Zeigt diesen Raum in der Kartenansicht (auch: Doppelklick)
+3276	Test ab hier
+3277	Startet den Spieltest in diesem Raum (Umschalt+F5)
+3278	Merkt sich diesen Raum
+3279	Raum %d,%d kopiert
+3280	Hier einfügen
+3281	Legt den kopierten Raum über diesen: Zeichen, Aktionen (ohne Starts und Ziele), Ränder, Melodie
+3282	Raum %d,%d eingefügt
+3283	Tauschen mit …
+3284	Klicke einen Raum …
+3285	Tauscht diesen Raum mit dem nächsten Raum, den du anklickst
+3286	Spieltest ab einem Raum
+3287	Cursortasten = Joystick · Strg oder Enter = Feuer · W = Wände und tödliche Zellen · M = Ton · Esc schließt
+3288	Test ab Raum %d,%d – drücke Feuer im Titel
+3289	Leer
+3290	Abenteuer
+3291	Action
+3292	Labyrinth
+3293	Eine leere Karte, keine Figuren – alles von Anfang an
+3294	Wie Zelda: ein Dorfraum, Figuren, die laufen und jagen, eine Story-Figur, ein Schlüssel und eine verschlossene Tür
+3295	Wie Gauntlet: viele Gegner, die in Mustern schießen, ein Boss, Extra-Energie
+3296	Mauern und Tore: kein Schießen, patrouillierende Wächter, Schalter, Schlüssel und Speicherpunkte
+3297	Es gibt keinen Start 1: Das Spiel weiß nicht, wo es beginnt.
+3298	Kein Ziel beendet das Spiel (ein Ziel, das zu Start 0 führt): Das Spiel kann nicht gewonnen werden.
+3299	Ziel %d führt zu Start %d, den es nicht gibt.
+3300	Start %d führt zurück zu Ziel %d, das es nicht gibt.
+3301	Raum %d,%d ist nicht erreichbar (geschlossene Ränder, kein Ziel führt dorthin).
+3302	Der Spieler hat keine Sprites: Eine fertige Form wird benutzt.
+3303	Gegnertyp %d hat keine Sprites: Eine fertige Form wird benutzt.
+3304	Story-Punkt %d wird nie erreicht: Story-Punkt %d fehlt.
+3305	Story-Punkt %d hat keinen Dialog.
+3306	Eine Tür öffnet sich bei Story-Punkt %d, den es nicht gibt.
+3307	Eine verschlossene Tür (%s) hat keinen Schlüssel ihrer Farbe.
+3308	Tor %d hat keinen Schalter.
+3309	Raum %d,%d hat %d Gegner; nur 6 erscheinen.
+3310	Raum %d,%d hat %d Aktionen; nur %d wirken.
+3311	Das Spiel kann nicht gebaut werden: %s
+3312	Der Speicher ist fast voll: %d Bytes frei.
+3313	Highscore-Liste
+3314	Softscrolling: Die Karte bewegt sich mit dem Spieler
+3315	Statt am Rand eines Raums das Bild zu wechseln, scrollt die Karte weich in alle Richtungen (nur mit HUD oben oder unten)
+3316	Softscrolling braucht das HUD oben oder unten.
+3317	Softscrolling
+3318	Die Karte bewegt sich weich mit dem Spieler, statt am Rand eines Raums das Bild zu wechseln
+3319	Alle Zeichen in einer Farbe (schneller)
+3320	Das Farb-RAM muss nicht mit der Karte mitwandern: mehr Zeit für Gegner und Musik
+3321	Raum %d,%d hat %d Gegner; mit Softscrolling können mehr als 3 das Spiel bremsen.
+3400	Plattform
+3401	Leiter
+3402	Luft
+3403	Nichts (Hintergrund)
+3404	Wand / Boden
+3405	Plattform (von unten offen)
+3406	Spieler springt
+3407	Spieler landet
+3408	Laufen
+3409	Springen
+3410	Fallen
+3411	Ducken
+3412	Kriechen
+3413	Klettern
+3414	Geduckt schießen
+3415	Nach oben zielen
+3416	Schräg hoch zielen
+3417	Zur Seite zielen
+3418	Schräg runter zielen
+3419	Nach unten zielen
+3420	Laufen, schräg hoch zielen
+3421	Laufen, zur Seite zielen
+3422	Laufen, schräg runter zielen
+3423	Oberkörper: Klettern
+3424	Oberkörper: Stehen
+3425	Oberkörper: Laufen
+3426	Oberkörper: in der Luft
+3427	Leben verloren
+3428	bewirkt nichts
+3429	kostet Energie
+3430	kostet ein Leben
+3431	am letzten Speicherpunkt oder Start
+3432	wo er den Raum betreten hat
+3433	Beine
+3434	ein Sprite
+3435	Oberkörper
+3436	Oberkörper
+3437	Male ihn nach rechts schauend: Die linke Seite wird im Spiel gespiegelt. Leere Posen nehmen die nächstliegende.
+3438	Zwei Sprites: Beine und Oberkörper sind getrennt, so kann er laufen und gleichzeitig zielen.
+3439	1 Sprite hoch
+3440	2 Sprites hoch
+3441	So viele Zeilen liegt das obere Sprite über den Beinen (21: genau darüber, weniger: sie überlappen)
+3442	Stehend, wie im Spiel
+3443	%d Zeichen
+3444	Steuerung (Joystick Port 2):
+3445	Hoch springt, Feuer schießt
+3446	Feuer springt (keine Schüsse)
+3447	Sprunghöhe
+3448	Halten springt so hoch, kurz drücken niedriger
+3449	Pixel pro Bild (50 Bilder = 1 Sekunde)
+3450	Schwerkraft
+3451	Wie schnell er fällt: 48 ist normal, weniger schwebt, mehr ist schwer. Die Sprunghöhe bleibt.
+3452	Pixel je Laufbild
+3453	Nach so vielen Pixeln kommt das nächste Bild beim Laufen und Kriechen
+3454	Bilder pro Schuss
+3455	Gehaltenes Feuer schießt nach so vielen Bildern erneut (50 = 1 Sekunde)
+3456	Ein Sturz von weit oben:
+3457	Ab
+3458	Gezählt vom höchsten Punkt
+3459	Energieabzug
+3460	Jedes Zeichen tiefer kostet ein Achtel der vollen Energie mehr
+3461	Nach einem verlorenen Leben beginnt er wieder:
+3462	Sein Körper in Pixeln (was Wände und Gegner berührt):
+3463	So viel Platz braucht er über dem Boden (8 Pixel = 1 Zeichen)
+3464	Geduckt
+3465	Bis 16 passt er durch einen Gang von 2 Zeichen
+3466	Des Körpers, nicht des Sprites
+3467	Zeichen: Wände, Leitern …
+3468	Spieler: Steuerung und Bewegung
+3469	Wähle ein Zeichen (oder klicke mit Werkzeug 1 eine Zelle an) und sage, was es ist. Das gilt für die ganze Karte.
+3470	Auch Zeichen, die nicht auf der Karte sind
+3471	Zeichen $%02X, in %d Zellen:
+3472	Nur für diese Zelle fest, egal welches Zeichen sie hat. Ziehen malt viele Zellen. Normalerweise bekommt das Zeichen die Eigenschaft (oben).
+3473	Diese Zelle trägt von oben und ist von unten offen.
+3474	Diese Zelle ist eine Leiter.
+3475	Nur für diese Zelle nichts: zum Beispiel ein Geheimgang durch eine Wand.
+3476	Eine Wand, bis der Spieler mit einem Schlüssel ihrer Farbe dagegen läuft. Dann öffnen sich alle Zellen dieser Farbe im Raum.
+3477	Berühren öffnet alle Tore mit seiner Nummer – auch in anderen Räumen.
+3478	Nach einem verlorenen Leben beginnt der Spieler am letzten berührten Speicherpunkt.
+3479	Diesen Start erneut zu berühren führt zurück zu diesem Ziel (0: nirgendwohin)
+3480	Wände, Plattformen und Leitern zeigen
+3481	Cursortasten = Joystick · Strg oder Enter = Feuer · W zeigt Wände und Leitern · Esc schließt
+3482	C64 JumpRun Maker baut komplette Jump-and-Run-Spiele für den Commodore 64: Räume mit Plattformen und Leitern, eine Figur, die läuft, springt, klettert, kriecht und schießt, Gegner, Story, HUD, Sounds und Musik werden ein C64-Programm.
+3483	Neu hier? Öffne das fertige Level: vier Räume und eine Figur mit allen Bildern. F5 spielt es, dann ändere, was du magst.
+3484	Fertiges Level öffnen
+3485	F1 öffnet jederzeit die Hilfe · F5 spielt das Spiel
+3486	Plattformen
+3487	Eine kleine Figur (1 Sprite), Feuer springt: Räume mit Plattformen, Leitern und einer Wache
+3488	Eine große Figur (2 Sprites), die in alle Richtungen schießt: Wachen und Drohnen, Highscores
+3489	Eine große Figur ohne Waffe: jemand zum Reden, ein Schlüssel und eine verschlossene Tür
+3490	Start %d liegt in einer Wand oder einer tödlichen Zelle.
+3491	Nichts auf der Karte trägt den Spieler: Gib einem Zeichen die Eigenschaft Wand oder Plattform.
+3492	keine C64-JumpRun-Maker-Datei (.c64jump)
+3500	Höhe stehend
+3501	Höhe geduckt
+3502	Körperbreite
+3503	Stehen

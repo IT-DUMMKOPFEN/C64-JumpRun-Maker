@@ -1,30 +1,34 @@
 # C64 JumpRun Maker – Übergabe
 
-Stand: 27.12.2026, Stufe 1 (Testraum). Vorlage: `IT-DUMMKOPFEN/C64-TopDownGM`.
+Stand: 27.12.2026, Version **0.1**, Stufe 2 (App mit Editoren) fertig. Repository `IT-DUMMKOPFEN/C64-JumpRun-Maker`, Vorlage `IT-DUMMKOPFEN/C64-TopDownGM` 0.7 (dortiges `docs/HANDOVER.md` beschreibt das Gerüst).
 
 ## Entscheidungen des Nutzers
-- Steuerung: Hoch = Sprung, Feuer = Schuss (halten + Richtung zielt); wahlweise Feuer = Sprung für Spiele ohne Schießen.
-- 45 Grad nach oben und nach unten.
+- Steuerung: Hoch = Sprung, Feuer = Schuss (halten + Richtung zielt); wahlweise Feuer = Sprung für Spiele ohne Schießen. 45 Grad nach oben und unten.
 - Figurengröße pro Spiel wählbar (1 oder 2 Sprites hoch).
-- Feste Storyline.
-- Pro stehender Figur einstellbar, ob sie erschossen werden kann.
+- Feste Storyline. Pro stehender Figur einstellbar, ob sie erschossen werden kann (Stufe 4).
 - Kein Scrolling, die Räume wechseln.
-- Sturz von weit oben: Option nichts / Energieabzug / Tod (Höhe einstellbar, gezählt vom höchsten Punkt).
-- Von einer Leiter fällt man nicht, außer sie ist zu Ende. In der Nähe (8 Pixel) nimmt er sie von selbst, im Sprung fängt er sie (Füße oder Hände). Über eine Leiter, die durch eine Plattform geht, läuft er hinweg.
+- Sturz von weit oben: nichts / Energie / Tod, Höhe einstellbar.
+- Von einer Leiter fällt man nicht, außer sie ist zu Ende; in der Nähe nimmt er sie von selbst, im Sprung fängt er sie.
+- Spielgefühl des Testraums ist abgenommen: Sprung 4 Zeichen, Tempo 1,75, Schwerkraft 48 sind Standard.
 
 ## Stufen
-1. Testraum (fertig) 2. App mit Editoren und Raumwechsel 3. Schießen, Granaten, Gegner 4. Storyline, Figuren, Ladestationen, Leben 5. Animationen, Bosse 6. Vorlagen, Tutorial, Hilfe, Pakete (Windows 11, macOS Silicon + Intel, Linux)
+1. Testraum (fertig) 2. App, Editoren, Raumwechsel (fertig) 3. Granaten, Gegner mit Schwerkraft/Sichtfeld/Verfolgung, Gegner 2 Sprites hoch oder lang 4. benutzbare Gegenstände, Storyline, Figuren, Ladestationen 5. Block- und Farbanimationen, Bosse 2×2 6. Vorlagen, Tutorial, Pakete
 
-## Code
-- `internal/jump`: `engine.go` (6502), `build.go` (Werte in `Params`, Tabellen, PRG/ACME), `rooms.go` (Räume, Zeichen, Eigenschaften), `art.go` (Figuren per Code), `jump_test.go` (gespielte Tests, Rundgang durch alle Räume).
-- `internal/c64emu`: neu gegenüber TopDownGM: F-Tasten (`Keys`), Sprite-Priorität `$D01B`.
-- Zustände: `st` 0 Boden, 1 Luft, 2 Leiter; `py` = Zeile unter den Füßen + 64; Zellen-Flags 1 fest, 2 durchspringbar, 4 Leiter, 8 tödlich.
-- Raumwechsel nach oben, wenn mehr als die halbe Figur draußen ist (mit Mindestschwung), nach unten 8 Zeilen später. Plattformen unter einem Loch ab der 3. Zeile.
-- Noch ohne Sprite-Multiplexer: Der aus TopDownGM kommt mit den Gegnern in Stufe 3.
+## Code (`internal/game`)
+- `project.go` Modell (.c64jump), `hero.go` Spielfigur: `Hero` (Posen, Maße, Bewegung), Posen-Tabellen, Konstanten; `player.go` 6502 des Spielers; `engine.go` übriges Spiel (aus TopDownGM, Scrolling entfernt); `build.go`/`gentables.go` Generator; `demo*.go` Vorlagen-Level mit eigener Grafik (Figuren per Code gezeichnet).
+- Zeichen-Eigenschaften: `charmap.Project.Props`, Zelle geht vor (`ActWall/Death/Thru/Ladder/Air`), `Project.CellKinds`.
+- Zellen-Flags im C64: 1 Wand, 2 tödlich, 4 verschlossene Tür, 8 trägt (von unten offen), 16 Leiter. `crl/crh`: Zeilen −4 … 27, darüber `rtop`, darunter `rbot` (`flagrows`).
+- Spieler: `px` Mitte, `py` Zeile unter den Füßen + 32, `pst` 0 Boden / 1 Luft / 2 Leiter. Objekt 0 = Beine oder ganze Figur, Objekt 15 = Oberkörper; Gegnerschüsse 10–14. Bilder über `ppose`/`gpose`.
+- Aktionen lösen über alle Zellen des Körpers aus (`pscan`); Start, Ziel, Story, Speicherpunkt einmal pro Berührung (`atouch`).
+- Raumwechsel `sides`/`updown`/`nextroom`; HUD an der Seite: Wechsel 12 Pixel früher, damit das Sprite nicht ins HUD ragt.
+- HUD unten: Sprites am Split unter den linken Rand (`evcs`); HUD oben: `hidetop`.
+- Gegner schweben noch wie in TopDownGM; nur Patrouille links/rechts kehrt am Ende einer Plattform um (`enfloor`).
 
-- Leiter: `lcol`/`lcx` Spalte und Mitte, `lock` 1/2 = kein Fangen gleich nach dem Sprung davor/davon, `catch`, `coff` (seitlich herunter, wenn daneben Boden ist). Runter gehalten = im Sprung nicht festhalten.
-- Sturz: `fallh` Pixel, `landed`, Werte `Params.Fall`/`Damage`.
-- Anzeige: Interrupt in Zeile 210 schiebt alle Sprites unter den linken Rand (`irqhud`), Zeile 251 setzt sie neu. Die erste Zeile der Anzeige muss ganz gefüllt sein. Beim Multiplexer (Stufe 3) beibehalten.
+## Oberfläche (`internal/app`)
+`heropanel.go` (Posen, Bewegung), `gameCharProps` (Eigenschaften), `templates.go`. Tutorial und Softscrolling sind entfernt. Neue Texte in `i18n/en.txt` und `de.txt` ab Nummer 3400; Texte mit Zahlen nicht mit `T()` um die Vorlage, wenn sie danach gezeichnet werden.
+
+## Befehle
+`go test ./internal/...` (`SHOTS=<ordner>` schreibt Bilder), `DIST=/tmp/x tools/build-jumprun.sh`, `python3 tools/genicon.py`, `python3 tools/i18ncheck.py internal/app/i18n/de.txt`.
 
 ## Arbeitsweise
-Deutsch; nie ohne ausdrückliches OK pushen oder ein Release machen.
+Deutsch; nie ohne ausdrückliches OK pushen oder ein Release machen. Pakete für Windows 11, macOS Silicon, macOS Intel und Linux.

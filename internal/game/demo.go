@@ -1,0 +1,299 @@
+package game
+
+import (
+	"strings"
+
+	"c64jumprun/internal/c64"
+)
+
+// The kinds of ready-made levels (File → New game).
+const (
+	DemoPlatform  = 1 // small figure, fire jumps
+	DemoAction    = 2 // tall figure that shoots
+	DemoAdventure = 3 // tall figure, story, key and door
+	DemoKinds     = 4
+)
+
+// Demo makes a small level with own graphics in the mode and HUD position: rooms with steps, platforms,
+// ladders and a low passage, a figure with all poses, enemies and things to collect.
+func Demo(kind int, multi bool, hudPos, roomsX, roomsY int) *Project {
+	p := NewGame(multi, hudPos, max(1, roomsX), max(1, roomsY))
+	fw, fh := FieldSize(p.HUD.Pos)
+	nsx, nsy := p.Sections()
+	m := p.Map
+	m.BG, p.BG, m.Border, p.Border = 14, 14, 0, 0
+	for i, g := range gchars {
+		c := uint16(64 + i)
+		var b [8]byte
+		for y, r := range g.rows {
+			for x := range r {
+				if r[x] == '#' {
+					b[y] |= 0x80 >> x
+				}
+			}
+		}
+		m.Chars[c], m.Colors[c] = b, g.color
+		m.SetProp(c, g.prop)
+	}
+	m.Chars[32], m.Colors[32] = [8]byte{}, 0
+	// rooms
+	demo := testRooms()
+	for ry := 0; ry < nsy; ry++ {
+		for rx := 0; rx < nsx; rx++ {
+			var r *room
+			if fw == demoW && fh == demoH && nsx == 2 && nsy == 2 {
+				r = demo[ry*2+rx]
+				ch := r.chars()
+				for y := 0; y < fh; y++ {
+					for x := 0; x < fw; x++ {
+						m.Set(rx*fw+x, ry*fh+y, uint16(ch[y*fw+x]))
+					}
+				}
+				continue
+			}
+			p.plainRoom(rx, ry, nsx, nsy, fw, fh)
+		}
+	}
+	p.demoHero(kind)
+	p.demoThings(kind)
+	return p
+}
+
+// plainRoom: ground, a step, platforms, and a ladder to the room above.
+func (p *Project) plainRoom(rx, ry, nsx, nsy, fw, fh int) {
+	m := p.Map
+	x0, y0 := rx*fw, ry*fh
+	fill := func(x, y, w, h int, c func(x, y int) int) {
+		for j := y; j < y+h; j++ {
+			for i := x; i < x+w; i++ {
+				if i >= 0 && j >= 0 && i < fw && j < fh {
+					m.Set(x0+i, y0+j, uint16(c(i, j)))
+				}
+			}
+		}
+	}
+	brick := func(x, y int) int { return chBrick + x&1 + y&1*2 }
+	grass := func(x, y int) int { return chGrass + x&1 }
+	plat := func(x, y int) int { return chPlat + x&1 }
+	fill(0, fh-2, fw, 1, grass)
+	fill(0, fh-1, fw, 1, brick)
+	if ry == 0 {
+		fill(0, 0, fw, 1, brick)
+	}
+	if rx == 0 {
+		fill(0, 0, 1, fh, brick)
+	}
+	if rx == nsx-1 {
+		fill(fw-1, 0, 1, fh, brick)
+	}
+	fill(6, fh-4, 5, 1, grass)
+	fill(6, fh-3, 5, 1, brick)
+	fill(13, fh-6, 5, 1, plat)
+	fill(19, fh-9, 7, 1, plat)
+	fill(9, fh-12, 8, 1, plat)
+	lad := func(x, y int) int { return chLadder + x - 21 }
+	if ry > 0 { // the ladder goes on up
+		fill(21, 0, 2, fh-2, lad)
+	}
+	if ry < nsy-1 { // … and comes from below
+		fill(21, fh-2, 2, 2, lad)
+	}
+}
+
+// demoHero: the sprites and poses of the player, the enemies and the shots.
+func (p *Project) demoHero(kind int) {
+	sh := makeSheet()
+	p.SprMC1, p.SprMC2 = 10, 0
+	add := func(q pic, col byte) int {
+		s := c64.Sprite{Multi: true, Color: col}
+		copy(s.Data[:], q.bytes())
+		p.Sprites = append(p.Sprites, s)
+		return len(p.Sprites) - 1
+	}
+	h := NewHero()
+	h.SetTall(kind != DemoPlatform)
+	if kind != DemoAction {
+		h.Control = CtrlJump
+	}
+	pose := func(ps int, group string, from, n int, col byte) {
+		var l []int
+		for i := 0; i < n; i++ {
+			l = append(l, add(sh.pics[sh.first[group]+from+i], col))
+		}
+		h.Poses[ps] = l
+	}
+	const shirt, legsCol = 2, 6
+	gun := h.Control == CtrlShoot
+	duck, duckSh := 1, 0
+	if h.Tall {
+		pose(PoseStand, "L_STAND", 0, 1, legsCol)
+		pose(PoseRun, "L_RUN", 0, bigRun, legsCol)
+		pose(PoseJump, "L_JUMP", 0, 1, legsCol)
+		pose(PoseFall, "L_FALL", 0, 1, legsCol)
+		pose(PoseClimb, "C_LOW", 0, 2, legsCol)
+		pose(PoseClimbUpper, "C_UP", 0, 2, shirt)
+		pose(PoseUpperStand, "T_FREE", 0, 1, shirt)
+		f := h.Poses[PoseUpperStand][0]
+		b, c := add(sh.pics[sh.first["T_FREE"]+2], shirt), add(sh.pics[sh.first["T_FREE"]+1], shirt)
+		h.Poses[PoseUpperRun] = []int{f, b, b, f, c, c}
+		h.Poses[PoseUpperAir] = []int{c}
+		if gun {
+			for i, ps := range []int{PoseAim, PoseAimUpSide, PoseAimSide, PoseAimDownSide, PoseAimDown} {
+				pose(ps, "T_AIM", i, 1, shirt)
+			}
+		}
+	} else {
+		pose(PoseStand, "S_FREE", 0, 1, shirt)
+		pose(PoseRun, "S_FRUN", 0, smallRun, shirt)
+		pose(PoseJump, "S_FAIR", 0, 1, shirt)
+		pose(PoseClimb, "C_SMALL", 0, 2, shirt)
+	}
+	pose(PoseDuck, "DUCK", duck, 1, shirt)
+	pose(PoseCrawl, "CRAWL", 0, 2, shirt)
+	if gun {
+		pose(PoseDuckShoot, "DUCK", duckSh, 1, shirt)
+	}
+	p.Hero = h
+	// enemies: a guard that walks, a drone, somebody to talk to
+	w0, w1 := add(walker(0), 5), add(walker(1), 5)
+	d0, d1 := add(drone(0), 11), add(drone(1), 11)
+	st := add(stranger(), 4)
+	e := &p.Enemies[0]
+	e.Name, e.Mirror, e.Speed, e.Hits, e.Damage = "Guard", true, 1, 2, 12
+	e.Frames[DirRight] = Frames{w0, w1, -1}
+	e = &p.Enemies[1]
+	e.Name, e.Mirror, e.Speed, e.Hits, e.Damage, e.Points = "Drone", true, 1, 1, 8, 200
+	e.Frames[DirRight], e.Frames[DirStand] = Frames{d0, d1, -1}, Frames{d0, d1, -1}
+	e = &p.Enemies[4]
+	e.Name = "Stranger"
+	e.Frames[DirStand] = Frames{st, -1, -1}
+	b := add(bullet(), 7)
+	p.Shot = Shot{Frames: [4]int{b, -1, -1, -1}, Speed: 5}
+	p.EShot = Shot{Frames: [4]int{b, -1, -1, -1}, Speed: 2}
+}
+
+// demoThings: start, goal, enemies, pickups and the HUD.
+func (p *Project) demoThings(kind int) {
+	fw, fh := FieldSize(p.HUD.Pos)
+	nsx, nsy := p.Sections()
+	kinds := p.CellKinds()
+	// put places an action standing on the ground near a cell of a room
+	put := func(rx, ry, x, y int, a Action, ch int) {
+		if rx >= nsx || ry >= nsy {
+			rx, ry = min(rx, nsx-1), min(ry, nsy-1)
+		}
+		solid := func(x, y int) bool {
+			if x < 0 || y < 0 || x >= p.Map.W || y >= p.Map.H {
+				return true
+			}
+			k := kinds[y*p.Map.W+x]
+			return k == ActWall || k == ActThru
+		}
+		free := func(x, y int) bool { return !solid(x, y) && kinds[y*p.Map.W+x] == ActNone && p.ActionAt(x, y) == nil }
+		x0, y0 := rx*fw, ry*fh
+		for r := 0; r < fw; r++ {
+			for dy := -r; dy <= r; dy++ {
+				for dx := -r; dx <= r; dx++ {
+					xx, yy := x0+x+dx, y0+y+dy
+					if xx > x0 && yy > y0+3 && xx < x0+fw-1 && yy < y0+fh-1 && free(xx, yy) && free(xx, yy-1) && solid(xx, yy+1) {
+						a.X, a.Y = xx, yy
+						p.SetAction(a)
+						if ch > 0 {
+							p.Map.Set(xx, yy, uint16(ch))
+						}
+						return
+					}
+				}
+			}
+		}
+	}
+	last := nsy - 1 // the start: the lower left room
+	put(0, last, 4, fh-3, Action{Kind: ActStart, N: 1}, 0)
+	p.EnergyChar, p.LifeChar, p.DoorChar = 32, 32, 32
+	put(nsx-1, last, fw-8, fh-3, Action{Kind: ActEnergy}, chBolt)
+	put(nsx-1, 0, 5, fh-6, Action{Kind: ActLife}, chHeart)
+	put(0, 0, fw-20, fh-8, Action{Kind: ActCheck}, chFlag)
+	put(0, 0, 5, fh-15, Action{Kind: ActGoal, N: 1}, chGoal)
+	switch kind {
+	case DemoAdventure:
+		p.Title = "MY ADVENTURE"
+		p.Story[0] = "WELCOME! THE WAY OUT IS ABOVE ON THE LEFT. // I LOST A RED KEY ON THE UPPER RIGHT."
+		put(0, last, fw-12, fh-3, Action{Kind: ActEnemy, Enemy: 4, AI: AIStory, N: 1}, 0)
+		put(nsx-1, 0, 28, fh-10, Action{Kind: ActKey, N: 1}, chKey)
+		p.Map.Chars[chDoor+1] = p.Map.Chars[chDoor]
+		for y := 0; y < fh-3; y++ { // a door from the ground to the ceiling on the way to the goal
+			x := 14
+			if fw < demoW {
+				x = 12
+			}
+			if yy := fh - 3 - y; p.CellKind(x, yy) == ActNone && p.ActionAt(x, yy) == nil {
+				p.SetAction(Action{X: x, Y: yy, Kind: ActLock, N: 1})
+				p.Map.Set(x, yy, chDoor)
+			}
+		}
+		put(nsx-1, last, 34, fh-3, Action{Kind: ActEnemy, Enemy: 0, AI: AIPatrolH, Speed: 2}, 0)
+	case DemoAction:
+		p.Title = "MY ACTION GAME"
+		p.Highscores = true
+		put(0, last, 26, fh-3, Action{Kind: ActEnemy, Enemy: 0, AI: AIPatrolH, Speed: 3}, 0)
+		put(nsx-1, last, 34, fh-3, Action{Kind: ActEnemy, Enemy: 0, AI: AIPatrolH, Speed: 3}, 0)
+		put(nsx-1, 0, 28, 8, Action{Kind: ActEnemy, Enemy: 1, AI: AIChase, Speed: 2}, 0)
+		put(0, 0, 25, 8, Action{Kind: ActEnemy, Enemy: 1, AI: AIRandom, Speed: 3}, 0)
+	default:
+		p.Title = "MY JUMP AND RUN"
+		put(0, last, 26, fh-3, Action{Kind: ActEnemy, Enemy: 0, AI: AIPatrolH, Speed: 2}, 0)
+		put(nsx-1, 0, 8, fh-3, Action{Kind: ActEnemy, Enemy: 0, AI: AIPatrolH, Speed: 2}, 0)
+	}
+	p.demoHUD(kind)
+}
+
+func (p *Project) demoHUD(kind int) {
+	hw, hh := HUDSize(p.HUD.Pos)
+	if p.HUD.Pos >= HUDRight { // beside the field: the characters of the map
+		for i := range p.HUD.Chars {
+			p.HUD.Chars[i], p.HUD.Colors[i] = 32, 0
+		}
+		for y := 0; y < hh; y++ {
+			x := 0
+			if p.HUD.Pos == HUDLeft {
+				x = hw - 1
+			}
+			p.HUD.Chars[y*hw+x], p.HUD.Colors[y*hw+x] = byte(chBrick+x&1+y&1*2), 2
+		}
+		p.HUD.Fields = []HUDField{{Kind: FieldEnergy, X: 1, Y: 3, Len: 8}, {Kind: FieldHearts, X: 2, Y: 6, Len: 5},
+			{Kind: FieldScore, X: 2, Y: 9}, {Kind: FieldKeys, X: 3, Y: 12}}
+		return
+	}
+	put := func(x, y int, s string, c byte) {
+		for i, r := range []byte(strings.ToUpper(s)) {
+			if r >= 64 && r < 96 {
+				r -= 64
+			}
+			p.HUD.Chars[y*hw+x+i], p.HUD.Colors[y*hw+x+i] = r, c
+		}
+	}
+	line := 0
+	if p.HUD.Pos == HUDTop {
+		line = hh - 1
+	}
+	for x := 0; x < hw; x++ {
+		p.HUD.Chars[line*hw+x], p.HUD.Colors[line*hw+x] = 0xa0, 6
+	}
+	put(2, 1, "ENERGY", 6)
+	put(20, 1, "SCORE", 6)
+	put(30, 1, "LIVES", 6)
+	for i := 9; i < 17; i++ {
+		p.HUD.Colors[1*hw+i] = 2
+	}
+	for i := 30; i < 35; i++ {
+		p.HUD.Colors[2*hw+i] = 2
+	}
+	for i := 20; i < 26; i++ {
+		p.HUD.Colors[2*hw+i] = 0
+	}
+	p.HUD.Fields = []HUDField{{Kind: FieldEnergy, X: 9, Y: 1, Len: 8}, {Kind: FieldScore, X: 20, Y: 2}, {Kind: FieldHearts, X: 30, Y: 2, Len: 5}}
+	if kind == DemoAdventure {
+		put(2, 3, "KEYS", 6)
+		p.HUD.Fields = append(p.HUD.Fields, HUDField{Kind: FieldKeys, X: 9, Y: 3})
+	}
+}

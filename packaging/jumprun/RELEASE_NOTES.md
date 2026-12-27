@@ -1,0 +1,9 @@
+**C64 JumpRun Maker** – a jump and run maker for the Commodore 64 (first test version): rooms with platforms and ladders, a figure of one or two sprites that runs, jumps, climbs, ducks, crawls and shoots, all editors built in, test in the built-in C64, export as PRG and ACME source. All changes: CHANGELOG.txt.
+
+| File | System |
+|---|---|
+| `C64JumpRun-Windows.zip` | Windows 11 (64 bit): unpack and start C64JumpRun.exe |
+| `C64JumpRun-macOS-Silicon.zip` | macOS 11 or newer, Apple silicon (M chips) – read "How to open.txt" inside |
+| `C64JumpRun-macOS-Intel.zip` | macOS 11 or newer, Intel – read "How to open.txt" inside |
+| `c64jumprun-linux-x86_64.tar.gz` | Linux on PCs (64 bit) |
+| `c64jumprun-linux-arm64.tar.gz` | Linux on ARM (e.g. Raspberry Pi 4/5, 64-bit system) |

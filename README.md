@@ -1,10 +1,9 @@
 # C64 JumpRun Maker
 
-A jump and run maker for the Commodore 64 (in development, based on C64 TopDown GM).
+A jump and run maker for the Commodore 64: rooms seen from the side, platforms, ladders, a figure of one or two sprites that runs, jumps, climbs, ducks, crawls and shoots. It writes a C64 program (.prg) and its ACME source (.asm). For Windows 11, macOS (Apple silicon and Intel) and Linux; interface and help in German and English. First test version, based on C64 TopDown GM.
 
-**Stage 1: the test room.** Four rooms (2 × 2) to try the movement: run, jump, climb, duck, crawl, aim, shoot, change rooms.
+    go run ./cmd/c64jumprun          # start
+    go test ./internal/...           # tests (SHOTS=<folder> saves pictures)
+    DIST=dist tools/build-jumprun.sh # packages for all systems
 
-    go run ./cmd/testraum dist      # writes dist/testraum.prg and dist/testraum.asm (ACME)
-    go test ./internal/...          # SHOTS=<folder> saves pictures of the tests
-
-Joystick in port 2. F1 controls (up jumps, fire shoots / fire jumps), F3 figure (2 / 1 sprites), F5 jump height, F7 speed, RETURN falling from high up (nothing / energy / deadly), DEL from how many characters on.
+Pure Go without cgo; all dependencies are in `third_party`. Technical notes: `docs/HANDOVER.md`.

@@ -1,0 +1,13 @@
+{APP} for macOS ({CPU}, macOS 11 or newer)
+{OTHER}
+
+1. Drag "{APP}.app" into your Applications folder.
+2. The app is not notarized by Apple, so macOS blocks it the first time.
+   Open Terminal and run this once:
+
+       xattr -cr "/Applications/{APP}.app"
+
+   Then start the app normally.
+
+   Alternative without Terminal: try to open the app, then go to
+   System Settings > Privacy & Security, scroll down and click "Open Anyway".

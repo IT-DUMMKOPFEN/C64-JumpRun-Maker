@@ -1,0 +1,40 @@
+C64 JumpRun Maker - Changelog
+=============================
+
+A jump and run maker for the Commodore 64 (test version)
+for Windows 11, macOS (Apple silicon and Intel) and Linux.
+
+
+Version 0.1
+-----------
+
+The first version with the program (made from C64 TopDown GM).
+
+Player
+- One or two sprites high. Two sprites: legs and upper body are separate, so
+  he runs and aims at the same time.
+- Run, jump (hold = higher), climb, duck, crawl, aim and shoot in 8 directions.
+- Two controls: up jumps and fire shoots, or fire jumps.
+- Ladders: no falling off, taken when near, caught in a jump, passable in
+  platforms.
+- A fall from high up: nothing, costs energy or a life, from a depth you set.
+- After losing a life: the last save point or start, or where he entered the
+  room.
+
+Map
+- Every character has a property: background, wall, platform (open from below),
+  ladder, deadly. Single cells can differ.
+- Rooms change to the left, right, up and down. Open below without a room there
+  is an abyss.
+- Locked doors open as a whole when the player walks against them with the key.
+
+Program
+- Panel for the poses of the player with a preview, panel for the movement.
+- Templates: Platforms, Action, Adventure (own graphics, free to use).
+- Sprite, character, PETSCII and map editor, HUD, story and dialogs, keys,
+  switches, save points, sounds, pictures, SID music, test, check, export as
+  PRG and ACME source - as in C64 TopDown GM.
+
+Not in yet: grenades, enemies with gravity that notice and follow the player,
+objects to use, refill stations, colour animations, bosses of 2 x 2 sprites,
+tutorial.

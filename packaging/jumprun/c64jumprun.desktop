@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=C64 JumpRun Maker
+GenericName=C64 Jump and Run Maker
+Comment=Make jump and run games for the Commodore 64
+Exec=c64jumprun %f
+Icon=c64jumprun
+Terminal=false
+Categories=Development;Game;
+Keywords=C64;Commodore;game;maker;sprites;PETSCII;

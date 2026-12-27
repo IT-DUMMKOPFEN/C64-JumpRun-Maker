@@ -415,7 +415,7 @@ func (f *Font) ACME(name string, addr int) string {
 	var w strings.Builder
 	label := asmLabel(name)
 	tw, th := f.TileSize()
-	fmt.Fprintf(&w, "; Character set %q – made with C64 TopDown GM\n", name)
+	fmt.Fprintf(&w, "; Character set %q – made with C64 JumpRun Maker\n", name)
 	if f.Multi {
 		w.WriteString("; 256 characters, multicolor (4 × 8 double wide pixels), 2048 bytes\n")
 		w.WriteString("; bit pairs: %00 $d021, %01 $d022, %10 $d023, %11 character color (color RAM 8-15)\n")

@@ -450,7 +450,7 @@ func (b *SpriteBank) ACME(name string, addr int) string {
 	var w strings.Builder
 	cn := func(c uint8) string { return ColorNames[c&15] }
 	label := asmLabel(name)
-	fmt.Fprintf(&w, "; Sprites %q – made with C64 TopDown GM\n", name)
+	fmt.Fprintf(&w, "; Sprites %q – made with C64 JumpRun Maker\n", name)
 	fmt.Fprintf(&w, "; %d sprites, 64 bytes each (63 bytes data + 1 byte info)\n", len(b.Sprites))
 	fmt.Fprintf(&w, "; assemble: acme --cpu 6510 %s.asm  (writes %s.prg with load address)\n", name, name)
 	w.WriteString("; to include it into your own source, remove the !to line and set * to\n")
