@@ -14,7 +14,7 @@ import (
 var AppName = "C64 JumpRun Maker"
 
 // AppVersion is the version of the program.
-const AppVersion = "0.4.1"
+const AppVersion = "0.5"
 
 // AppAuthor and AppLicense appear on the info page.
 const AppAuthor = "IT-Dummköpfen"
@@ -90,6 +90,7 @@ type App struct {
 	spr *sprEditor  // the sprite editor
 	fnt *fntEditor  // the character editor
 	mp  *mapEditor  // the map editor
+	tut *tutorial   // the interactive tutorial (nil when not running)
 
 }
 
@@ -110,7 +111,7 @@ func New(host Host) *App {
 		a.later(func() { a.modal = &welcomeDialog{} })
 	} else {
 		a.later(func() {
-			if a.modal == nil && a.ge.path == "" {
+			if a.modal == nil && a.tut == nil && a.ge.path == "" {
 				a.modal = &newGameDialog{start: true}
 			}
 		})
@@ -330,6 +331,14 @@ func (a *App) frameOnce() *gfx.Image {
 	a.needAnim = false
 	a.img.ResetClip()
 	a.ui.marks = nil
+	// the mouse over the tutorial window belongs to the tutorial, not to the editor below
+	var saved Input
+	blocked := a.tutBlocks()
+	if blocked {
+		saved = a.in
+		a.in.Pressed, a.in.Released, a.in.Wheel, a.in.Double = [3]bool{}, [3]bool{}, 0, false
+		a.in.MX, a.in.MY = -1000, -1000
+	}
 	switch {
 	case a.pet != nil && a.pet.open:
 		a.petFrame()
@@ -350,6 +359,11 @@ func (a *App) frameOnce() *gfx.Image {
 		a.gameAutosave()
 	}
 	a.img.ResetClip()
+	if blocked {
+		a.in.Pressed, a.in.Released, a.in.Wheel, a.in.Double = saved.Pressed, saved.Released, saved.Wheel, saved.Double
+		a.in.MX, a.in.MY = saved.MX, saved.MY
+	}
+	a.tutorialFrame()
 	a.img.ResetClip()
 	a.ui.drawTooltip()
 	if !a.in.Down[0] && !a.in.Down[1] && !a.in.Down[2] {

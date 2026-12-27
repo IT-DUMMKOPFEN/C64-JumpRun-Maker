@@ -5,6 +5,17 @@ A jump and run maker for the Commodore 64 (test version)
 for Windows 11, macOS (Apple silicon and Intel) and Linux.
 
 
+Version 0.5
+-----------
+
+- Tutorial (menu Help): 29 steps make a small game of two rooms – figure,
+  guard, grenades, computer, door, recharge station, boss, HUD. Every step can
+  show itself, ticks itself off and goes on later where you stopped. English
+  and German, hires and multicolour.
+- Two new templates with their own graphics and rooms: "Cave" (small figure,
+  glowing lava, key) and "Space station" (tall figure, acid, soldiers, boss).
+
+
 Version 0.4.1
 -------------
 
@@ -117,4 +128,3 @@ Program
   switches, save points, sounds, pictures, SID music, test, check, export as
   PRG and ACME source - as in C64 TopDown GM.
 
-Not in yet: tutorial.

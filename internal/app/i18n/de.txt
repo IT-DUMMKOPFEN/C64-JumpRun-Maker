@@ -1245,3 +1245,9 @@
 3614	Auch mit dem zweiten Feuerknopf
 3615	Besiegte Gegner kommen wieder
 3616	Aus: Wer besiegt ist, bleibt bis zum nächsten Spiel weg
+3617	Neu hier? Das Tutorial baut mit dir Schritt für Schritt ein kleines Spiel aus zwei Räumen. Du kannst jederzeit aufhören und später weitermachen (Menü Hilfe). Oder öffne ein fertiges Level, drücke F5 und ändere, was du willst.
+3618	Fertiges Level
+3619	Höhle
+3620	Raumstation
+3621	Eine kleine Figur in einer Höhle mit glühender Lava, einem Schlüssel und einer Tür zum Ausgang
+3622	Eine große Figur auf einer Raumstation: Säure, Soldaten, Munition, eine Ladestation und ein Boss

@@ -11,19 +11,39 @@ const (
 	DemoPlatform  = 1 // small figure, fire jumps
 	DemoAction    = 2 // tall figure that shoots
 	DemoAdventure = 3 // tall figure, story, key and door
-	DemoKinds     = 4
+	DemoCave      = 4 // a cave: small figure, lava, key and door
+	DemoStation   = 5 // a space station: tall figure that shoots, computer, boss
+	DemoKinds     = 6
 )
 
 // Demo makes a small level with own graphics in the mode and HUD position: rooms with steps, platforms,
 // ladders and a low passage, a figure with all poses, enemies and things to collect.
 func Demo(kind int, multi bool, hudPos, roomsX, roomsY int) *Project {
+	th := themes[kind]
+	look := kind
+	if th != nil {
+		kind = th.base
+	}
 	p := NewGame(multi, hudPos, max(1, roomsX), max(1, roomsY))
 	fw, fh := FieldSize(p.HUD.Pos)
 	nsx, nsy := p.Sections()
 	m := p.Map
 	m.BG, p.BG, m.Border, p.Border = 14, 14, 0, 0
+	if th != nil {
+		m.BG, p.BG = th.bg, th.bg
+	}
 	for i, g := range gchars {
 		c := uint16(64 + i)
+		if th != nil {
+			if own, ok := th.chars[int(c)]; ok {
+				g = own
+			} else if g.color == 0 || g.color == 6 { // dark things on a dark background
+				g.color = 15
+			}
+		}
+		if th != nil && multi { // (colours from 8 on would make multicolour characters)
+			g.color = lowColor(g.color)
+		}
 		var b [8]byte
 		for y, r := range g.rows {
 			for x := range r {
@@ -38,6 +58,9 @@ func Demo(kind int, multi bool, hudPos, roomsX, roomsY int) *Project {
 	m.Chars[32], m.Colors[32] = [8]byte{}, 0
 	// rooms
 	demo := testRooms()
+	if th != nil {
+		demo = th.rooms()
+	}
 	for ry := 0; ry < nsy; ry++ {
 		for rx := 0; rx < nsx; rx++ {
 			var r *room
@@ -55,7 +78,17 @@ func Demo(kind int, multi bool, hudPos, roomsX, roomsY int) *Project {
 		}
 	}
 	p.demoHero(kind)
-	p.demoThings(kind)
+	p.demoThings(look)
+	if th != nil {
+		p.Title = th.title
+		p.themeColors(th)
+		p.Map.SetColAnim(chGoal, th.exit, 8)
+		if look == DemoCave {
+			p.Map.SetColAnim(chSpike, []byte{2, 10, 7, 10}, 10)
+		} else {
+			p.Map.SetColAnim(chSpike, []byte{5, 13}, 14)
+		}
+	}
 	return p
 }
 
@@ -207,7 +240,11 @@ func (p *Project) demoHero(kind int) {
 }
 
 // demoThings: start, goal, enemies, pickups and the HUD.
-func (p *Project) demoThings(kind int) {
+func (p *Project) demoThings(look int) {
+	kind := look
+	if t := themes[look]; t != nil {
+		kind = t.base
+	}
 	fw, fh := FieldSize(p.HUD.Pos)
 	nsx, nsy := p.Sections()
 	kinds := p.CellKinds()
@@ -329,6 +366,20 @@ func (p *Project) demoThings(kind int) {
 		put(nsx-1, last, 27, fh-3, Action{Kind: ActGren}, chBomb)
 	default:
 		p.Title = "MY JUMP AND RUN"
+		if look == DemoCave { // a key for the way to the exit
+			put(nsx-1, 0, 30, fh-12, Action{Kind: ActKey, N: 1}, chKey)
+			x := 18
+			if fw < demoW {
+				x = 12
+			}
+			for yy := fh - 3; yy > 0; yy-- {
+				if p.CellKind(x, yy) == ActNone && p.ActionAt(x, yy) == nil {
+					p.SetAction(Action{X: x, Y: yy, Kind: ActLock, N: 1})
+					p.Map.Set(x, yy, chDoor)
+				}
+			}
+			put(nsx-1, last, 6, fh-3, Action{Kind: ActEnemy, Enemy: 1, AI: AIPatrolH, Speed: 3}, 0)
+		}
 		put(0, last, 26, fh-3, Action{Kind: ActEnemy, Enemy: 0, AI: AIWalk, Speed: 3}, 0)
 		put(nsx-1, 0, 8, fh-3, Action{Kind: ActEnemy, Enemy: 0, AI: AIWalk, Speed: 3}, 0)
 	}

@@ -9,7 +9,9 @@ var helpDE = []helpTopic{
 
 Die Karte scrollt nicht: Das Spiel zeigt sie **Raum für Raum**. Verlässt die Figur einen Raum – zur Seite, über eine Leiter, durch ein Loch –, erscheint der Raum, der auf der Karte daneben liegt.
 
-> Das ist eine frühe Testversion. Ein Tutorial und weitere Vorlagen kommen in den nächsten Versionen.
+> Neu hier? Das **Tutorial** baut mit dir Schritt für Schritt ein kleines Spiel aus zwei Räumen. Du kannst jederzeit aufhören und später weitermachen (Menü **Hilfe**).
+
+@tutorial
 
 ## Der schnellste Einstieg
 
@@ -17,7 +19,7 @@ Die Karte scrollt nicht: Das Spiel zeigt sie **Raum für Raum**. Verlässt die F
 - **F5** drücken und spielen: Cursortasten = Joystick, Strg oder Enter = Feuer.
 - Dann nach Lust und Laune ändern.
 
-Die Vorlagen: **Leer** (nichts), **Plattformen** (kleine Figur, Feuer springt), **Action** (große Figur, die in alle Richtungen schießt) und **Abenteuer** (jemand zum Reden, ein Schlüssel und eine verschlossene Tür). Ihre Grafik ist selbst gezeichnet; du darfst sie frei verwenden.
+Die Vorlagen: **Leer** (nichts), **Plattformen** (kleine Figur, Feuer springt), **Action** (große Figur, die in alle Richtungen schießt), **Abenteuer** (jemand zum Reden, ein Computer, ein Schlüssel und eine verschlossene Tür), **Höhle** (kleine Figur, Lava, Schlüssel) und **Raumstation** (große Figur, Säure, Soldaten, Boss). Ihre Grafik ist selbst gezeichnet; du darfst sie frei verwenden.
 
 ## Ein eigenes Spiel in acht Schritten
 

@@ -287,6 +287,10 @@ func (a *App) gameMenus() []*Menu {
 		{Title: "Help", Items: []MenuItem{
 			item("Help", "F1", func() { a.openHelp("start") }),
 			sep(),
+			item("Tutorial: make a game step by step …", "", func() { a.later(a.startTutorial) }),
+			item("Tutorial from the beginning: hires game", "", func() { a.later(func() { a.startTutorialMode(false, true) }) }),
+			item("Tutorial from the beginning: multicolor game", "", func() { a.later(func() { a.startTutorialMode(true, true) }) }),
+			sep(),
 			item("Test the sound", "", func() { a.later(a.soundCheck) }),
 			item("Keyboard shortcuts", "", func() { a.openHelp("keys") }),
 			item("Info: version, credits", "", func() { a.openHelp("info") }),
@@ -907,6 +911,7 @@ func (a *App) gameDoExport(kind string) {
 		a.host.Info(AppName, err.Error())
 		return
 	}
+	e.exports++
 	e.exports++
 	a.setStatus(fmt.Sprintf(T("Saved: %s (%d bytes)"), filepath.Base(p), len(data)))
 }

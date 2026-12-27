@@ -10,7 +10,9 @@ var helpEN = []helpTopic{
 
 The map does not scroll: the game shows it **room by room**. When the figure leaves a room – to the side, up a ladder, through a hole – the room next to it on the map appears.
 
-> This is an early test version. A tutorial and more templates come in the next versions.
+> New here? The **tutorial** makes a small game of two rooms with you, step by step. You can stop it at any time and go on later (menu **Help**).
+
+@tutorial
 
 ## The fastest start
 
@@ -18,7 +20,7 @@ The map does not scroll: the game shows it **room by room**. When the figure lea
 - Press **F5** and play: cursor keys = joystick, Ctrl or Enter = fire.
 - Then change whatever you like.
 
-The templates: **Empty** (nothing), **Platforms** (a small figure, fire jumps), **Action** (a tall figure that shoots in all directions) and **Adventure** (somebody to talk to, a key and a locked door). Their graphics are own drawings; you may use them freely.
+The templates: **Empty** (nothing), **Platforms** (a small figure, fire jumps), **Action** (a tall figure that shoots in all directions), **Adventure** (somebody to talk to, a computer, a key and a locked door), **Cave** (a small figure, lava, a key) and **Space station** (a tall figure, acid, soldiers, a boss). Their graphics are own drawings; you may use them freely.
 
 ## A game of your own in eight steps
 

@@ -40,7 +40,7 @@ func (a *App) modeButtons(id string, x, y, w int, multi bool) bool {
 type welcomeDialog struct{ multi bool }
 
 func (d *welcomeDialog) Title() string          { return "Welcome to " + AppName }
-func (d *welcomeDialog) Size(a *App) (int, int) { return 640, 304 }
+func (d *welcomeDialog) Size(a *App) (int, int) { return 680, 304 }
 func (d *welcomeDialog) Draw(a *App, r gfx.Rect) {
 	m := a.img
 	th := a.th
@@ -52,10 +52,15 @@ func (d *welcomeDialog) Draw(a *App, r gfx.Rect) {
 	y += 6
 	d.multi = a.modeButtons("wel_m", r.X, y, r.W, d.multi)
 	y += 44
-	y = a.panelText(r.X, y, r.W, "New here? Open the ready-made level: four rooms and a figure with all its pictures. Press F5 to play it, then change whatever you like.", false)
+	y = a.panelText(r.X, y, r.W, "New here? The tutorial makes a small game of two rooms with you, step by step. You can stop it at any time and go on later (menu Help). Or open a ready-made level, press F5 and change whatever you like.", false)
 	y += 14
-	bw := (r.W - 16) / 3
-	if u.ButtonEx("wel_tut", gfx.Rect{X: r.X, Y: y, W: bw, H: 34}, "Open the ready-made level", true, true) {
+	bw := (r.W - 24) / 4
+	if u.ButtonEx("wel_tut", gfx.Rect{X: r.X, Y: y, W: bw, H: 34}, "Start the tutorial", true, true) {
+		a.closeModal(false)
+		mc := d.multi
+		a.later(func() { a.startTutorialMode(mc, true) })
+	}
+	if u.Button("wel_level", gfx.Rect{X: r.X + bw + 8, Y: y, W: bw, H: 34}, "Ready-made level") {
 		a.closeModal(false)
 		mc := d.multi
 		a.later(func() {
@@ -63,18 +68,18 @@ func (d *welcomeDialog) Draw(a *App, r gfx.Rect) {
 			a.gameApplyTemplate(tplAction)
 		})
 	}
-	if u.Button("wel_help", gfx.Rect{X: r.X + bw + 8, Y: y, W: bw, H: 34}, "Read the help") {
+	if u.Button("wel_help", gfx.Rect{X: r.X + 2*(bw+8), Y: y, W: bw, H: 34}, "Read the help") {
 		a.closeModal(false)
 		a.ge.p = game.NewMode(d.multi)
 		a.later(func() { a.openHelp("start") })
 	}
-	if u.Button("wel_new", gfx.Rect{X: r.X + 2*(bw+8), Y: y, W: bw, H: 34}, "Start right away") {
+	if u.Button("wel_new", gfx.Rect{X: r.X + 3*(bw+8), Y: y, W: bw, H: 34}, "Start right away") {
 		mc := d.multi
 		a.closeModal(false)
 		a.later(func() { a.modal = &newGameDialog{multi: mc} })
 	}
 	y += 50
-	m.Text(font.UI, r.X, y, T("F1 opens the help at any time · F5 plays the game"), th.TextDim)
+	m.Text(font.UI, r.X, y, T("F1 opens the help at any time · the tutorial is in the Help menu"), th.TextDim)
 }
 
 // newGameDialog: a new game – hires or multicolour, the HUD position and the size of the map in
@@ -89,7 +94,7 @@ type newGameDialog struct {
 }
 
 func (d *newGameDialog) Title() string          { return "New game" }
-func (d *newGameDialog) Size(a *App) (int, int) { return 600, 500 }
+func (d *newGameDialog) Size(a *App) (int, int) { return 600, 532 }
 func (d *newGameDialog) Draw(a *App, r gfx.Rect) {
 	u := &a.ui
 	m := a.img
@@ -140,15 +145,15 @@ func (d *newGameDialog) Draw(a *App, r gfx.Rect) {
 	y += 6
 	m.TextL(font.UIB, gfx.Rect{X: x, Y: y, W: w, H: 20}, T("Template"), th.Text)
 	y += 22
-	tw := (w - 12) / 4
+	tw := (w - 8) / 3
 	for t := 0; t < tplCount; t++ {
-		br := gfx.Rect{X: x + t*(tw+4), Y: y, W: tw, H: 28}
+		br := gfx.Rect{X: x + t%3*(tw+4), Y: y + t/3*32, W: tw, H: 28}
 		if u.ButtonEx("ng_tpl"+itoa(t), br, tplNames[t], d.tpl == t, true) {
 			d.tpl = t
 		}
 		u.Tip("ng_tpl"+itoa(t), br, tplTips[t])
 	}
-	y += 34
+	y += 66
 	y = a.panelText(x, y, w, tplTips[d.tpl], true)
 	by := r.Bottom() - 34
 	if u.ButtonEx("ng_ok", gfx.Rect{X: r.Right() - 340, Y: by, W: 170, H: 30}, "Make the game", true, true) {

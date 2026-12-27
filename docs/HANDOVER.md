@@ -1,6 +1,6 @@
 # C64 JumpRun Maker – Übergabe
 
-Stand: 27.12.2026, Version **0.4.1**, Stufe 5 (Zeichen- und Farbanimationen, Bosse 2 × 2) fertig. Repository `IT-DUMMKOPFEN/C64-JumpRun-Maker`, Vorlage `IT-DUMMKOPFEN/C64-TopDownGM` 0.7 (dortiges `docs/HANDOVER.md` beschreibt das Gerüst).
+Stand: 27.12.2026, Version **0.5**, Stufe 6 (Tutorial, Vorlagen Höhle und Raumstation) fertig. Repository `IT-DUMMKOPFEN/C64-JumpRun-Maker`, Vorlage `IT-DUMMKOPFEN/C64-TopDownGM` 0.7 (dortiges `docs/HANDOVER.md` beschreibt das Gerüst).
 
 ## Entscheidungen des Nutzers
 - Steuerung: Hoch = Sprung, Feuer = Schuss (halten + Richtung zielt); wahlweise Feuer = Sprung für Spiele ohne Schießen. 45 Grad nach oben und unten.
@@ -13,7 +13,7 @@ Stand: 27.12.2026, Version **0.4.1**, Stufe 5 (Zeichen- und Farbanimationen, Bos
 - Spielgefühl des Testraums ist abgenommen: Sprung 4 Zeichen, Tempo 1,75, Schwerkraft 48 sind Standard.
 
 ## Stufen
-1. Testraum (fertig) 2. App, Editoren, Raumwechsel (fertig) 3. Granaten, Gegner mit Schwerkraft/Sichtfeld/Verfolgung, Gegner 2 Sprites hoch oder lang (fertig) 4. benutzbare Gegenstände, Storyline, Figuren, Ladestationen (fertig) 5. Block- und Farbanimationen, Bosse 2×2 (fertig) 6. Vorlagen, Tutorial, Pakete
+1. Testraum (fertig) 2. App, Editoren, Raumwechsel (fertig) 3. Granaten, Gegner mit Schwerkraft/Sichtfeld/Verfolgung, Gegner 2 Sprites hoch oder lang (fertig) 4. benutzbare Gegenstände, Storyline, Figuren, Ladestationen (fertig) 5. Block- und Farbanimationen, Bosse 2×2 (fertig) 6. Vorlagen, Tutorial, Pakete (fertig)
 
 ## Code (`internal/game`)
 - `project.go` Modell (.c64jump), `hero.go` Spielfigur: `Hero` (Posen, Maße, Bewegung), Posen-Tabellen, Konstanten; `player.go` 6502 des Spielers; `engine.go` übriges Spiel (aus TopDownGM, Scrolling entfernt); `build.go`/`gentables.go` Generator; `demo*.go` Vorlagen-Level mit eigener Grafik (Figuren per Code gezeichnet).
@@ -33,11 +33,12 @@ Stand: 27.12.2026, Version **0.4.1**, Stufe 5 (Zeichen- und Farbanimationen, Bos
 - Besiegte Gegner: `killed` (Bits), Nummer = `secen` des Raums + Platz in der Liste (`!ifdef GONE`, Option `Project.Respawn`).
 - Raumwechsel: `enter` schaltet Bild und Sprites ab, `frame1` schaltet das Bild mit der ersten neuen Sprite-Liste ein (`showr`).
 - Test in echtem VICE ohne C64-ROMs: Ersatz-Kernal, der nur wartet, PRG über den Fernmonitor laden (`load`, `r PC=$0810`), Tasten mit xdotool (Joystick Port 2 = Ziffernblock, `-joydev2 1`).
+- Vorlagen mit eigenem Aussehen: `themes.go` (`theme`: Zeichen, Farben, Räume; `base` = Figur und Regeln). `TestReach` prüft, dass alles erreichbar ist.
 - Rechenzeit: Grundlast etwa 12 000 von 19 656 Takten, jeder große Gegner etwa 1 700.
 - Exportierter Quelltext: keine Labels wie `shx`/`shy`, das sind illegale Opcodes (`TestACME`).
 
 ## Oberfläche (`internal/app`)
-`heropanel.go` (Posen, Bewegung), `gameCharProps` (Eigenschaften), `templates.go`. Tutorial und Softscrolling sind entfernt. Neue Texte in `i18n/en.txt` und `de.txt` ab Nummer 3400; Texte mit Zahlen nicht mit `T()` um die Vorlage, wenn sie danach gezeichnet werden.
+`heropanel.go` (Posen, Bewegung), `gameCharProps` (Eigenschaften), `templates.go`. Softscrolling ist entfernt. Tutorial: `tutorial.go` (Fenster, aus TopDownGM), `tutsteps.go` (Schritte), Level in `game/tutorial.go` (`TutorialStart` → `Tutorial`); „Zeig es mir“ kopiert aus dem fertigen Level. Neue Texte in `i18n/en.txt` und `de.txt` ab Nummer 3400; Texte mit Zahlen nicht mit `T()` um die Vorlage, wenn sie danach gezeichnet werden.
 
 ## Befehle
 `go test ./internal/...` (`SHOTS=<ordner>` schreibt Bilder), `DIST=/tmp/x tools/build-jumprun.sh`, `python3 tools/genicon.py`, `python3 tools/i18ncheck.py internal/app/i18n/de.txt`.

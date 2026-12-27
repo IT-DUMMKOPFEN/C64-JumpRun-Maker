@@ -358,6 +358,15 @@ func renderHelp(a *App, h *helpDialog, body string, x, y, w int) int {
 				h.go2(id)
 			}
 			y += font.Body.Height + 8
+		case t == "@tutorial":
+			flush()
+			bw := font.UIB.Width(T("Start the tutorial")) + 40
+			br := gfx.Rect{X: x, Y: y, W: bw, H: 30}
+			if u.ButtonEx("h_tut", br, T("Start the tutorial"), true, true) {
+				a.closeModal(false)
+				a.later(a.startTutorial)
+			}
+			y += 42
 		case t == "@palette":
 			flush()
 			y = drawPaletteTable(a, x, y, w)

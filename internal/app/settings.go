@@ -24,6 +24,9 @@ type Settings struct {
 	Window        WindowState         `json:"window"`
 	Lang          string              `json:"lang"` // "" English, "de"
 
+	TutorialStep int  `json:"tutorialStep"`
+	TutorialMC   bool `json:"tutorialMC"`
+
 	Mute       bool     `json:"mute"`                 // no sound in the game test
 	Recent     []string `json:"recent,omitempty"`     // recently opened games
 	AutosaveOf string   `json:"autosaveOf,omitempty"` // the file of the automatic backup
