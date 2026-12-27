@@ -1737,9 +1737,23 @@ acgoal  lda #SNDGOAL
 +       sta rstart
         tax
         jmp gostart
-acstory ldy #3
+acstory
+!ifdef OBJECTS
+        ldy #5                  ; used with down: also again
+        lda (p2),y
+        and #1
+        bne +
+!endif
+        ldy #3                  ; by touch: only when it is new
+        lda (p2),y
+        sec
+        sbc #1
+        cmp story
+        bcc acstorx
++       ldy #3
         lda (p2),y
         jmp storypt
+acstorx rts
 acenergy
         ldy #3
         lda (p2),y
@@ -2909,6 +2923,8 @@ dlgfn   lda joy
 dlgclose
         lda #0
         sta dlg
+        lda #1                  ; what he touches now does not trigger once more
+        sta atfirst
         jsr drawsec
         jsr drawhud
         lda dlgq

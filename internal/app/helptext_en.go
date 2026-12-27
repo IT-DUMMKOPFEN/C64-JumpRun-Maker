@@ -10,6 +10,8 @@ var helpEN = []helpTopic{
 
 The map does not scroll: the game shows it **room by room**. When the figure leaves a room – to the side, up a ladder, through a hole – the room next to it on the map appears.
 
+> How does this or that work? **F12** opens the **short guides**: 30 small how-tos with moving pictures. The window stays open while you work. The film icon in the header of a section opens the guide about it.
+
 > New here? The **tutorial** makes a small game of two rooms with you, step by step. You can stop it at any time and go on later (menu **Help**).
 
 @tutorial
@@ -334,7 +336,7 @@ The preview shows the dialog of the chosen story point in the room; **Show it la
 
 ## Questions
 
-If the **last line** of a dialog starts with **?** (for example "?WILL YOU HELP US"), the last page asks a question with **YES** and **NO**: the joystick left / right chooses, fire answers. Only **YES** counts the story point as reached and opens its doors; after **NO** the player can come back and answer again.
+If the **last line** or the last page (after **//**) of a dialog starts with **?** (for example "?WILL YOU HELP US"), the last page asks a question with **YES** and **NO**: the joystick left / right chooses, fire answers. Only **YES** counts the story point as reached and opens its doors; after **NO** the player can come back and answer again.
 
 ## Doors
 
@@ -786,6 +788,7 @@ In the game editor the same is on the left under **Characters: walls, ladders �
 = F2 / F3 | map and actions / screen with HUD
 = F4 | room overview
 = F5 | test the game
+= F12 | short guides with moving pictures (again: fold the window)
 = Shift+F5 | test from the room under the mouse
 = Shift+F7 | check the game
 = F6 / F7 / F8 / F9 | sprite / character / PETSCII / map editor

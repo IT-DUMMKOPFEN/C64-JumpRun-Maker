@@ -11,6 +11,8 @@ Die Karte scrollt nicht: Das Spiel zeigt sie **Raum für Raum**. Verlässt die F
 
 > Neu hier? Das **Tutorial** baut mit dir Schritt für Schritt ein kleines Spiel aus zwei Räumen. Du kannst jederzeit aufhören und später weitermachen (Menü **Hilfe**).
 
+> Wie geht dies oder das? **F12** öffnet die **Kurzanleitungen**: 30 kleine Anleitungen mit bewegten Bildern. Das Fenster bleibt beim Arbeiten offen. Das Film-Symbol in der Überschrift eines Bereichs öffnet die Anleitung dazu.
+
 @tutorial
 
 ## Der schnellste Einstieg
@@ -333,7 +335,7 @@ Die Vorschau zeigt den Dialog des gewählten Story-Punkts im Raum; **Groß auf d
 
 ## Fragen
 
-Beginnt die **letzte Zeile** eines Dialogs mit **?** (zum Beispiel „?WILL YOU HELP US“), stellt die letzte Seite eine Frage mit **YES** und **NO**: Joystick links / rechts wählt, Feuer antwortet. Nur **YES** zählt den Story-Punkt als erreicht und öffnet seine Türen; nach **NO** kann der Spieler wiederkommen und neu antworten.
+Beginnt die **letzte Zeile** oder die letzte Seite (nach **//**) eines Dialogs mit **?** (zum Beispiel „?WILL YOU HELP US“), stellt die letzte Seite eine Frage mit **YES** und **NO**: Joystick links / rechts wählt, Feuer antwortet. Nur **YES** zählt den Story-Punkt als erreicht und öffnet seine Türen; nach **NO** kann der Spieler wiederkommen und neu antworten.
 
 ## Türen
 
@@ -784,6 +786,7 @@ Im Spiele-Editor findest du dasselbe links unter **Zeichen: Wände, Leitern …*
 = F2 / F3 | Karte und Aktionen / Bildschirm mit HUD
 = F4 | Raumübersicht
 = F5 | Spiel testen
+= F12 | Kurzanleitungen mit bewegten Bildern (noch einmal: Fenster einklappen)
 = Umschalt+F5 | Test ab dem Raum unter der Maus
 = Umschalt+F7 | Spiel prüfen
 = F6 / F7 / F8 / F9 | Sprite- / Zeichen- / PETSCII- / Map-Editor

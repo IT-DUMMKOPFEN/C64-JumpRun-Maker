@@ -1,6 +1,6 @@
 # C64 JumpRun Maker – Übergabe
 
-Stand: 27.12.2026, Version **0.6** (19-Punkte-Liste des Nutzers: Tempo, Zellfarben, Blöcke/Türen, Schrift, Dialoge, Sprite-Figuren). Repository `IT-DUMMKOPFEN/C64-JumpRun-Maker`, Vorlage `IT-DUMMKOPFEN/C64-TopDownGM` 0.7 (dortiges `docs/HANDOVER.md` beschreibt das Gerüst).
+Stand: 27.12.2026, Version **0.7** (Kurzanleitungen mit bewegten Bildern; davor 0.6: 19-Punkte-Liste). Repository `IT-DUMMKOPFEN/C64-JumpRun-Maker`, Vorlage `IT-DUMMKOPFEN/C64-TopDownGM` 0.7 (dortiges `docs/HANDOVER.md` beschreibt das Gerüst).
 
 ## Entscheidungen des Nutzers
 - Steuerung: Hoch = Sprung, Feuer = Schuss (halten + Richtung zielt); wahlweise Feuer = Sprung für Spiele ohne Schießen. 45 Grad nach oben und unten.
@@ -53,3 +53,11 @@ Stand: 27.12.2026, Version **0.6** (19-Punkte-Liste des Nutzers: Tempo, Zellfarb
 
 ## Arbeitsweise
 Deutsch; nie ohne ausdrückliches OK pushen oder ein Release machen. Pakete für Windows 11, macOS Silicon, macOS Intel und Linux.
+
+## Kurzanleitungen (ab 0.7)
+
+- `internal/app/howtos.go`: Inhalte (Texte EN/DE, Editor, offene Bereiche, Film-Skript, Prüfung des Ergebnisses). Neue Anleitung = neuer Eintrag; `sections` verknüpft sie mit dem Film-Symbol der Bereiche, `help` mit der Hilfeseite.
+- `internal/app/film.go`: Filme sind keine Dateien. Eine unsichtbare zweite App (`ghost`) wird per Skript bedient (`tap`, `cell`, `drag`, `typed`, `play` …), das Spiel läuft im eingebauten Emulator. `play("R60 G14 D8 F4 .30")`: Joystick mit Bildzahl, `G14` = laufe zu Spalte 14.
+- `internal/app/howto.go`: Fenster, Suche, „Zeig mir, wo“, Beispiel öffnen. `internal/game/howto.go`: Beispielraum.
+- `howto_test.go` spielt alle Filme in beiden Sprachen und prüft die Ergebnisse. Bildbögen: `SHOTS=/tmp/s HOW=door go test ./internal/app -run TestHowtoShots`.
+- TopDownGM hat das noch nicht (soll später folgen).

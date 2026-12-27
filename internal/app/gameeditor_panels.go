@@ -308,7 +308,7 @@ func (a *App) gameTplDefaults() {
 		for used[n] {
 			n++
 		}
-		e.tpl.N = n
+		e.tpl.N, e.tpl.Target = n, 0 // (the number of a goal must not end up in a start)
 	}
 	e.tpl.Use, e.tpl.Need, e.tpl.Change, e.tpl.Once = e.kind == game.ActStation, 0, false, false
 	if e.tpl.Fill == 0 {

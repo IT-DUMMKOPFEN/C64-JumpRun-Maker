@@ -1362,3 +1362,23 @@
 3731	Groß in der Mitte zeigen
 3732	Dieses Bild als Gruppe bearbeiten
 3733	Seine Sprites werden zur Sprite-Gruppe in der Mitte: über alle hinweg zeichnen
+3734	Kurzanleitungen
+3735	Kurzanleitungen mit bewegten Bildern: Wie geht …?
+3736	Kurzanleitungen schließen
+3737	Fenster ein- / ausklappen
+3738	Großes oder kleines Bild
+3739	Suchen
+3740	Nichts gefunden – versuch ein anderes Wort.
+3741	Alle Anleitungen
+3742	Schritt
+3743	Gleich noch einmal …
+3744	Klick: anhalten / weiter
+3745	Zeig mir, wo
+3746	Markiert die Stellen dieses Schritts nacheinander in deinem eigenen Spiel
+3747	Beispiel öffnen
+3748	Öffnet das fertige Beispiel dieser Anleitung zum Ausprobieren und Auseinandernehmen
+3749	Mehr in der Hilfe
+3750	Noch einmal
+3751	Beispiel geöffnet: %s
+3752	In diesem Schritt gibt es im Fenster nichts zu markieren
+3753	Kurzanleitung mit bewegten Bildern

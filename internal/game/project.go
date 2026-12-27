@@ -55,6 +55,15 @@ func IsCell(kind int) bool {
 	return false
 }
 
+// IsWide: things that often cover several cells (doors, computers, stations …): painted by dragging.
+func IsWide(kind int) bool {
+	switch kind {
+	case ActStory, ActDoor, ActLock, ActGate, ActSwitch, ActGoal, ActCheck, ActStation:
+		return true
+	}
+	return false
+}
+
 // ActNames for the editor.
 var ActNames = [ActKinds]string{"Nothing", "Wall", "Death", "Start", "Goal", "Enemy", "Story point", "Door", "Extra energy", "Extra life", "Key", "Locked door", "Switch", "Gate", "Save point", "Platform", "Ladder", "Air", "Grenades", "Recharge station", "Ammunition"}
 

@@ -1367,3 +1367,23 @@
 3731	Show it large in the middle
 3732	Edit this picture as a group
 3733	Its sprites become the sprite group in the middle: draw across them
+3734	Short guides
+3735	Short guides with moving pictures: how do I …?
+3736	Close the short guides
+3737	Fold / unfold the window
+3738	Large or small picture
+3739	Search
+3740	Nothing found – try another word.
+3741	All guides
+3742	Step
+3743	From the beginning …
+3744	Click: pause / go on
+3745	Show me where
+3746	Marks the places of this step one after the other in your own game
+3747	Open this example
+3748	Opens the finished example of this guide, to try it and take it apart
+3749	More in the help
+3750	Play it again
+3751	Example opened: %s
+3752	This step has nothing to mark in the window
+3753	Short guide with moving pictures

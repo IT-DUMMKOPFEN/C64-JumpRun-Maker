@@ -5,6 +5,29 @@ A jump and run maker for the Commodore 64 (test version)
 for Windows 11, macOS (Apple silicon and Intel) and Linux.
 
 
+Version 0.7
+-----------
+
+Short guides
+- 30 short guides with moving pictures: Help > Short guides, F12 or the film
+  icon in the headers of the sections. Doors, text boxes, blocks, enemies,
+  sprites, HUD, sound, export and more, with a search.
+- The films are played live by the program itself: always in your language
+  and with the real buttons, and the game runs in the built-in C64.
+- "Show me where" marks the places in your own game one after the other,
+  "Open this example" opens the finished example.
+- The help pages have links to the guides that belong to them.
+
+Fixed and better
+- macOS: the function keys F3, F4, F5, F7, F8 and F9 did not work.
+- Doors, story points, stations, switches, goals and save points can be
+  painted over several cells with the mouse button held.
+- A dialog that comes by touch is shown once, not again while the player
+  walks on. Objects used with down show it again as before.
+- A question (last line with ?) also works as the last page after //.
+- The action "Start" no longer takes over the number of a goal.
+
+
 Version 0.6
 -----------
 
