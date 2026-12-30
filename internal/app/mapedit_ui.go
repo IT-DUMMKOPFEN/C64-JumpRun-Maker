@@ -91,6 +91,7 @@ func (a *App) mapMenus() []*Menu {
 			item("Save the game", "Ctrl+S", func() { a.later(func() { a.edSaveGame(linkMap) }) }),
 			sep(),
 			item("Import a CharPad project (.ctm) …", "Ctrl+O", func() { a.later(a.mapOpen) }),
+			item("Characters from pictures (PNG, 8 × 8) …", "", func() { a.later(a.gameImportChars) }),
 			item("Import a character set …", "", func() { a.later(a.mapLoadCharset) }),
 			item("Import a font (only the first 64 characters) …", "", func() { a.later(a.mapLoadFont) }),
 			item("Put the C64 font back", "", func() { e.push(); game.ResetFont(e.p) }),
@@ -197,6 +198,11 @@ func (a *App) mapLeft(x, y, w int) int {
 			}
 		}
 		y += grid.H + 6
+		if u.Button("mp_png", gfx.Rect{X: x, Y: y, W: w, H: 24}, "From pictures (PNG) …") {
+			a.later(a.gameImportChars)
+		}
+		u.Tip("mp_png", gfx.Rect{X: x, Y: y, W: w, H: 24}, "Cuts pictures into 8 × 8 pixels; new characters come behind the others")
+		y += 30
 		if base == 0 {
 			y = a.panelText(x, y, w, "The marked first 64 characters (@ to ?) are the font of the game: HUD, dialogs and titles. The graphics start behind them.", true)
 		}

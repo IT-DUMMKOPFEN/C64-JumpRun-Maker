@@ -72,6 +72,9 @@ func (p *Project) dataLimit() int {
 
 // MaxSpritesOf: the most sprites the game can hold.
 func (p *Project) MaxSpritesOf() int {
+	if p.Hero.Pairs(p.Sprites) {
+		return maxSpr - 4 // four places for the pictures mirrored while playing
+	}
 	return maxSpr
 }
 
@@ -119,7 +122,12 @@ type gen struct {
 	fw, fh   int
 	nsx, nsy int
 	colOver  map[int]int // local character → its colour (when it is not the one of the map)
-	pfr      []int       // sprites of the poses (hero.go); first one to the right, to the left; number
+	pfr2     []int       // figures of two sprites: the second one, their places, mirrored to the left
+	pfdx     []int
+	pfdx2    []int
+	pfdy     []int
+	pfm      []int
+	pfr      []int // sprites of the poses (hero.go); first one to the right, to the left; number
 	psr, psl []int
 	pscn     []int
 	placed   []charmap.Placed // blocks with several pictures

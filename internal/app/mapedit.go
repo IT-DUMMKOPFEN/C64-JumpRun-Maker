@@ -152,6 +152,7 @@ func (e *mapEditor) doUndo() {
 		e.changes++
 		e.redo = append(e.redo, e.p)
 		e.p = e.undo[n-1]
+		e.mc = e.p.Multi
 		e.undo = e.undo[:n-1]
 		e.dirty = true
 		e.fixSel()
@@ -163,6 +164,7 @@ func (e *mapEditor) doRedo() {
 		e.changes++
 		e.undo = append(e.undo, e.p)
 		e.p = e.redo[n-1]
+		e.mc = e.p.Multi
 		e.redo = e.redo[:n-1]
 		e.dirty = true
 		e.fixSel()

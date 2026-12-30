@@ -1,6 +1,7 @@
 package game
 
 import (
+	"c64jumprun/internal/c64"
 	"errors"
 	"fmt"
 	"math"
@@ -285,6 +286,13 @@ func (g *gen) heroSprites() int {
 			fr = []int{-1}
 		}
 		at := len(g.pfr)
+		if h.Pairs(g.p.Sprites) { // mirrored while playing (see mirspr)
+			for _, f := range fr {
+				g.heroPair(f, ps != PoseClimb)
+			}
+			g.psr, g.psl, g.pscn = append(g.psr, at), append(g.psl, at), append(g.pscn, len(fr))
+			continue
+		}
 		for _, f := range fr {
 			g.pfr = append(g.pfr, g.addSprite(sref{idx: f}))
 		}
@@ -300,6 +308,60 @@ func (g *gen) heroSprites() int {
 	return g.pfr[0]
 }
 
+// Pairs: a whole figure with pictures of two sprites (one above the other or side by side).
+func (h *Hero) Pairs(sp []c64.Sprite) bool {
+	if h.Tall {
+		return false
+	}
+	for _, ps := range h.UsedPoses() {
+		for _, f := range h.Poses[ps] {
+			if IsPair(sp, f) {
+				return true
+			}
+		}
+	}
+	return false
+}
+
+// IsPair: sprite i and the next one form a figure.
+func IsPair(sp []c64.Sprite, i int) bool {
+	return i >= 0 && i+1 < len(sp) && sp[i].Pair != c64.PairNone
+}
+
+// heroPair adds a picture of the player: one sprite or a figure of two.
+func (g *gen) heroPair(f int, mirror bool) {
+	sp := g.p.Sprites
+	a, b, x, x2, y := g.addSprite(sref{idx: f, high: true}), 0, 0, 0, 0
+	if IsPair(sp, f) {
+		b = g.addSprite(sref{idx: f + 1, high: true})
+		if sp[f].Pair == c64.PairOver {
+			x = int(sp[f].OffX)
+			x2, y = x, 21
+		} else {
+			x, x2 = -12, 12
+		}
+	}
+	m := 0
+	if mirror {
+		m = 1
+	}
+	g.pfr, g.pfr2 = append(g.pfr, a), append(g.pfr2, b)
+	g.pfdx, g.pfdx2, g.pfdy, g.pfm = append(g.pfdx, x&255), append(g.pfdx2, x2&255), append(g.pfdy, y), append(g.pfm, m)
+}
+
+// reversed: a table with the pixels of a byte in the other order (w bits each).
+func reversed(w int) []int {
+	var t []int
+	for v := 0; v < 256; v++ {
+		r := 0
+		for i := 0; i < 8; i += w {
+			r |= v >> i & (1<<w - 1) << (8 - w - i)
+		}
+		t = append(t, r)
+	}
+	return t
+}
+
 // jumpSpeed: the speed at the start of a jump (1/256 pixels per frame) that lifts the figure n
 // characters and a little more.
 func (h *Hero) jumpSpeed() int {
@@ -311,6 +373,8 @@ func (g *gen) heroConsts(w func(string, ...any), flags map[string]bool) {
 	p := g.p
 	h := &p.Hero
 	flags["TALL"] = h.Tall
+	pairs := h.Pairs(p.Sprites)
+	flags["PAIRS"] = pairs
 	flags["FIREJUMP"] = h.Control == CtrlJump
 	flags["FALLHURT"] = h.FallMode == FallEnergy
 	flags["FALLDEAD"] = h.FallMode == FallDeath
@@ -331,6 +395,10 @@ func (g *gen) heroConsts(w func(string, ...any), flags map[string]bool) {
 	if p.HUD.Pos >= HUDRight {
 		xl, xr, shift = 12, fwpx-12, fwpx-26
 		x0, x1 = 12, fwpx-13
+		if pairs { // up to two sprites wide
+			xl, xr, shift = 24, fwpx-24, fwpx-50
+			x0, x1 = 24, fwpx-25
+		}
 	}
 	hys := 8
 	if g.fh > 20 { // (the line of the feet must stay below 256)
@@ -343,7 +411,7 @@ func (g *gen) heroConsts(w func(string, ...any), flags map[string]bool) {
 	}{{"HALF", h.Width / 2}, {"HSTAND", h.Height}, {"HLOW", min(h.Low, h.Height)}, {"TOPOFF", h.Split}, {"REACH", 8},
 		{"HANDS", min(16, h.Height-4)}, {"GRAV", h.Gravity}, {"ACC", h.Accel}, {"CRAWL", h.Crawl * 32 & 255}, {"CRAWLH", h.Crawl * 32 >> 8},
 		{"JVL", js & 255}, {"JVH", js >> 8}, {"SPL", sp & 255}, {"SPH", sp >> 8}, {"STEPPX", h.Step * 8}, {"HYS", hys},
-		{"XLEFT", xl}, {"XRIGHT", xr}, {"XSHIFT", shift}, {"XWALL0", x0}, {"XWALL1", x1},
+		{"MIRBUF", ptr0 + maxSpr - 4}, {"XLEFT", xl}, {"XRIGHT", xr}, {"XSHIFT", shift}, {"XWALL0", x0}, {"XWALL1", x1},
 		{"FALLPX", min(255, h.FallChars*8)}, {"FALLDMG", h.FallDamage}, {"FALLMORE", max(1, p.Energy/8)},
 		{"POSESTAND", PoseStand}, {"POSERUN", PoseRun}, {"POSEJUMP", PoseJump}, {"POSEFALL", PoseFall}, {"POSEDUCK", PoseDuck},
 		{"POSECRAWL", PoseCrawl}, {"POSECLIMB", PoseClimb}, {"POSEDUCKSH", PoseDuckShoot}, {"POSEAIM", PoseAim},
@@ -359,6 +427,16 @@ func (g *gen) heroConsts(w func(string, ...any), flags map[string]bool) {
 func (g *gen) heroTables(put func(string, []int)) {
 	h := &g.p.Hero
 	put("pfr", g.pfr)
+	pairs := h.Pairs(g.p.Sprites)
+	if pairs {
+		put("pfr2", g.pfr2)
+		put("pfdx", g.pfdx)
+		put("pfdx2", g.pfdx2)
+		put("pfdy", g.pfdy)
+		put("pfm", g.pfm)
+		put("revh", reversed(1))
+		put("revm", reversed(2))
+	}
 	put("psr", g.psr)
 	put("psl", g.psl)
 	put("pscn", g.pscn)
@@ -380,6 +458,9 @@ func (g *gen) heroTables(put func(string, []int)) {
 	mx, my := []int{5, 9, 10, 9, 5}, []int{32, 28, 21, 14, 9}
 	if !h.Tall {
 		mx, my = []int{4, 8, 9, 8, 4}, []int{34, 29, 21, 13, 6}
+	}
+	if pairs {
+		mx = []int{4, 12, 14, 12, 4}
 	}
 	var x, y, d []int
 	for side := 0; side < 2; side++ {

@@ -488,6 +488,11 @@ func (a *App) gameRight(x, y, w int) int {
 			a.later(func() { a.gameLoadSprites(true) })
 		}
 		y += 30
+		if u.Button("ge_sprpng", gfx.Rect{X: x, Y: y, W: w, H: 24}, "From a picture (PNG) …") {
+			a.later(a.gameImportSheet)
+		}
+		u.Tip("ge_sprpng", gfx.Rect{X: x, Y: y, W: w, H: 24}, "Sprites side by side in a picture, also figures of two sprites; they come behind the others")
+		y += 30
 		if u.Button("ge_spred2", gfx.Rect{X: x, Y: y, W: w, H: 24}, "Paint in the sprite editor …") {
 			a.later(a.gameEditSprites)
 		}
@@ -663,30 +668,95 @@ func (a *App) gameSpriteStrip(x, y, w int) int {
 	p := e.p
 	cw := 28
 	per := max(1, w/cw)
+	all := ((len(p.Sprites) + per - 1) / per) * 28
+	box := gfx.Rect{X: x, Y: y, W: w, H: min(all, 10*28)}
+	a.scrollBox(box, all, 28, &e.stripScroll)
+	old := m.SetClip(box.Intersect(m.Clip))
+	y0 := y - e.stripScroll
 	for i := range p.Sprites {
-		r := gfx.Rect{X: x + (i%per)*cw, Y: y + (i/per)*28, W: 26, H: 26}
-		m.Fill(r, a.pal.Colors[p.BG&15])
+		r := gfx.Rect{X: x + (i%per)*cw, Y: y0 + (i/per)*28, W: 26, H: 26}
+		if r.Bottom() < box.Y || r.Y >= box.Bottom() {
+			continue
+		}
+		m.Fill(r, a.spriteBG())
 		a.gameDrawSprite(&p.Sprites[i], r.X+1, r.Y+2, 1)
 		if e.sprSel == i {
 			m.Frame(r.Inset(-1), 0xFFFFFF)
 		}
-		if u.hover(r) {
-			u.Tip("ge_spr", gfx.Rect{X: x, Y: y, W: w, H: ((len(p.Sprites) + per - 1) / per) * 28}, fmt.Sprintf(T("Sprite %d"), i))
+		if u.hover(r) && u.hover(box) {
+			u.Tip("ge_spr", box, fmt.Sprintf(T("Sprite %d"), i))
 			if a.in.Pressed[0] && !u.blocked {
-				e.sprSel = i
+				e.sprSel = a.figureOf(i)
 			}
 		}
 	}
+	m.SetClip(old)
 	if len(p.Sprites) == 0 {
 		return a.panelText(x, y, w, "No sprites yet: load them (SpritePad, .c64sprites, raw) or paint them (F6). Without sprites the game uses circles.", true)
 	}
-	return y + ((len(p.Sprites)+per-1)/per)*28 + 4
+	return y + box.H + 4
 }
 
 // gameDrawSprite draws a sprite (24 × 21) at pixel size z
 func (a *App) gameDrawSprite(s *c64.Sprite, x, y, z int) {
-	m := a.img
+	a.drawSpriteMC(s, a.ge.p.SprMC1, a.ge.p.SprMC2, x, y, z)
+}
+
+// gameDrawFigure draws the figure of two sprites that begins with sprite i in the middle of r.
+func (a *App) gameDrawFigure(i int, r gfx.Rect) {
+	sp := a.ge.p.Sprites
+	if sp[i].Pair == c64.PairOver {
+		x, y := r.X+(r.W-24)/2, r.Y+(r.H-42)/2
+		a.gameDrawSprite(&sp[i], x, y, 1)
+		a.gameDrawSprite(&sp[i+1], x, y+21, 1)
+		return
+	}
+	x, y := r.X+(r.W-48)/2, r.Y+(r.H-21)/2
+	a.gameDrawSprite(&sp[i], x, y, 1)
+	a.gameDrawSprite(&sp[i+1], x+24, y, 1)
+}
+
+// spriteBG: what is behind the sprites in the lists: the background of the game, or grey when a
+// multicolour of the sprites would not be seen on it.
+func (a *App) spriteBG() uint32 {
 	p := a.ge.p
+	if p.SprMC1&15 == p.BG&15 || p.SprMC2&15 == p.BG&15 {
+		for i := range p.Sprites {
+			if p.Sprites[i].Multi {
+				return hiddenBG
+			}
+		}
+	}
+	return a.pal.Colors[p.BG&15]
+}
+
+const hiddenBG = 0x5A6470 // no colour of the C64: parts in the background colour show on it
+
+// scrollBox: a part of a panel with its own scroll position (total: height of what is in it).
+func (a *App) scrollBox(r gfx.Rect, total, step int, at *int) {
+	if a.ui.hover(r) && a.in.Wheel != 0 && !a.ui.wheelUsed && total > r.H {
+		to := clampI(*at-a.in.Wheel*step, 0, total-r.H)
+		a.ui.wheelUsed = to != *at // (at the end the panel scrolls on)
+		*at = to
+	}
+	*at = clampI(*at, 0, max(0, total-r.H))
+	if total > r.H {
+		h := max(16, r.H*r.H/total)
+		a.img.Fill(gfx.Rect{X: r.Right() - 4, Y: r.Y + *at*(r.H-h)/(total-r.H), W: 4, H: h}, a.th.TextDim)
+	}
+}
+
+// figureOf: the sprite a figure begins with.
+func (a *App) figureOf(i int) int {
+	if game.IsPair(a.ge.p.Sprites, i-1) {
+		return i - 1
+	}
+	return i
+}
+
+// drawSpriteMC draws a sprite with the given multicolours.
+func (a *App) drawSpriteMC(s *c64.Sprite, mc1, mc2 byte, x, y, z int) {
+	m := a.img
 	pal := a.pal.Colors
 	for yy := 0; yy < 21; yy++ {
 		for xx := 0; xx < 24; xx++ {
@@ -698,9 +768,9 @@ func (a *App) gameDrawSprite(s *c64.Sprite, x, y, z int) {
 				case 1:
 					c = int(s.Color)
 				case 2:
-					c = int(p.SprMC1)
+					c = int(mc1)
 				default:
-					c = int(p.SprMC2)
+					c = int(mc2)
 				}
 			} else {
 				if s.Get(xx, yy) == 0 {
@@ -792,6 +862,7 @@ func (a *App) gameFigure(x, y, w int) int {
 			}
 			y += 48
 		}
+		was, was2 := ac.Frames[d], ac.Second[d]
 		if ac.Size == game.SizeTall { // as they stand on the screen: the upper one first
 			row("ge_sm", &ac.Second[d])
 		}
@@ -802,6 +873,13 @@ func (a *App) gameFigure(x, y, w int) int {
 		row("ge_sl", &ac.Frames[d])
 		if ac.Size == game.SizeLong || ac.Size == game.SizeBig {
 			row("ge_sm", &ac.Second[d])
+		}
+		for k := range was { // a figure of two sprites brings its second one
+			if v := ac.Frames[d][k]; v != was[k] {
+				ac.SetPicture(e.p.Sprites, d, k, v)
+			} else if v := ac.Second[d][k]; v != was2[k] && game.IsPair(e.p.Sprites, v) {
+				ac.SetPicture(e.p.Sprites, d, k, v)
+			}
 		}
 		y += 4
 	}
@@ -876,10 +954,14 @@ func (a *App) gameSlot(r gfx.Rect, v *int, id string) {
 	u := &a.ui
 	m := a.img
 	u.mark(id, r)
-	m.Fill(r, a.pal.Colors[e.p.BG&15])
+	m.Fill(r, a.spriteBG())
 	m.Frame(r, a.th.BtnBorder)
 	if *v >= 0 && *v < len(e.p.Sprites) {
-		a.gameDrawSprite(&e.p.Sprites[*v], r.X+2, r.Y+2, 2)
+		if strings.HasPrefix(id, "ge_ps") && game.IsPair(e.p.Sprites, *v) { // (a pose of the player)
+			a.gameDrawFigure(*v, r)
+		} else {
+			a.gameDrawSprite(&e.p.Sprites[*v], r.X+2, r.Y+2, 2)
+		}
 	}
 	if e.slotPend == id {
 		// a sprite was clicked for this place
@@ -922,19 +1004,44 @@ func (a *App) gameSpritePicker(x, y, w int) int {
 		return a.panelText(x, y, w, "No sprites yet: load them under “Sprites” or paint them (F6).", true)
 	}
 	z, cw, ch := 2, 54, 48
+	var list []int // a figure of two sprites is one place
+	pairs := false
+	for i := range p.Sprites {
+		if a.figureOf(i) == i {
+			list = append(list, i)
+		}
+		pairs = pairs || game.IsPair(p.Sprites, i)
+	}
 	if len(p.Sprites) > 30 {
-		z, cw, ch = 1, 30, 26
+		z = 1
+		if !pairs {
+			cw, ch = 30, 26
+		}
 	}
 	per := max(1, w/cw)
-	for i := range p.Sprites {
-		r := gfx.Rect{X: x + (i%per)*cw, Y: y + (i/per)*ch, W: cw - 2, H: ch - 2}
-		m.Fill(r, a.pal.Colors[p.BG&15])
-		a.gameDrawSprite(&p.Sprites[i], r.X+(r.W-24*z)/2, r.Y+(r.H-21*z)/2, z)
+	rows := (len(list) + per - 1) / per
+	box := gfx.Rect{X: x, Y: y, W: w, H: min(rows*ch, max(5*ch, 240))}
+	if rows*ch <= 300 {
+		box.H = rows * ch
+	}
+	a.scrollBox(box, rows*ch, ch, &e.pickScroll)
+	old := m.SetClip(box.Intersect(m.Clip))
+	for k, i := range list {
+		r := gfx.Rect{X: x + (k%per)*cw, Y: y - e.pickScroll + (k/per)*ch, W: cw - 2, H: ch - 2}
+		if r.Bottom() < box.Y || r.Y >= box.Bottom() {
+			continue
+		}
+		m.Fill(r, a.spriteBG())
+		if game.IsPair(p.Sprites, i) {
+			a.gameDrawFigure(i, r)
+		} else {
+			a.gameDrawSprite(&p.Sprites[i], r.X+(r.W-24*z)/2, r.Y+(r.H-21*z)/2, z)
+		}
 		if e.sprSel == i {
 			m.Frame(r.Inset(-1), 0xFFFFFF)
 			m.Frame(r, a.th.Accent)
 		}
-		if u.hover(r) {
+		if u.hover(r) && u.hover(box) {
 			m.Frame(r, 0xFFFFFF)
 			u.Tip("ge_spk", r, fmt.Sprintf(T("Sprite %d"), i))
 			if a.in.Pressed[0] {
@@ -945,9 +1052,9 @@ func (a *App) gameSpritePicker(x, y, w int) int {
 			}
 		}
 	}
-	rows := (len(p.Sprites) + per - 1) / per
+	m.SetClip(old)
 	u.mark("ge_sprpick", gfx.Rect{X: x, Y: y, W: per * cw, H: rows * ch})
-	return y + rows*ch + 6
+	return y + box.H + 6
 }
 
 // gameCharBox: a character of the map in its colour

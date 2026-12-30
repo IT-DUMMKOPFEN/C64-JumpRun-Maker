@@ -54,6 +54,22 @@ func (a *App) testPicture(n int) (parts []testPart, w, h int) {
 	p := a.ge.p
 	if t.figure == 1 {
 		hero := &p.Hero
+		if hero.Pairs(p.Sprites) && !hero.Tall { // pictures of two sprites in a frame of 48 × 42
+			w, h = 2*c64.SpriteW, 2*c64.SpriteH
+			if l := hero.Poses[t.pose]; len(l) > 0 {
+				i := l[n%len(l)]
+				switch {
+				case !game.IsPair(p.Sprites, i):
+					parts = append(parts, testPart{spr: i, x: 12, y: c64.SpriteH})
+				case p.Sprites[i].Pair == c64.PairOver:
+					x := 12 + int(p.Sprites[i].OffX)
+					parts = append(parts, testPart{spr: i, x: x}, testPart{spr: i + 1, x: x, y: c64.SpriteH})
+				default:
+					parts = append(parts, testPart{spr: i, y: c64.SpriteH}, testPart{spr: i + 1, x: c64.SpriteW, y: c64.SpriteH})
+				}
+			}
+			return parts, w, h
+		}
 		w, h = c64.SpriteW, c64.SpriteH
 		at := func(pose, dy int) {
 			if l := hero.Poses[pose]; len(l) > 0 {
@@ -300,6 +316,12 @@ func (a *App) sprTestPanel(x, y, w int) int {
 	y += 26
 	same := len(parts) > 1 && !missing
 	gw, gh := pw/c64.SpriteW, len(parts)/max(1, pw/c64.SpriteW)
+	if len(parts) == 2 { // (one above the other or side by side)
+		gw, gh = 2, 1
+		if parts[0].x == parts[1].x {
+			gw, gh = 1, 2
+		}
+	}
 	if u.ButtonEx("sp_tedit", gfx.Rect{X: x, Y: y, W: w, H: 22}, "Edit this picture as a group", false, same) && same {
 		e.push()
 		b.GroupW, b.GroupH, b.Group = gw, gh, nil

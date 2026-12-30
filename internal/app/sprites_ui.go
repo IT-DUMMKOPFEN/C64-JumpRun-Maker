@@ -110,6 +110,7 @@ func (a *App) sprMenus() []*Menu {
 			item("Save the game", "Ctrl+S", func() { a.later(func() { a.edSaveGame(linkSprites) }) }),
 			sep(),
 			item("Import sprites from a file … (.c64sprites, .spd, .bin)", "Ctrl+O", func() { a.later(a.sprOpen) }),
+			item("Import a sheet of sprites (PNG) …", "", func() { a.later(a.gameImportSheet) }),
 			item("Import from the title picture or an image …", "", func() { a.later(a.sprOpenImport) }),
 			sep(),
 			head("Export"),
@@ -125,7 +126,7 @@ func (a *App) sprMenus() []*Menu {
 			item("Redo", "Ctrl+Y", e.doRedo),
 			sep(),
 			item("Copy sprite", "Ctrl+C", func() { c := *e.sp(); e.clip = &c }),
-			{Label: "Paste sprite", Key: "Ctrl+V", Action: edit(func(s *c64.Sprite) { *s = *e.clip }), Enabled: hasClip},
+			{Label: "Paste sprite", Key: "Ctrl+V", Action: edit(func(s *c64.Sprite) { k := s.Pair; *s = *e.clip; s.Pair = k }), Enabled: hasClip},
 			item("Clear", "Del", edit(func(s *c64.Sprite) { s.Data = [c64.SpriteBytes]byte{} })),
 			item("Invert", "I", edit(func(s *c64.Sprite) { s.Invert() })),
 			sep(),
@@ -191,7 +192,18 @@ func (a *App) sprLeft(x, y, w int) int {
 		if v := u.Checkbox("sp_ey", gfx.Rect{X: x + bw + 4, Y: y, W: bw, H: 20}, "Expand Y", s.ExpandY); v != s.ExpandY {
 			e.edit(func(s *c64.Sprite) { s.ExpandY = v })
 		}
-		y += 26
+		y += 28
+		m.Text(font.UI, x, y, "One figure with the next sprite:", th.Text)
+		y += 18
+		pw := (w - 8) / 3
+		for i, n := range []string{"no", "below", "right"} {
+			r := gfx.Rect{X: x + i*(pw+4), Y: y, W: pw, H: 22}
+			if u.ButtonEx("sp_pair"+itoa(i), r, n, int(s.Pair) == i, i == 0 || e.cur+1 < len(b.Sprites)) && int(s.Pair) != i {
+				e.setPair(uint8(i))
+			}
+			u.Tip("sp_pair"+itoa(i), r, "Large figures of two sprites: this one and the next one below it or at its right")
+		}
+		y += 28
 		if e.overlayOn {
 			m.Text(font.UI, x, y+4, "Overlay", th.Text)
 			e.overlay = u.Spinner("sp_ovn", gfx.Rect{X: x + 70, Y: y, W: w - 70, H: 22}, clampI(e.overlay, 0, len(b.Sprites)-1), 0, len(b.Sprites)-1, 1, "")

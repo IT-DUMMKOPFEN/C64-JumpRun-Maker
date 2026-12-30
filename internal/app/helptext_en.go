@@ -189,12 +189,26 @@ The **edge tool (4)**: click near the edge of a room. A **red line** shows a clo
 
 The game has room for about **158 sprites**, mirrored ones included.
 
-## The figure: 1 or 2 sprites high
+## Sprites from a picture (PNG)
+
+**Sprites → From a picture (PNG) …** imports sheets of other tools; you can also drop a PNG file onto the window. The sprites lie side by side without gaps. New ones always come **behind** those already there.
+
+- **Size**: the program finds out whether they are single sprites (24 × 21) or **figures of two sprites** (48 × 42): standing one above the other, lying side by side. You can choose it yourself too, also 24 × 42, 48 × 21 and 48 × 42 of four sprites.
+- **There twice, mirrored**: when both directions are in the picture only one is imported, the game mirrors the other. The figures must look to the **right**.
+- **Click** a picture to leave it out. A red frame: something does not fit into the two sprites.
+- **Colours**: all multicolour sprites share two colours. **From the picture** takes the best ones, **as in the game** keeps those of the game and replaces those of the picture.
+- **Use them for**: with sheets of 21 rows of 4 pictures (stand, run, run and shoot, shoot, duck, shoot ducked, crawl, crawl and shoot, jump, fall – each left and right – and climb) the player or an enemy gets all pictures at once.
+
+> The C64 shows at most **8 sprites at one height**. Four large enemies and the player at one height lose parts: put at most three large enemies on one level.
+
+A file holds up to 512 sprites. Only those a figure uses go into the game.
+
+## The figure: whole or legs + upper body
 
 Under **Player, enemies, shots → Player** choose the size:
 
-- **1 sprite high**: every pose is one sprite.
-- **2 sprites high**: **legs** and **upper body** are separate. So the figure can run and aim at the same time and you need not draw every combination. Ducked and crawling it is a single sprite. **Upper body** sets how many lines the upper sprite lies above the legs.
+- **Whole figure**: every pose is one picture: a sprite, or a figure of two sprites (up to 42 pixels high or 48 wide).
+- **Legs + upper body**: **legs** and **upper body** are separate. So the figure can run and aim at the same time and you need not draw every combination. Ducked and crawling it is a single sprite. **Upper body** sets how many lines the upper sprite lies above the legs.
 
 ## Poses
 
@@ -602,6 +616,10 @@ A sprite is 24 × 21 pixels (63 bytes): **hires** (24 × 21 in the sprite colour
 - **Mirror left/right** (M) paints both halves, **Overlay sprite** (O) shows a second sprite faded behind.
 - **Edit**: flip, shift (Alt+arrows), invert, clear, copy and paste; **Rotate …** (Shift+R) by any angle, also as an animation into the next sprites.
 
+## Figures of two sprites
+
+Under **Sprite** you join a sprite with the next one of the list: **below** or **right**. In the game both are one picture then. If you open the editor with such a figure, both lie in the middle as one large picture.
+
 ## Sprite list, groups and animation
 
 On the right: all sprites – **Add**, **Duplicate**, **Delete**, **Move**. **Sprite group** edits 1 × 2 up to 4 × 4 sprites as one large picture. On the left: preview 1× / 2× and the **animation** (from, to, speed, ping-pong; Space plays).
@@ -617,6 +635,8 @@ On the left **Big figures in motion** shows figures of several sprites moving �
 
 ## Import and files
 
+- **File → Import a sheet of sprites (PNG) …** adds sprites from a picture, also figures of two sprites.
+-> sprites | Sprites from a picture
 - **File → Import from the title picture or an image …** cuts sprites out of the title picture of the game or an image of 320 × 200 pixels (frame, raster of columns × rows, hires/multicolour, background).
 - **Import sprites from a file**: .c64sprites, SpritePad (.spd), raw sprites – they replace the sprites in the editor.
 - **Export**: sprite file (.c64sprites), ACME source, raw data (64 bytes per sprite), PNG sheet.
@@ -740,6 +760,7 @@ In the game editor the same is on the left under **Characters: walls, ladders �
 
 ## Files
 
+- **File → Characters from pictures (PNG, 8 × 8) …** or the button below the character set: pictures are cut into 8 × 8 pixels. New characters come behind those already there, equal ones are used again; what is left over at the right and below (a line with the palette, say) is dropped. Then you stamp the picture onto the map; if you like it becomes a block, pictures of an animation side by side a moving block. Multicolour: the background and two colours hold for all characters, the fourth is one of the first eight colours for each. The import replaces other colours by the most similar ones.
 - **File → Import a CharPad project (.ctm)** replaces the map (fitted to the mode of the game and to whole rooms); **Import a character set** takes .c64font, .ctm, .64c, .bin or .chr.
 - **File → Export**: CharPad 9 or CharPad 5 (the map is cut into blocks), the map as PNG.
 

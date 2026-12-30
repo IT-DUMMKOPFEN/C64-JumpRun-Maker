@@ -3097,7 +3097,11 @@ spc     lda oact,x
         cpx #15
         bne ++
 +       lda dead
+!ifdef PAIRS
+        bne ++                  ; (his fall has pictures of its own)
+!else
         bne +
+!endif
         lda invul
 +       and #4
         bne spn2

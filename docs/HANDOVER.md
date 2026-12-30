@@ -1,6 +1,6 @@
 # C64 JumpRun Maker – Übergabe
 
-Stand: 27.12.2026, Version **0.7** (Kurzanleitungen mit bewegten Bildern; davor 0.6: 19-Punkte-Liste). Repository `IT-DUMMKOPFEN/C64-JumpRun-Maker`, Vorlage `IT-DUMMKOPFEN/C64-TopDownGM` 0.7 (dortiges `docs/HANDOVER.md` beschreibt das Gerüst).
+Stand: 31.12.2026, Version **0.8** (PNG-Import, Figuren aus zwei Sprites; davor 0.7: Kurzanleitungen mit bewegten Bildern, 0.6: 19-Punkte-Liste). Repository `IT-DUMMKOPFEN/C64-JumpRun-Maker`, Vorlage `IT-DUMMKOPFEN/C64-TopDownGM` 0.7 (dortiges `docs/HANDOVER.md` beschreibt das Gerüst).
 
 ## Entscheidungen des Nutzers
 - Steuerung: Hoch = Sprung, Feuer = Schuss (halten + Richtung zielt); wahlweise Feuer = Sprung für Spiele ohne Schießen. 45 Grad nach oben und unten.
@@ -53,6 +53,13 @@ Stand: 27.12.2026, Version **0.7** (Kurzanleitungen mit bewegten Bildern; davor 
 
 ## Arbeitsweise
 Deutsch; nie ohne ausdrückliches OK pushen oder ein Release machen. Pakete für Windows 11, macOS Silicon, macOS Intel und Linux.
+
+## PNG-Import und Figuren aus zwei Sprites (ab 0.8)
+
+- `internal/sheet`: liest Bilder pixelgenau, erkennt das Raster (`Detect`), lässt gespiegelte und gleiche Bilder weg (`Figures`), wandelt in Sprites (`Convert`) und Zeichen (`Chars`). Testbilder des Nutzers in `testdata/`.
+- Dialoge: `internal/app/pngsheet.go` (Sprites), `pngchars.go` (Zeichen, Stempel, Blöcke). Reihenfolge der 21 Reihen: `internal/game/sheet.go` (`SheetHero`, `SheetEnemy`).
+- `c64.Sprite.Pair` (1 = das nächste darunter, 2 = rechts) und `OffX`: zwei aufeinanderfolgende Sprites sind ein Bild. Im Spiel Schalter `PAIRS` (`hero.go`, `player.go`): Spiegeln zur Laufzeit in freie Sprite-Plätze mit Doppelpuffer.
+- Eine Datei fasst 512 Sprites (`sprMax`), ins Programm kommen nur benutzte (158, mit Paaren 154).
 
 ## Kurzanleitungen (ab 0.7)
 

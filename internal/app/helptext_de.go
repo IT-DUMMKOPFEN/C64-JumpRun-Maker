@@ -188,12 +188,26 @@ Das **Rand-Werkzeug (4)**: nahe am Rand eines Raums klicken. Eine **rote Linie**
 
 Das Spiel hat Platz für etwa **158 Sprites**, gespiegelte mitgezählt.
 
-## Die Figur: 1 oder 2 Sprites hoch
+## Sprites aus einem Bild (PNG)
+
+**Sprites → Aus einem Bild (PNG) …** importiert Bögen aus anderen Tools; eine PNG-Datei kannst du auch ins Fenster ziehen. Die Sprites liegen ohne Trenner nebeneinander. Neue kommen immer **hinter** die vorhandenen.
+
+- **Größe**: Das Programm erkennt einzelne Sprites (24 × 21) und **Figuren aus zwei Sprites** (48 × 42): stehend übereinander, liegend nebeneinander. Du kannst es auch selbst wählen, dazu 24 × 42, 48 × 21 und 48 × 42 aus vier Sprites.
+- **Doppelt, gespiegelt**: Sind beide Blickrichtungen im Bild, wird nur eine importiert, das Spiel spiegelt die andere. Die Figuren müssen nach **rechts** schauen.
+- **Klick** auf ein Bild lässt es weg. Ein roter Rahmen: Etwas passt nicht in die zwei Sprites.
+- **Farben**: Alle Multicolor-Sprites teilen sich zwei Farben. **Aus dem Bild** nimmt die besten, **wie im Spiel** behält die vorhandenen und ersetzt die des Bildes.
+- **Verwenden für**: Bei Bögen mit 21 Reihen zu 4 Bildern (stehen, laufen, laufen und schießen, schießen, ducken, geduckt schießen, kriechen, kriechen und schießen, springen, fallen – je links und rechts – und klettern) bekommt der Spieler oder ein Gegner gleich alle Bilder.
+
+> Der C64 zeigt höchstens **8 Sprites auf einer Höhe**. Stehen vier große Gegner und der Spieler auf einer Höhe, verlieren sie Teile: Setze höchstens drei große Gegner auf eine Ebene.
+
+Eine Datei fasst bis zu 512 Sprites. Ins Spiel kommen nur die, die eine Figur benutzt.
+
+## Die Figur: ganz oder Beine + Oberkörper
 
 Unter **Spieler, Gegner, Schüsse → Spieler** wählst du die Größe:
 
-- **1 Sprite hoch**: Jede Pose ist ein Sprite.
-- **2 Sprites hoch**: **Beine** und **Oberkörper** sind getrennt. So kann die Figur laufen und gleichzeitig zielen, ohne dass du jede Kombination malen musst. Geduckt und kriechend ist sie ein einzelnes Sprite. **Oberkörper** stellt ein, wie viele Zeilen das obere Sprite über den Beinen liegt.
+- **Ganze Figur**: Jede Pose ist ein Bild: ein Sprite, oder eine Figur aus zwei Sprites (bis 42 Pixel hoch oder 48 breit).
+- **Beine + Oberkörper**: **Beine** und **Oberkörper** sind getrennt. So kann die Figur laufen und gleichzeitig zielen, ohne dass du jede Kombination malen musst. Geduckt und kriechend ist sie ein einzelnes Sprite. **Oberkörper** stellt ein, wie viele Zeilen das obere Sprite über den Beinen liegt.
 
 ## Posen
 
@@ -600,6 +614,10 @@ Ein Sprite ist 24 × 21 Pixel groß (63 Bytes): **Hires** (24 × 21 in der Sprit
 - **Links/rechts spiegeln** (M) malt beide Hälften, **Überlagerung** (O) zeigt ein zweites Sprite blass dahinter.
 - **Bearbeiten**: spiegeln, verschieben (Alt+Pfeile), invertieren, löschen, kopieren und einfügen; **Drehen …** (Umschalt+R) um jeden Winkel, auch als Animation in die nächsten Sprites.
 
+## Figuren aus zwei Sprites
+
+Unter **Sprite** verbindest du ein Sprite mit dem nächsten der Liste: **darunter** oder **rechts**. Im Spiel sind beide dann ein Bild. Öffnest du den Editor mit so einer Figur, liegen beide als ein großes Bild in der Mitte.
+
 ## Sprite-Liste, Gruppen und Animation
 
 Rechts: alle Sprites – **Hinzufügen**, **Duplizieren**, **Löschen**, **Verschieben**. **Sprite-Gruppe** bearbeitet 1 × 2 bis 4 × 4 Sprites als ein großes Bild. Links: Vorschau 1× / 2× und die **Animation** (von, bis, Tempo, Ping-Pong; Leertaste spielt).
@@ -615,6 +633,8 @@ Links zeigt **Große Figuren animiert testen** Figuren aus mehreren Sprites in B
 
 ## Import und Dateien
 
+- **Datei → Sprite-Bogen importieren (PNG) …** hängt Sprites aus einem Bild an, auch Figuren aus zwei Sprites.
+-> sprites | Sprites aus einem Bild
 - **Datei → Import aus dem Titelbild oder einem Bild …** schneidet Sprites aus dem Titelbild des Spiels oder einem Bild von 320 × 200 Pixeln (Rahmen, Raster aus Spalten × Zeilen, Hires/Multicolor, Hintergrund).
 - **Sprites aus einer Datei importieren**: .c64sprites, SpritePad (.spd), rohe Sprites – sie ersetzen die Sprites im Editor.
 - **Export**: Sprite-Datei (.c64sprites), ACME-Quelltext, Rohdaten (64 Bytes pro Sprite), PNG-Bogen.
@@ -738,6 +758,7 @@ Im Spiele-Editor findest du dasselbe links unter **Zeichen: Wände, Leitern …*
 
 ## Dateien
 
+- **Datei → Zeichen aus Bildern (PNG, 8 × 8) …** oder der Knopf unter dem Zeichensatz: Bilder werden in 8 × 8 Pixel zerschnitten. Neue Zeichen kommen hinter die vorhandenen, gleiche werden wieder benutzt; Reste rechts und unten (etwa eine Palettenzeile) fallen weg. Danach stempelst du das Bild auf die Karte; auf Wunsch wird es ein Block, Animationsbilder nebeneinander ein bewegter Block. Multicolor: Hintergrund und zwei Farben gelten für alle Zeichen, die vierte ist je Zeichen eine der ersten acht Farben. Andere Farben ersetzt der Import durch die ähnlichsten.
 - **Datei → CharPad-Projekt importieren (.ctm)** ersetzt die Karte (angepasst an den Modus des Spiels und an ganze Räume); **Zeichensatz importieren** nimmt .c64font, .ctm, .64c, .bin oder .chr.
 - **Datei → Export**: CharPad 9 oder CharPad 5 (die Karte wird in Blöcke zerlegt), die Karte als PNG.
 

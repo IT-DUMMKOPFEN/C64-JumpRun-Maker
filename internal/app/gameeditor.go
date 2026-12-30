@@ -63,7 +63,9 @@ type gameEditor struct {
 	propStroke       bool // a stroke with it
 	section          int  // section shown in the screen view
 	// sprites and figures
-	sprSel       int    // sprite chosen in the strip
+	sprSel       int // sprite chosen in the strip
+	stripScroll  int // the lists of the sprites
+	pickScroll   int
 	slotPend     string // a figure place clicked before a sprite ("" none)
 	slotPick     bool   // … and a sprite has been clicked for it
 	figure       int    // 0 player, 1..5 enemies, 6 shot, 7 enemy shot
@@ -255,6 +257,8 @@ func (a *App) gameMenus() []*Menu {
 			item("Load map (CharPad .ctm) …", "", func() { a.later(a.gameLoadCTM) }),
 			item("Load sprites …", "", func() { a.later(func() { a.gameLoadSprites(false) }) }),
 			item("Add sprites …", "", func() { a.later(func() { a.gameLoadSprites(true) }) }),
+			item("Sprites from a picture (PNG) …", "", func() { a.later(a.gameImportSheet) }),
+			item("Characters from pictures (PNG, 8 × 8) …", "", func() { a.later(a.gameImportChars) }),
 			sep(),
 			item("Export the game (.prg) …", "", func() { a.later(func() { a.gameExport("prg") }) }),
 			item("Export the ACME source (.asm) …", "", func() { a.later(func() { a.gameExport("asm") }) }),
@@ -1124,10 +1128,21 @@ func (a *App) gameDropped(p string) {
 		if a.gameAskSave() {
 			a.gameOpenPath(p)
 		}
+	case ".png":
+		if a.modal != nil {
+			return
+		}
+		if pic := a.readPic(p); pic != nil {
+			if a.mp != nil && a.mp.open {
+				a.openTiles(pic)
+			} else {
+				a.openSheet(pic)
+			}
+		}
 	case ".spd", ".spr", ".c64sprites":
 		a.gameLoadSpritesPath(p, true)
 	default:
-		a.setStatus(T("Drop a .c64jump or sprite file here"))
+		a.setStatus(T("Drop a .c64jump, sprite or PNG file here"))
 	}
 }
 

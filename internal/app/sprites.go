@@ -141,6 +141,7 @@ func (e *sprEditor) addSprite(dup bool) {
 		s = *e.sp()
 	}
 	b := e.bank
+	b.Sprites[e.cur].Pair = c64.PairNone // the next one is another now
 	b.Sprites = append(b.Sprites[:e.cur+1], append([]c64.Sprite{s}, b.Sprites[e.cur+1:]...)...)
 	e.cur++
 	b.ClampAnim()
@@ -152,6 +153,9 @@ func (e *sprEditor) deleteSprite() {
 	if len(b.Sprites) == 1 {
 		b.Sprites[0] = c64.Sprite{Multi: b.Sprites[0].Multi, Color: b.Sprites[0].Color}
 		return
+	}
+	if e.cur > 0 { // the first sprite of a figure stays alone
+		b.Sprites[e.cur-1].Pair = c64.PairNone
 	}
 	b.Sprites = append(b.Sprites[:e.cur], b.Sprites[e.cur+1:]...)
 	e.cur = min(e.cur, len(b.Sprites)-1)
@@ -166,7 +170,26 @@ func (e *sprEditor) moveSprite(d int) {
 	e.push()
 	s := e.bank.Sprites
 	s[e.cur], s[j] = s[j], s[e.cur]
+	for k := max(0, min(e.cur, j)-1); k <= max(e.cur, j); k++ { // figures of two are torn apart
+		s[k].Pair = c64.PairNone
+	}
 	e.cur = j
+}
+
+// setPair joins the current sprite with the next one to a figure of two sprites (or parts them).
+func (e *sprEditor) setPair(k uint8) {
+	b := e.bank
+	if k != c64.PairNone && e.cur+1 >= len(b.Sprites) {
+		return
+	}
+	e.push()
+	if k != c64.PairNone {
+		if e.cur > 0 {
+			b.Sprites[e.cur-1].Pair = c64.PairNone
+		}
+		b.Sprites[e.cur+1].Pair = c64.PairNone
+	}
+	b.Sprites[e.cur].Pair = k
 }
 
 // slotOK reports whether a slot can be used in the current sprite.

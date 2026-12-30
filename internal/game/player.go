@@ -75,6 +75,10 @@ sc      = $bf8d
 pspr0   = $bf8e         ; sprites of the figure: whole or legs, upper body
 pspr1   = $bf8f
 lkc     = $bf90
+pmr     = $bf48         ; figures of two sprites: 1 mirrored; the picture in the free places, which of them; picture
+mirc    = $bf49
+mirb    = $bf4a
+pfi     = $bf4b
 xmin    = $bf91
 xmax    = $bf93
 `
@@ -1375,11 +1379,14 @@ preset  lda #0
         sta coy
         sta lock
         sta dead
+        sta mirb
         sta fallh
         sta paiming
         sta aimt
         sta stepw
         sta step
+        lda #$ff
+        sta mirc
         lda joy
         sta pjold
         lda #2
@@ -1865,9 +1872,237 @@ ppupper jsr gpose
         tax
         lda #0
 !endif
+!ifdef PAIRS
+; a picture of one or two sprites; to the left it is mirrored into one of two pairs of free places
+ppwhole ldy dead                ; losing a life: the pictures once, the last one stays
+        beq +
+        lda #45
+        sec
+        sbc dead
+        bcs ++
+        lda #0
+++      lsr
+        lsr
+        lsr
+        cmp pscn,x
+        bcc +
+        lda pscn,x
+        sec
+        sbc #1
++       jsr gpose
+        sty pfi
+        lda pside
+        and pfm,y
+        sta pmr
+        lda pfdx,y
+        jsr ppx
+        sta oxh
+        lda t0
+        sta oxl
+        lda py
+        sec
+        sbc #21
+        sta oy+15
+        sec
+        sbc pfdy,y
+        sta oy
+        lda pfr2,y
+        beq +
+        sta oact+15
+        lda pfdx2,y
+        jsr ppx
+        sta oxh+15
+        lda t0
+        sta oxl+15
++       lda pmr
+        bne +
+        lda pfr,y
+        sta pspr0
+        lda pfr2,y
+        sta pspr1
+        rts
++       cpy mirc                ; mirrored already?
+        beq ppmhave
+        sty mirc
+        lda mirb
+        eor #2
+        sta mirb
+        clc
+        adc #MIRBUF
+        sta t4
+        adc #1
+        sta t5
+        lda pfr,y
+        sta t2
+        lda pfr2,y
+        bne ++
+        lda t2                  ; (a single sprite)
+++      sta t3
+        jsr mirspr
+ppmhave lda mirb
+        clc
+        adc #MIRBUF
+        sta pspr0
+        adc #1
+        sta pspr1
+        rts
+; px - 12 + a (mirrored: - a): t0 and a
+ppx     ldx pmr
+        beq +
+        eor #$ff
+        clc
+        adc #1
++       ldx #0
+        cmp #0
+        bpl +
+        dex
++       clc
+        adc px
+        sta t0
+        txa
+        adc px+1
+        tax
+        lda t0
+        sec
+        sbc #12
+        sta t0
+        txa
+        sbc #0
+        rts
+; the sprites t2 and t3 mirrored into the sprites t4 and t5, with their colours
+; (they are never below the I/O, see gen.sprites)
+mirspr
+        lda t2
+        jsr mirad
+        sta mra0+1
+        stx mra0+2
+        stx mra1+2
+        stx mra2+2
+        clc
+        adc #1
+        sta mra1+1
+        adc #1
+        sta mra2+1
+        lda t4
+        jsr mirad
+        sta mwa2+1
+        stx mwa0+2
+        stx mwa1+2
+        stx mwa2+2
+        clc
+        adc #1
+        sta mwa1+1
+        adc #1
+        sta mwa0+1
+        lda t2               ; its colour, and the order of its pixels
+        sec
+        sbc #PTR0
+        tax
+        lda t4
+        sec
+        sbc #PTR0
+        tay
+        lda spcol,x
+        sta spcol,y
+        lda spmc,x
+        sta spmc,y
+        tax
+        lda mirtl,x
+        sta mta0+1
+        sta mta1+1
+        sta mta2+1
+        lda mirth,x
+        sta mta0+2
+        sta mta1+2
+        sta mta2+2
+        lda t3
+        jsr mirad
+        sta mrb0+1
+        stx mrb0+2
+        stx mrb1+2
+        stx mrb2+2
+        clc
+        adc #1
+        sta mrb1+1
+        adc #1
+        sta mrb2+1
+        lda t5
+        jsr mirad
+        sta mwb2+1
+        stx mwb0+2
+        stx mwb1+2
+        stx mwb2+2
+        clc
+        adc #1
+        sta mwb1+1
+        adc #1
+        sta mwb0+1
+        lda t3               ; its colour, and the order of its pixels
+        sec
+        sbc #PTR0
+        tax
+        lda t5
+        sec
+        sbc #PTR0
+        tay
+        lda spcol,x
+        sta spcol,y
+        lda spmc,x
+        sta spmc,y
+        tax
+        lda mirtl,x
+        sta mtb0+1
+        sta mtb1+1
+        sta mtb2+1
+        lda mirth,x
+        sta mtb0+2
+        sta mtb1+2
+        sta mtb2+2
+        ldy #0
+mrloop
+mra0    ldx $ffff,y
+mta0    lda $ffff,x
+mwa0    sta $ffff,y
+mra1    ldx $ffff,y
+mta1    lda $ffff,x
+mwa1    sta $ffff,y
+mra2    ldx $ffff,y
+mta2    lda $ffff,x
+mwa2    sta $ffff,y
+mrb0    ldx $ffff,y
+mtb0    lda $ffff,x
+mwb0    sta $ffff,y
+mrb1    ldx $ffff,y
+mtb1    lda $ffff,x
+mwb1    sta $ffff,y
+mrb2    ldx $ffff,y
+mtb2    lda $ffff,x
+mwb2    sta $ffff,y
+        iny
+        iny
+        iny
+        cpy #63
+        bne mrloop
+        rts
+mirtl   !byte <revh, <revm
+mirth   !byte >revh, >revm
+; address of sprite a: a (low), x (high)
+mirad   pha
+        lsr
+        lsr
+        ora #$c0
+        tax
+        pla
+        lsr
+        ror
+        ror
+        and #$c0
+        rts
+!else
 ppwhole jsr gpose
         sta pspr0
         rts
+!endif
 
 ; the sprite of pose x at step a, for the side he looks to
 gpose   sta t0

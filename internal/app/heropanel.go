@@ -18,6 +18,9 @@ func (a *App) gameHero(x, y, w int) int {
 	h := &e.p.Hero
 	y = a.gameHeroSize(x, y, w)
 	y = a.panelText(x, y, w, "Draw him looking to the right: the pictures for the left side are mirrored in the game. Empty poses take the nearest one.", true)
+	if h.Pairs(e.p.Sprites) {
+		y = a.panelText(x, y, w, "Pictures of two sprites, one above the other or side by side: the figure is up to 42 pixels high.", true)
+	}
 	if h.Tall {
 		y = a.panelText(x, y, w, "Two sprites: legs and upper body are separate, so he can run and aim at the same time.", true)
 		y = a.gameHeroPreview(x, y, w)
@@ -53,7 +56,14 @@ func (a *App) gameHero(x, y, w int) int {
 			default:
 				l = append(l, v)
 			}
+			was := h.Pairs(e.p.Sprites)
 			h.Poses[ps] = l
+			if game.IsPair(e.p.Sprites, v) { // a figure of two sprites is a whole one
+				h.SetTall(false)
+			}
+			if h.Pairs(e.p.Sprites) != was {
+				e.p.HeroSize()
+			}
 			break
 		}
 		y += ((show+per-1)/per)*48 + 4
@@ -67,7 +77,7 @@ func (a *App) gameHeroSize(x, y, w int) int {
 	u := &a.ui
 	h := &e.p.Hero
 	bw := (w - 4) / 2
-	for i, n := range []string{"1 sprite high", "2 sprites high"} {
+	for i, n := range []string{"Whole figure", "Legs + upper body"} {
 		r := gfx.Rect{X: x + i*(bw+4), Y: y, W: bw, H: 24}
 		if u.ButtonEx("ge_tall"+itoa(i), r, n, h.Tall == (i == 1), true) && h.Tall != (i == 1) {
 			e.push()

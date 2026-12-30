@@ -1387,3 +1387,78 @@
 3751	Example opened: %s
 3752	This step has nothing to mark in the window
 3753	Short guide with moving pictures
+3754	Drop a .c64jump, sprite or PNG file here
+3755	Sprites from a picture (PNG) …
+3756	Characters from pictures (PNG, 8 × 8) …
+3757	Import a sheet of sprites (PNG) …
+3758	From a picture (PNG) …
+3759	From pictures (PNG) …
+3760	Sprites side by side in a picture, also figures of two sprites; they come behind the others
+3761	Cuts pictures into 8 × 8 pixels; new characters come behind the others
+3762	Whole figure
+3763	Legs + upper body
+3764	Pictures of two sprites, one above the other or side by side: the figure is up to 42 pixels high.
+3765	One figure with the next sprite:
+3766	no
+3767	below
+3768	right
+3769	Large figures of two sprites: this one and the next one below it or at its right
+3770	Images (*.png, *.bmp, *.gif)
+3771	the picture is too large (at most 4096 × 4096 pixels)
+3772	Picture with sprites
+3773	Import sprites from a picture
+3774	There is room for %d sprites, that would be %d.
+3775	%d pictures = %d sprites from %s, from sprite %d on
+3776	%d pictures = %d sprites, from sprite %d on
+3777	%d sprites · click: leave it out
+3778	something does not fit into its two sprites
+3779	left out: the game mirrors the other direction by itself
+3780	left out: the same picture is there already
+3781	left out · click: take it
+3782	Green: is imported. Click a picture to leave it out. Mouse wheel: scroll.
+3783	Another picture …
+3784	A picture of the sheet is
+3785	2: over or beside
+3786	%d × %d pixels each · %d columns, %d rows
+3787	There twice, mirrored: take
+3788	the 2nd row
+3789	the 1st row
+3790	both
+3791	Figures must look to the right, the game mirrors them.
+3792	Equal pictures only once
+3793	Automatic
+3794	from the picture
+3795	from the pictures
+3796	as in the game
+3797	All sprites share two colours. Some of the picture are replaced by those of the game.
+3798	All sprites share these two colours: the ones already there change too.
+3799	Transparent colour
+3800	Parts of the figures have the background colour of the game (%s): they are not seen there.
+3801	Use them for
+3802	only sprites
+3803	The movements of the sheet are known: standing, running, shooting, ducking, crawling, jumping, falling and climbing get their pictures.
+3804	The enemy gets the running pictures.
+3805	Afterwards give them to the poses under “Player, enemies, shots”.
+3806	Picture with characters (8 × 8 pixels)
+3807	The picture is smaller than a character (8 × 8 pixels).
+3808	Import characters from pictures
+3809	%d new characters, from character %d on
+3810	All these characters were there already
+3811	click on the map to stamp the picture
+3812	%s · %d × %d characters
+3813	as characters
+3814	Pictures of an animation in it
+3815	Cut into 8 × 8 pixels. What is left over at the right and below is not used (a line with the palette, for example).
+3816	Add another picture …
+3817	Switch the game to multicolour
+3818	This game is hires: two colours per character. The pictures have more.
+3819	The graphics already there keep only the colours 0–7.
+3820	All characters share the background and two multicolours; each has one more colour of the first eight.
+3821	The characters already there change their colours too!
+3822	Hires: every character has the background and one colour.
+3823	Afterwards
+3824	Stamp the picture onto the map
+3825	Make a block of every picture
+3826	No block: all blocks of a game have the same size, these pictures have another one.
+3827	%d new characters, %d cells use characters that are there
+3828	The set is full: %d characters find no room.

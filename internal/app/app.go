@@ -14,7 +14,7 @@ import (
 var AppName = "C64 JumpRun Maker"
 
 // AppVersion is the version of the program.
-const AppVersion = "0.7"
+const AppVersion = "0.8"
 
 // AppAuthor and AppLicense appear on the info page.
 const AppAuthor = "IT-Dummköpfen"

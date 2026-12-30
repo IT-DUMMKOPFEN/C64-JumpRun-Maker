@@ -35,7 +35,17 @@ type Sprite struct {
 	Color   uint8 // sprite color ($D027+n)
 	ExpandX bool  // $D01D
 	ExpandY bool  // $D017
+	// a figure of two sprites: this one and the next one of the list
+	Pair uint8 `json:",omitempty"` // PairNone, PairOver, PairBeside
+	OffX int8  `json:",omitempty"` // PairOver: pixels to the right of the middle of the figure
 }
+
+// How a sprite forms a figure with the next one of the list.
+const (
+	PairNone   = 0
+	PairOver   = 1 // this one above, the next one below it
+	PairBeside = 2 // this one to the left, the next one to the right of it
+)
 
 // SpriteBank is the whole sprite project.
 type SpriteBank struct {

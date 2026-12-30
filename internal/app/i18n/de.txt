@@ -1382,3 +1382,78 @@
 3751	Beispiel geöffnet: %s
 3752	In diesem Schritt gibt es im Fenster nichts zu markieren
 3753	Kurzanleitung mit bewegten Bildern
+3754	Zieh eine .c64jump-, Sprite- oder PNG-Datei hierher
+3755	Sprites aus einem Bild (PNG) …
+3756	Zeichen aus Bildern (PNG, 8 × 8) …
+3757	Sprite-Bogen importieren (PNG) …
+3758	Aus einem Bild (PNG) …
+3759	Aus Bildern (PNG) …
+3760	Sprites nebeneinander in einem Bild, auch Figuren aus zwei Sprites; sie kommen hinter die anderen
+3761	Zerschneidet Bilder in 8 × 8 Pixel; neue Zeichen kommen hinter die anderen
+3762	Ganze Figur
+3763	Beine + Oberkörper
+3764	Bilder aus zwei Sprites, übereinander oder nebeneinander: Die Figur ist bis zu 42 Pixel hoch.
+3765	Eine Figur mit dem nächsten Sprite:
+3766	nein
+3767	darunter
+3768	rechts
+3769	Große Figuren aus zwei Sprites: dieses und das nächste darunter oder rechts daneben
+3770	Bilder (*.png, *.bmp, *.gif)
+3771	das Bild ist zu groß (höchstens 4096 × 4096 Pixel)
+3772	Bild mit Sprites
+3773	Sprites aus einem Bild importieren
+3774	Es ist Platz für %d Sprites, das wären %d.
+3775	%d Bilder = %d Sprites aus %s, ab Sprite %d
+3776	%d Bilder = %d Sprites, ab Sprite %d
+3777	Sprites: %d · Klick: weglassen
+3778	etwas passt nicht in die zwei Sprites
+3779	weggelassen: Das Spiel spiegelt die andere Richtung selbst
+3780	weggelassen: Dasselbe Bild ist schon da
+3781	weggelassen · Klick: mitnehmen
+3782	Grün: wird importiert. Klick auf ein Bild lässt es weg. Mausrad: blättern.
+3783	Anderes Bild …
+3784	Ein Bild auf dem Bogen ist
+3785	2: über- / nebeneinander
+3786	je %d × %d Pixel · %d Spalten, %d Reihen
+3787	Doppelt, gespiegelt: nimm
+3788	die 2. Reihe
+3789	die 1. Reihe
+3790	beide
+3791	Figuren müssen nach rechts schauen, das Spiel spiegelt sie.
+3792	Gleiche Bilder nur einmal
+3793	Automatisch
+3794	aus dem Bild
+3795	aus den Bildern
+3796	wie im Spiel
+3797	Alle Sprites teilen sich zwei Farben. Einige des Bildes werden durch die des Spiels ersetzt.
+3798	Alle Sprites teilen sich diese zwei Farben: Auch die vorhandenen ändern sich.
+3799	Durchsichtige Farbe
+3800	Teile der Figuren haben die Hintergrundfarbe des Spiels (%s): Dort sieht man sie nicht.
+3801	Verwenden für
+3802	nur Sprites
+3803	Die Bewegungen des Bogens sind bekannt: Stehen, Laufen, Schießen, Ducken, Kriechen, Springen, Fallen und Klettern bekommen ihre Bilder.
+3804	Der Gegner bekommt die Bilder vom Laufen.
+3805	Danach gibst du sie unter „Spieler, Gegner, Schüsse“ den Posen.
+3806	Bild mit Zeichen (8 × 8 Pixel)
+3807	Das Bild ist kleiner als ein Zeichen (8 × 8 Pixel).
+3808	Zeichen aus Bildern importieren
+3809	%d neue Zeichen, ab Zeichen %d
+3810	Alle diese Zeichen waren schon da
+3811	klicke auf die Karte, um das Bild zu stempeln
+3812	%s · %d × %d Zeichen
+3813	als Zeichen
+3814	Bilder einer Animation darin
+3815	In 8 × 8 Pixel zerschnitten. Was rechts und unten übrig bleibt, fällt weg (zum Beispiel eine Palettenzeile).
+3816	Weiteres Bild dazu …
+3817	Das Spiel auf Multicolor umstellen
+3818	Dieses Spiel ist Hires: zwei Farben pro Zeichen. Die Bilder haben mehr.
+3819	Die vorhandenen Grafiken behalten nur die Farben 0–7.
+3820	Alle Zeichen teilen sich den Hintergrund und zwei Multicolor-Farben; jedes hat noch eine eigene der ersten acht Farben.
+3821	Auch die vorhandenen Zeichen ändern ihre Farben!
+3822	Hires: Jedes Zeichen hat den Hintergrund und eine Farbe.
+3823	Danach
+3824	Das Bild auf die Karte stempeln
+3825	Aus jedem Bild einen Block machen
+3826	Kein Block: Alle Blöcke eines Spiels sind gleich groß, diese Bilder haben eine andere Größe.
+3827	%d neue Zeichen, %d Felder nehmen vorhandene Zeichen
+3828	Der Zeichensatz ist voll: %d Zeichen finden keinen Platz.

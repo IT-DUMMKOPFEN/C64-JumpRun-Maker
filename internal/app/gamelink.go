@@ -30,8 +30,9 @@ const (
 	linkMap
 )
 
-// sprMax: the most sprites the sprite editor holds (the game has room for 158).
-var sprMax = game.MaxSprites
+// sprMax: the most sprites a game file holds. Only those its figures use go into the program (there
+// is room for 158).
+const sprMax = 512
 
 // gameLinked tells whether an editor (linkSprites, linkChars, linkHUD) is linked to the game.
 func (a *App) gameLinked(k int) bool {
@@ -194,6 +195,14 @@ func (a *App) gameEditSprites() {
 	s.path, s.dirty = "", false
 	s.groupView, s.pickSlot, s.groupBefore = false, -1, nil
 	s.playing = false
+	if game.IsPair(b.Sprites, s.cur) { // a figure of two sprites is edited as one picture
+		if b.Sprites[s.cur].Pair == c64.PairOver {
+			s.setGroup(1, 2)
+		} else {
+			s.setGroup(2, 1)
+		}
+		s.undo, s.dirty = nil, false
+	}
 	e.linkSpr = true
 	a.setStatus(T("Sprite editor: the sprites of the game – close it to take the changes into the game"))
 }

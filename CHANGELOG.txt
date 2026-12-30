@@ -5,6 +5,31 @@ A jump and run maker for the Commodore 64 (test version)
 for Windows 11, macOS (Apple silicon and Intel) and Linux.
 
 
+Version 0.8
+-----------
+
+Import of PNG pictures
+- Sprites from a picture: Sprites > From a picture (PNG), or drop the file
+  onto the window. Sheets without gaps, 24 x 21 pixels per sprite or figures
+  of two sprites (48 x 42), found out by itself. New sprites come behind the
+  others. Mirrored rows are left out, single pictures can be left out.
+- Sheets with 21 rows of 4 pictures: the player or an enemy type gets all his
+  movements at once.
+- Characters from pictures: cut into 8 x 8 pixels, several pictures at once,
+  equal characters only once. The picture can be stamped onto the map at
+  once and becomes a block; pictures of an animation become a moving block.
+- The colours are fitted to the C64: the two multicolours are chosen for all
+  pictures or stay those of the game.
+
+Large figures
+- The player can have pictures of two sprites: one above the other or side
+  by side (lying, crawling). The game mirrors them. Enemies too.
+- Sprite editor: join a sprite with the next one to a figure; such a figure
+  opens as one large picture.
+- A file holds up to 512 sprites; only the used ones go into the game.
+- Two more short guides (32 now).
+
+
 Version 0.7
 -----------
 

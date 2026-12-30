@@ -13,7 +13,11 @@ import (
 type sref struct {
 	idx    int
 	mirror bool
+	high   bool // behind the sprites below the I/O
 }
+
+// underIO: so many sprites lie below the I/O ($d800 .. $dfff).
+const underIO = 32
 
 // typeInfo: what the engine needs of an object type
 type typeInfo struct {
@@ -28,7 +32,7 @@ type typeInfo struct {
 }
 
 func (g *gen) addSprite(r sref) int {
-	key := r.idx*2 + map[bool]int{false: 0, true: 1}[r.mirror]
+	key := r.idx*4 + map[bool]int{false: 0, true: 1}[r.mirror] + map[bool]int{false: 0, true: 2}[r.high]
 	if p, ok := g.sprIdx[key]; ok {
 		return p
 	}
@@ -47,6 +51,13 @@ func (g *gen) addSprite(r sref) int {
 	}
 	if r.mirror {
 		s.FlipH()
+	}
+	s.Pair, s.OffX = 0, 0
+	for i := range g.sprList { // the same picture again
+		if g.sprList[i] == s && (!r.high || i >= underIO) {
+			g.sprIdx[key] = ptr0 + i
+			return ptr0 + i
+		}
 	}
 	ptr := ptr0 + len(g.sprList)
 	g.sprList = append(g.sprList, s)
@@ -215,9 +226,9 @@ func (g *gen) sprites() error {
 	p := g.p
 	var ts []typeInfo
 	var pl typeInfo // the player: see hero.go
-	pl.frames[0] = g.heroSprites()
-	for i := range pl.frames {
-		pl.frames[i] = pl.frames[0]
+	pairs := p.Hero.Pairs(p.Sprites)
+	if !pairs {
+		pl.frames[0] = g.heroSprites()
 	}
 	ts = append(ts, pl)
 	for i := range p.Enemies {
@@ -231,6 +242,16 @@ func (g *gen) sprites() error {
 	if p.Hero.Grenades {
 		ts = append(ts, typeInfo{frames: g.shotFrames(&p.Grenade, -3), speed: 1}, typeInfo{frames: g.shotFrames(&p.Blast, -4), speed: 1})
 	}
+	if pairs { // behind the others and not below the I/O: they are read while playing
+		for len(g.sprList) < underIO {
+			g.sprList = append(g.sprList, c64.Sprite{})
+		}
+		pl.frames[0] = g.heroSprites()
+	}
+	for i := range pl.frames {
+		pl.frames[i] = pl.frames[0]
+	}
+	ts[0] = pl
 	if lim := g.p.MaxSpritesOf(); len(g.sprList) > lim {
 		return fmt.Errorf("the game uses %d sprites, there is room for %d", len(g.sprList), lim)
 	}
@@ -611,6 +632,11 @@ func (g *gen) tables(w func(string, ...any), starts, goals map[int]*Action) {
 	for _, s := range g.sprList {
 		sc = append(sc, int(s.Color&15))
 		sm = append(sm, map[bool]int{false: 0, true: 1}[s.Multi])
+	}
+	if p.Hero.Pairs(p.Sprites) { // the places of the mirrored pictures, coloured while playing
+		for len(sc) < maxSpr {
+			sc, sm = append(sc, 0), append(sm, 0)
+		}
 	}
 	put("spcol", sc)
 	put("spmc", sm)
