@@ -163,9 +163,9 @@ func makeHowtos() []howto {
 			base: room("computer"),
 			steps: []howStep{
 				{edit: edMap, open: []string{"mp.Blocks"},
-					text: tx("An object of several characters is painted once and then kept as a block. In the map editor (F9) set the size of the blocks, here 2 × 2. Then drag a frame around the object with the selection (key 7) and click “From selection”.",
-						"Ein Objekt aus mehreren Zeichen malst du einmal und behältst es als Block. Im Map-Editor (F9) stellst du die Größe der Blöcke ein, hier 2 × 2. Dann ziehst du mit der Auswahl (Taste 7) einen Rahmen um das Objekt und klickst auf „Aus Auswahl“."),
-					ops: script(tapN("mp_tw+", 1), tapN("mp_th+", 1), wait(200), tap("mp_t"+itoa(mapSelect)), drag([2]int{13, 16}, [2]int{14, 16}, [2]int{14, 17}), wait(300),
+					text: tx("An object of several characters is painted once and then kept as a block. In the map editor (F9) drag a frame around the object with the selection (key 7) and click “From selection”. The block gets the size of the frame; every block can have another size (up to 16 × 16).",
+						"Ein Objekt aus mehreren Zeichen malst du einmal und behältst es als Block. Im Map-Editor (F9) ziehst du mit der Auswahl (Taste 7) einen Rahmen um das Objekt und klickst auf „Aus Auswahl“. Der Block wird so groß wie der Rahmen, und jeder Block darf eine andere Größe haben (bis 16 × 16)."),
+					ops: script(tap("mp_t"+itoa(mapSelect)), drag([2]int{13, 16}, [2]int{14, 16}, [2]int{14, 17}), wait(300),
 						tap("mp_bsel"), wait(600)),
 					check: func(p *game.Project) bool { return len(p.Map.Tiles) == 1 && p.Map.Tiles[0][0] == game.ChrComp }},
 				{edit: edMap, open: []string{"mp.Blocks"},
@@ -499,6 +499,28 @@ func makeHowtos() []howto {
 						"„Beine + Oberkörper“ trennt Beine und Oberkörper: So kann die Figur laufen und gleichzeitig zielen. Dann kommen die Posen „Oberkörper …“ dazu. Leere Plätze sind kein Fehler, das Spiel nimmt die nächste Pose. Rechtsklick leert einen Platz."),
 					begin: func(g *App) { g.ge.figure = 0 },
 					ops:   script(to("ge_tall1"), wait(600), to("ge_ps16_0"), wait(900), show("F5", "F5"), play("R60 RF30 RUF30 UF20 L40"))},
+			}},
+		{id: "figures", cat: 4, help: "figures", title: tx("Give figures their sprites", "Figuren ihre Sprites geben"),
+			sub:  tx("The figure editor: all movements in one window", "Der Figuren-Editor: alle Bewegungen in einem Fenster"),
+			base: room(),
+			steps: []howStep{
+				{open: []string{"ge.Figures"},
+					text: tx("Open “Tools → Figure editor” (F10). On the left you choose the figure: the player, an enemy, a shot. In the middle every movement has a row with its pictures, on the right are all sprites. Below on the left the movement chosen runs.",
+						"Öffne „Werkzeuge → Figuren-Editor“ (F10). Links wählst du die Figur: Spieler, Gegner, Schuss. In der Mitte hat jede Bewegung eine Reihe mit ihren Bildern, rechts sind alle Sprites. Unten links läuft die gewählte Bewegung."),
+					ops: script(to("ge_figed"), wait(400), do(func(g *App) { g.ge.figure = 0; g.openFigures() }), wide(), wait(1800), tap("fg_f1"), wait(700), tap("modalx"), wait(300))},
+				{text: tx("Click a place, then the sprites on the right one after the other: the next place follows by itself. You can also drag a sprite onto a place. Right click empties it. If “Left” stays empty, the game mirrors the pictures for “Right”.",
+					"Klicke auf einen Platz und dann rechts nacheinander auf die Sprites: Der nächste Platz folgt von selbst. Du kannst ein Sprite auch auf einen Platz ziehen. Rechtsklick leert ihn. Bleibt „Links“ leer, spiegelt das Spiel die Bilder von „Rechts“."),
+					begin: func(g *App) {
+						g.ge.figure = 2
+						g.ge.p.Enemies[1].Size = game.SizeOne
+						g.openFigures()
+						g.figs.row, g.figs.slot = 0, 0
+					},
+					ops: script(tap("fg_s0_0"), wait(300), tap("fg_p33"), wait(300), tap("fg_p34"), wait(1400), tap("modalx"), wait(300)),
+					check: func(p *game.Project) bool {
+						f := p.Enemies[1].Frames[game.DirRight]
+						return f[0] == 33 && f[1] == 34
+					}},
 			}},
 		{id: "pngsprites", cat: 4, help: "sprites", title: tx("Import sprites from a PNG picture", "Sprites aus einem PNG-Bild importieren"),
 			sub:  tx("Sheets of other tools, large figures of two sprites", "Bögen aus anderen Tools, große Figuren aus zwei Sprites"),

@@ -18,13 +18,24 @@ type edRects struct {
 	menu, left, right, tools, area, status gfx.Rect
 }
 
-func (a *App) edLayout() edRects {
+func (a *App) edLayout() edRects { return a.edLayoutW(edLeftW) }
+
+// mapLeftW: the left side of the map editor: wide enough for the characters at double size.
+func (a *App) mapLeftW() int {
+	if a.W < 1000 {
+		return edLeftW
+	}
+	return 318
+}
+
+// edLayoutW: with a left side of another width.
+func (a *App) edLayoutW(left int) edRects {
 	var r edRects
 	bodyY := edMenuH
 	bodyH := a.H - edMenuH - edStatusH
 	r.menu = gfx.Rect{X: 0, Y: 0, W: a.W, H: edMenuH}
 	r.status = gfx.Rect{X: 0, Y: a.H - edStatusH, W: a.W, H: edStatusH}
-	r.left = gfx.Rect{X: 0, Y: bodyY, W: edLeftW, H: bodyH}
+	r.left = gfx.Rect{X: 0, Y: bodyY, W: left, H: bodyH}
 	r.tools = gfx.Rect{X: a.W - edToolsW, Y: bodyY, W: edToolsW, H: bodyH}
 	r.right = gfx.Rect{X: r.tools.X - edRightW, Y: bodyY, W: edRightW, H: bodyH}
 	r.area = gfx.Rect{X: r.left.Right(), Y: bodyY, W: r.right.X - r.left.Right(), H: bodyH}

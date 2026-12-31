@@ -14,7 +14,7 @@ import (
 var AppName = "C64 JumpRun Maker"
 
 // AppVersion is the version of the program.
-const AppVersion = "0.8"
+const AppVersion = "0.9"
 
 // AppAuthor and AppLicense appear on the info page.
 const AppAuthor = "IT-Dummköpfen"
@@ -64,6 +64,8 @@ type App struct {
 	menuOpen      int
 	menuHover     int
 	modal         Modal
+	figs          *figDialog // the figure editor
+	figBack       bool       // the sprite editor was opened from it
 	modalOff      map[string][2]int
 	modalDragging bool
 	modalGrab     [2]int

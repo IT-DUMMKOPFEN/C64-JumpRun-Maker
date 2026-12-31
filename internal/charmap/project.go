@@ -26,8 +26,8 @@ type Project struct {
 	MC1    byte      // $D022 (multicolour 1)
 	MC2    byte      // $D023 (multicolour 2)
 
-	TileW, TileH int        // size of a block in characters
-	Tiles        [][]uint16 // block k: TileW*TileH characters, row by row
+	TileW, TileH int        // size of a new block in characters (and of all that have none of their own)
+	Tiles        [][]uint16 // block k: its characters, row by row (see TileSize)
 	TileNames    []string   // name of each block (may be shorter than Tiles)
 	TileFlags    []byte     // 8 flag bits of each block (may be shorter than Tiles)
 	TileInfos    []TileInfo `json:",omitempty"` // colours, pictures 2 … 8 and door of each block (may be shorter than Tiles)
@@ -311,15 +311,10 @@ func (p *Project) Stamp(k, x, y int) {
 	if k < 0 || k >= len(p.Tiles) {
 		return
 	}
-	t := p.Tiles[k]
-	for ty := 0; ty < p.TileH; ty++ {
-		for tx := 0; tx < p.TileW; tx++ {
-			own := byte(NoColor)
-			if i := ty*p.TileW + tx; k < len(p.TileInfos) && i < len(p.TileInfos[k].Colors) {
-				own = p.TileInfos[k].Colors[i]
-			}
-			p.SetWith(x+tx, y+ty, t[ty*p.TileW+tx], own)
-		}
+	w, _ := p.TileSize(k)
+	ph := p.Phase(k, 0)
+	for i, c := range ph.Cells {
+		p.SetWith(x+i%w, y+i/w, c, ph.Colors[i])
 	}
 }
 
@@ -348,46 +343,106 @@ func (p *Project) Resize(w, h int) {
 	p.W, p.H, p.Map, p.Events, p.CellColors = w, h, m, ev, cc
 }
 
-// SetTileSize changes the block size; blocks keep their top left part.
+// TileSize: the size of block k in characters.
+func (p *Project) TileSize(k int) (w, h int) {
+	if k >= 0 && k < len(p.TileInfos) {
+		if in := &p.TileInfos[k]; in.W > 0 && in.H > 0 {
+			return in.W, in.H
+		}
+	}
+	return max(1, p.TileW), max(1, p.TileH)
+}
+
+// SetTileSize changes the size of new blocks; the blocks there keep theirs.
 func (p *Project) SetTileSize(tw, th int) {
+	for k := range p.Tiles {
+		in := p.Info(k)
+		in.W, in.H = p.TileSize(k)
+	}
+	p.TileW, p.TileH = clamp(tw, 1, MaxTileDim), clamp(th, 1, MaxTileDim)
+}
+
+// ResizeTile changes the size of block k; its pictures keep their top left part.
+func (p *Project) ResizeTile(k, tw, th int) {
+	if k < 0 || k >= len(p.Tiles) {
+		return
+	}
 	tw, th = clamp(tw, 1, MaxTileDim), clamp(th, 1, MaxTileDim)
+	ow, oh := p.TileSize(k)
 	fit := func(ph TilePhase) TilePhase {
 		n, c := make([]uint16, tw*th), blankColors(tw*th)
 		for y := 0; y < th; y++ {
 			for x := 0; x < tw; x++ {
 				n[y*tw+x] = p.Empty
-				if x < p.TileW && y < p.TileH {
-					n[y*tw+x], c[y*tw+x] = ph.Cells[y*p.TileW+x], ph.Colors[y*p.TileW+x]
+				if x < ow && y < oh {
+					n[y*tw+x], c[y*tw+x] = ph.Cells[y*ow+x], ph.Colors[y*ow+x]
 				}
 			}
 		}
 		ph.Cells, ph.Colors = n, c
 		return ph
 	}
-	for k := range p.Tiles {
-		in := p.Info(k)
-		first := fit(p.Phase(k, 0))
-		for i := range in.More {
-			in.More[i] = fit(p.Phase(k, i+1))
-		}
-		p.Tiles[k], in.Colors = first.Cells, first.Colors
+	in := p.Info(k)
+	first := fit(p.Phase(k, 0))
+	var more []TilePhase
+	for i := range in.More {
+		more = append(more, fit(p.Phase(k, i+1)))
 	}
-	p.TileW, p.TileH = tw, th
+	p.Tiles[k], in.Colors = first.Cells, first.Colors
+	in.More = more
+	in.W, in.H = tw, th
 }
 
-// NewTile adds a block from the map area at (x, y) with its colours (outside: empty) and returns
+// NewTile adds a block of the size of new blocks from the map area at (x, y).
+func (p *Project) NewTile(x, y int) int { return p.NewTileOf(x, y, p.TileW, p.TileH) }
+
+// NewTileOf adds a block from the map area at (x, y) with its colours (outside: empty) and returns
 // its number.
-func (p *Project) NewTile(x, y int) int {
-	t := make([]uint16, p.TileW*p.TileH)
-	c := blankColors(len(t))
-	for ty := 0; ty < p.TileH; ty++ {
-		for tx := 0; tx < p.TileW; tx++ {
-			t[ty*p.TileW+tx], c[ty*p.TileW+tx] = p.At(x+tx, y+ty), p.CellColor(x+tx, y+ty)
-		}
+func (p *Project) NewTileOf(x, y, tw, th int) int {
+	tw, th = clamp(tw, 1, MaxTileDim), clamp(th, 1, MaxTileDim)
+	t, c := make([]uint16, tw*th), blankColors(tw*th)
+	for i := range t {
+		t[i], c[i] = p.At(x+i%tw, y+i/tw), p.CellColor(x+i%tw, y+i/tw)
 	}
-	k := p.AddTile(t)
+	k := p.AddTileOf(tw, th, t)
 	p.Info(k).Colors = c
 	return k
+}
+
+// AddTileOf adds a block of tw × th characters.
+func (p *Project) AddTileOf(tw, th int, cells []uint16) int {
+	k := p.AddTile(cells)
+	in := p.Info(k)
+	in.W, in.H = tw, th
+	return k
+}
+
+// oneSize: a copy whose blocks all have the most common size (CharPad files know only one); the
+// others are left out.
+func (p *Project) oneSize() *Project {
+	count := map[[2]int]int{}
+	best := [2]int{p.TileW, p.TileH}
+	for k := range p.Tiles {
+		w, h := p.TileSize(k)
+		count[[2]int{w, h}]++
+	}
+	if len(p.Tiles) == 0 || len(count) == 1 && count[best] > 0 {
+		return p
+	}
+	for k := range p.Tiles { // (in their order: the first of the most common ones)
+		w, h := p.TileSize(k)
+		if s := [2]int{w, h}; count[s] > count[best] {
+			best = s
+		}
+	}
+	q := p.Clone()
+	for k := len(q.Tiles) - 1; k >= 0; k-- {
+		if w, h := q.TileSize(k); w != best[0] || h != best[1] {
+			q.DeleteTile(k)
+		}
+	}
+	q.TileW, q.TileH = best[0], best[1]
+	return q
 }
 
 // HighChar: the highest character used on the map or in a block.
@@ -429,7 +484,7 @@ func (p *Project) Pixel(x, y int) byte {
 func (p *Project) CharPixel(c uint16, x, y int) byte { return p.FramePixel(c, c, x, y) }
 
 func (p *Project) String() string {
-	return fmt.Sprintf("map %d×%d, %d characters, %d blocks of %d×%d", p.W, p.H, p.UsedChars(), len(p.Tiles), p.TileW, p.TileH)
+	return fmt.Sprintf("map %d×%d, %d characters, %d blocks", p.W, p.H, p.UsedChars(), len(p.Tiles))
 }
 
 // commonChar: the character used most often on the map (the usual "empty" character).

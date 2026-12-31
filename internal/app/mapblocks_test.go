@@ -235,3 +235,36 @@ func TestSpriteFigures(t *testing.T) {
 	a.Frame()
 	shotIf(a, "sprtest2")
 }
+
+// Blocks of different sizes in the editor; the character set at double size.
+func TestBlockSizesEditor(t *testing.T) {
+	a := newTestApp(t)
+	defer tr.setLanguage(tr.lang)
+	tr.setLanguage("de")
+	a.ge.p = game.Howto(true, "computer")
+	a.gameEditMap()
+	m := a.mp
+	for _, r := range [][4]int{{13, 16, 14, 17}, {0, 16, 6, 19}, {2, 18, 2, 19}} {
+		m.sel, m.s0x, m.s0y, m.s1x, m.s1y = true, r[0], r[1], r[2], r[3]
+		if m.selToBlocks() != 1 {
+			t.Fatal("more than one block")
+		}
+		if w, h := m.p.TileSize(m.block); w != r[2]-r[0]+1 || h != r[3]-r[1]+1 {
+			t.Fatalf("%d × %d", w, h)
+		}
+	}
+	m.sel = false
+	m.p.ResizeTile(0, 3, 2)
+	m.block, m.tool = 1, mapBlock
+	a.closeMapEditor()
+	if w, h := a.ge.p.Map.TileSize(1); w != 7 || h != 4 || len(a.ge.p.Map.Tiles) != 3 {
+		t.Fatalf("in the game: %d × %d", w, h)
+	}
+	a.gameEditMap()
+	a.mp.block, a.mp.tool = 1, mapBlock
+	openOnly(a, "mp.Char", "mp.Set", "mp.Blocks", "mp.BlockEd")
+	a.collapsed["mp.Char"] = true
+	a.Resize(1360, 860)
+	a.in.MX, a.in.MY = 700, 400
+	shotTo(a, "map_sizes")
+}

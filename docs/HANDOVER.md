@@ -1,6 +1,6 @@
 # C64 JumpRun Maker – Übergabe
 
-Stand: 31.12.2026, Version **0.8** (PNG-Import, Figuren aus zwei Sprites; davor 0.7: Kurzanleitungen mit bewegten Bildern, 0.6: 19-Punkte-Liste). Repository `IT-DUMMKOPFEN/C64-JumpRun-Maker`, Vorlage `IT-DUMMKOPFEN/C64-TopDownGM` 0.7 (dortiges `docs/HANDOVER.md` beschreibt das Gerüst).
+Stand: 31.12.2026, Version **0.9** (Figuren-Editor, Blockgrößen; davor 0.8: PNG-Import, Figuren aus zwei Sprites, 0.7: Kurzanleitungen mit bewegten Bildern, 0.6: 19-Punkte-Liste). Repository `IT-DUMMKOPFEN/C64-JumpRun-Maker`, Vorlage `IT-DUMMKOPFEN/C64-TopDownGM` 0.7 (dortiges `docs/HANDOVER.md` beschreibt das Gerüst).
 
 ## Entscheidungen des Nutzers
 - Steuerung: Hoch = Sprung, Feuer = Schuss (halten + Richtung zielt); wahlweise Feuer = Sprung für Spiele ohne Schießen. 45 Grad nach oben und unten.
@@ -53,6 +53,13 @@ Stand: 31.12.2026, Version **0.8** (PNG-Import, Figuren aus zwei Sprites; davor 
 
 ## Arbeitsweise
 Deutsch; nie ohne ausdrückliches OK pushen oder ein Release machen. Pakete für Windows 11, macOS Silicon, macOS Intel und Linux.
+
+## Figuren-Editor, Blockgrößen, Sprite-Export (ab 0.9)
+
+- `internal/app/figeditor.go`: Dialog (F10). `build` macht aus der Figur Reihen und Plätze, `put` belegt und rückt weiter. `backer` (dialogs.go): Dialoge, die zu einem anderen zurückführen.
+- Blöcke: `TileInfo.W/H` (0 = `Project.TileW/H`, so lesen sich alte Dateien). Immer `TileSize(k)` nehmen; `TileW/H` ist nur noch die Größe neuer Blöcke. Im Spiel stehen die Größen in `bdw`/`bdh`. CharPad-Export: `oneSize`.
+- Sprites: `Project.needs()` (gentables.go) entscheidet, was ins Programm kommt; `UsedSprites()` für die Anzeige.
+- `ocy` = 0 heißt: Der Gegner ist gerade erst da, `esee` wartet, bis die Mitten berechnet sind.
 
 ## PNG-Import und Figuren aus zwei Sprites (ab 0.8)
 

@@ -510,10 +510,13 @@ evout   lda efeet               ; out of the room below
 +       rts
 
 ; does enemy cur see the player? near enough, about the same height, in front of him, no wall between
+esnot   rts
 esee    lda dead
         ora atfirst
-        bne esno
+        bne esnot
         ldx cur
+        lda ocy,x               ; (just come: where he is is not known yet)
+        beq esnot
         lda ocy
         sec
         sbc ocy,x

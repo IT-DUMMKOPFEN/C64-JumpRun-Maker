@@ -222,7 +222,7 @@ func (p *Project) Check() []Problem {
 	inRoom := map[int]int{}
 	for _, b := range p.Map.PlacedTiles() {
 		sx, sy := p.SectionOf(b.X, b.Y)
-		if ex, ey := p.SectionOf(b.X+p.Map.TileW-1, b.Y+p.Map.TileH-1); ex != sx || ey != sy {
+		if ex, ey := p.SectionOf(b.X+b.W-1, b.Y+b.H-1); ex != sx || ey != sy {
 			name := p.Map.TileName(b.Tile)
 			if name == "" {
 				name = fmt.Sprint(b.Tile)

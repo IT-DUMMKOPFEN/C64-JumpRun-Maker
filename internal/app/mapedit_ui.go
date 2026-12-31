@@ -26,7 +26,7 @@ func (a *App) mapFrame() {
 	if !e.open {
 		return
 	}
-	L := a.edLayout()
+	L := a.edLayoutW(a.mapLeftW())
 	a.edCanvasBack(L.area)
 	e.canvas = L.area.Inset(6)
 	e.clampView()
@@ -113,7 +113,7 @@ func (a *App) mapMenus() []*Menu {
 			{Label: "Paste", Key: "Ctrl+V", Action: func() { e.pasting = true }, Enabled: func() bool { return e.clip != nil }},
 			{Label: "Delete", Key: "Del", Action: e.deleteSel, Enabled: hasSel},
 			sep(),
-			{Label: "Selection → new blocks", Key: "Ctrl+B", Action: func() {
+			{Label: "Selection → new block", Key: "Ctrl+B", Action: func() {
 				if n := e.selToBlocks(); n > 0 {
 					a.setStatus(fmt.Sprintf(T("%d new blocks"), n))
 				}

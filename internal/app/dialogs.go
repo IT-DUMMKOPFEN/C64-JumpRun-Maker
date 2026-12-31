@@ -29,8 +29,15 @@ func (a *App) closeModal(cancel bool) {
 			c.Cancel(a)
 		}
 	}
-	a.modal = nil
+	next := Modal(nil)
+	if b, ok := a.modal.(backer); ok {
+		next = b.Back()
+	}
+	a.modal = next
 }
+
+// backer: a dialog opened from another one, which comes back when it is closed.
+type backer interface{ Back() Modal }
 
 func (a *App) drawModal() {
 	th := a.th

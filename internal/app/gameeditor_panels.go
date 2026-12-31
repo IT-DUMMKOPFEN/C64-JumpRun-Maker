@@ -504,7 +504,12 @@ func (a *App) gameRight(x, y, w int) int {
 		y += a.toolPalette("ge_smc2", x, y, w, int(p.SprMC2), func(v int) { e.push(); p.SprMC2 = byte(v) }) + 6
 	}
 	if y, open = a.edSection("ge.Figures", "Player, enemies, shots", y, 0); open {
-		names := []string{"Player", "Enemy 1", "Enemy 2", "Enemy 3", "Enemy 4", "Enemy 5", "Shot", "Enemy shot", "Grenade", "Explosion"}
+		if u.Button("ge_figed", gfx.Rect{X: x, Y: y, W: w, H: 26}, "Figure editor (F10) …") {
+			a.later(a.openFigures)
+		}
+		u.Tip("ge_figed", gfx.Rect{X: x, Y: y, W: w, H: 26}, "All movements of all figures in a large window")
+		y += 32
+		names := figureNames
 		cw := w / 4
 		for i, n := range names {
 			r := gfx.Rect{X: x + (i%4)*cw, Y: y + (i/4)*24, W: cw - 2, H: 22}
@@ -653,6 +658,7 @@ func (a *App) gameRight(x, y, w int) int {
 			a.later(func() { a.gameExport("asm") })
 		}
 		y += 30
+		y = a.panelText(x, y, w, fmt.Sprintf(T("Only the %d sprites the game needs are exported (of %d)."), len(a.usedSprites()), len(p.Sprites)), true)
 		if e.report != "" {
 			y = a.panelText(x, y, w, e.report, true)
 		}

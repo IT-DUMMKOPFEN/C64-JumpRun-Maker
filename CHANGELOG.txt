@@ -5,6 +5,31 @@ A jump and run maker for the Commodore 64 (test version)
 for Windows 11, macOS (Apple silicon and Intel) and Linux.
 
 
+Version 0.9
+-----------
+
+Figure editor (Tools > Figure editor, F10)
+- All figures with all their movements in one large window: choose a place,
+  then click the sprites one after the other, or drag them onto it.
+- Every movement runs in a preview, large enemies are put together as in the
+  game. PNG import and sprite editor lead back to it.
+- One more short guide (33 now).
+
+Map editor
+- The character set is shown twice as large.
+- Every block has its own size (1 x 1 to 16 x 16), also moving blocks and
+  doors. "From selection" makes a block as large as the selection.
+
+Export
+- Only the sprites the game needs are exported: no enemies that are not on
+  the map, no directions they never look to, no climbing without a ladder,
+  no shots when nobody shoots. The program gets smaller.
+
+Fixed
+- A guard could notice the player in the first moment of a room from too far
+  away.
+
+
 Version 0.8
 -----------
 

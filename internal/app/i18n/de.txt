@@ -1457,3 +1457,25 @@
 3826	Kein Block: Alle Blöcke eines Spiels sind gleich groß, diese Bilder haben eine andere Größe.
 3827	%d neue Zeichen, %d Felder nehmen vorhandene Zeichen
 3828	Der Zeichensatz ist voll: %d Zeichen finden keinen Platz.
+3829	Figuren-Editor: die Sprites aller Bewegungen
+3830	Figuren-Editor: die Sprites aller Bewegungen …
+3831	Figuren-Editor (F10) …
+3832	Alle Bewegungen aller Figuren in einem großen Fenster
+3833	Exportiert werden nur die %d Sprites, die das Spiel braucht (von %d).
+3834	leer: nimmt „%s“
+3835	leer: nimmt eine andere Richtung
+3836	leer: die rechte, gespiegelt
+3837	laufen im Kreis
+3838	nicht auf der Karte
+3839	der Spieler schießt nicht
+3840	keine Granaten
+3841	Klick: diesen Platz wählen, dann rechts ein Sprite · Rechtsklick: leeren
+3842	Malen (F6) …
+3843	Noch keine Sprites: importiere ein Bild oder male sie.
+3844	Klicke auf einen Platz, dann nacheinander auf die Sprites: Der nächste Platz folgt von selbst. Oder ziehe ein Sprite auf einen Platz.
+3845	Das Spiel braucht %d von %d Sprites (grüner Punkt); nur diese werden exportiert.
+3846	Nur Sprites, die noch nicht gebraucht werden
+3847	Auswahl → neuer Block
+3848	Die Größe des nächsten neuen Blocks in Zeichen: waagerecht und senkrecht. Jeder Block hat seine eigene Größe.
+3849	Die Größe dieses Blocks in Zeichen: waagerecht und senkrecht. Schon auf die Karte gestempelte bleiben, wie sie sind.
+3850	Kein Block: Ein Block hat mindestens 2 und höchstens 16 × 16 Zeichen.

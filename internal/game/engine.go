@@ -1365,6 +1365,7 @@ spl     lda cnt
         sta eair,x
         sta ealert,x
         sta efy,x
+        sta ocy,x
         lda oxl,x               ; his place; he looks to the player
         sta ehxl,x
         lda oxh,x

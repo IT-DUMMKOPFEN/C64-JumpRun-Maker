@@ -128,7 +128,10 @@ func TestRoundTrip(t *testing.T) {
 			t.Fatalf("v%d: %d blocks added, %d in the file", v, added, len(q.Tiles))
 		}
 	}
-	// 1×1 blocks: saved as a map of characters
+	// no blocks: saved as a map of characters
+	for len(p.Tiles) > 0 {
+		p.DeleteTile(0)
+	}
 	p.SetTileSize(1, 1)
 	data, _, _ := p.WriteCTM(9)
 	q, rep, err := ReadCTM(data)
@@ -211,5 +214,42 @@ func TestUserFileV7(t *testing.T) {
 	}
 	if q, _, _ := ReadCTM(out); !samePicture(p, q) {
 		t.Fatal("saving as CharPad 9 changes the map")
+	}
+}
+
+// Blocks of different sizes: each keeps its own; CharPad files get those of the most common size.
+func TestTileSizes(t *testing.T) {
+	p := New(20, 12, 2, 2)
+	p.AddTile([]uint16{1, 2, 3, 4})
+	p.SetTileSize(4, 1)
+	big := p.AddTileOf(3, 3, []uint16{10, 11, 12, 13, 14, 15, 16, 17, 18})
+	p.AddTileOf(2, 2, []uint16{5, 6, 7, 8})
+	if w, h := p.TileSize(0); w != 2 || h != 2 {
+		t.Fatalf("the first block became %d × %d", w, h)
+	}
+	p.SetPhases(big, 2)
+	p.SetPhaseCell(big, 1, 8, 99, NoColor)
+	p.Stamp(0, 1, 1)
+	p.Stamp(big, 5, 4)
+	if p.At(2, 2) != 4 || p.At(7, 6) != 18 {
+		t.Fatal("stamped wrong")
+	}
+	if pl := p.PlacedTiles(); len(pl) != 1 || pl[0] != (Placed{big, 5, 4, 3, 3}) || !pl[0].Has(7, 6) || pl[0].Has(8, 6) {
+		t.Fatalf("%+v", pl)
+	}
+	p.ResizeTile(big, 4, 2)
+	if c := p.Phase(big, 0).Cells; !slices.Equal(c, []uint16{10, 11, 12, p.Empty, 13, 14, 15, p.Empty}) || len(p.Phase(big, 1).Cells) != 8 {
+		t.Fatal(c)
+	}
+	data, _, err := p.WriteCTM(9)
+	if err != nil {
+		t.Fatal(err)
+	}
+	q, _, err := ReadCTM(data)
+	if err != nil || q.TileW != 2 || q.TileH != 2 || !slices.Equal(q.Tiles[1], []uint16{5, 6, 7, 8}) || q.At(5, 4) != 10 {
+		t.Fatalf("CharPad: %v %d × %d", err, q.TileW, q.TileH)
+	}
+	if len(p.Tiles) != 3 {
+		t.Error("saving changed the project")
 	}
 }

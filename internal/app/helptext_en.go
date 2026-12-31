@@ -179,6 +179,32 @@ The **edge tool (4)**: click near the edge of a room. A **red line** shows a clo
 - Its **exit** is a **goal** that leads to the **start** of the next level.
 - A goal with start **0** wins the game.
 `},
+	{id: "figures", title: "The figure editor", body: `
+# The figure editor
+
+**Tools → Figure editor: the sprites of all movements … (F10)** – or the button under **Player, enemies, shots**.
+
+- **Left**: the figures: player, five enemies, shots, grenade, explosion. Below them the movement chosen runs, large.
+- **Middle**: a row for every movement (player) or direction (enemies) with its pictures and a preview. Large enemies are put together as they stand in the game.
+- **Right**: all sprites. A green dot: the game needs it. **Only sprites that are not needed yet** hides the others.
+
+## Giving pictures
+
+1. Click a **place**.
+2. Click the **sprites** on the right one after the other: the next place follows by itself.
+
+- Or **drag** a sprite onto a place.
+- **Right click** or **Del** empties the place. The **arrow keys** choose another one.
+- **Ctrl+Z** undoes, **Ctrl+Y** redoes.
+- A figure of two sprites fills both places at once.
+- **Empty** movements take the nearest one; the row says which. If **Left** stays empty the game mirrors **Right**.
+
+## New sprites
+
+**From a picture (PNG) …** imports a sheet, **Paint (F6) …** opens the sprite of the place chosen in the sprite editor. Afterwards you are back here.
+
+Speed, hits and behaviour are still set on the right of the game editor.
+`},
 	{id: "sprites", title: "The player and sprites", body: `
 # The player and sprites
 
@@ -188,6 +214,13 @@ The **edge tool (4)**: click near the edge of a room. A **red line** shows a clo
 -> spritesed | Sprite editor
 
 The game has room for about **158 sprites**, mirrored ones included.
+
+Only the sprites the finished game **really needs** go into it: those of the movements of the player (climbing only with a ladder on the map, shooting only with shots), those of the enemies on the map, and only in the directions they look to. All others stay in your file but not in the export.
+
+## The figure editor
+
+**Tools → Figure editor (F10)** shows all figures and their movements in a large window.
+-> figures | The figure editor
 
 ## Sprites from a picture (PNG)
 
@@ -747,7 +780,7 @@ In the game editor the same is on the left under **Characters: walls, ladders �
 - On the left: the **character** with its pixel editor (mirror, turn, invert, shift, copy, paste, clear) and its **colour** – everywhere on the map. In a multicolour game: “Multicolour character” and the four pens BG, MC1, MC2 and the character colour.
 - The **character set** (16 × 16): click to choose. Q / W: previous / next character.
 - Background, multicolour 1 and 2 and the border of the game.
-- On the right: **blocks** of characters (size up to 16 × 16): new, from a selection, duplicate, delete; the block editor below fills its cells.
+- On the right: **blocks** of characters: new, from a selection, duplicate, delete; the block editor below fills its cells. **Every block has its own size** (1 × 1 to 16 × 16): **New block** takes the size beside it, **From selection** that of the selection, and **Size** in the block editor changes a block. Those already stamped stay as they are.
 
 ## Blocks with names, pictures and doors
 
@@ -762,7 +795,7 @@ In the game editor the same is on the left under **Characters: walls, ladders �
 
 - **File → Characters from pictures (PNG, 8 × 8) …** or the button below the character set: pictures are cut into 8 × 8 pixels. New characters come behind those already there, equal ones are used again; what is left over at the right and below (a line with the palette, say) is dropped. Then you stamp the picture onto the map; if you like it becomes a block, pictures of an animation side by side a moving block. Multicolour: the background and two colours hold for all characters, the fourth is one of the first eight colours for each. The import replaces other colours by the most similar ones.
 - **File → Import a CharPad project (.ctm)** replaces the map (fitted to the mode of the game and to whole rooms); **Import a character set** takes .c64font, .ctm, .64c, .bin or .chr.
-- **File → Export**: CharPad 9 or CharPad 5 (the map is cut into blocks), the map as PNG.
+- **File → Export**: CharPad 9 or CharPad 5 (the map is cut into blocks; CharPad knows only one block size, it gets the blocks of the most common one), the map as PNG.
 
 = Ctrl+Z / Ctrl+Y | undo / redo
 = Ctrl+C / Ctrl+X / Ctrl+V | copy / cut / paste
@@ -809,6 +842,7 @@ In the game editor the same is on the left under **Characters: walls, ladders �
 = F2 / F3 | map and actions / screen with HUD
 = F4 | room overview
 = F5 | test the game
+= F10 | figure editor
 = F12 | short guides with moving pictures (again: fold the window)
 = Shift+F5 | test from the room under the mouse
 = Shift+F7 | check the game

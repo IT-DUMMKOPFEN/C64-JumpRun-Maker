@@ -1462,3 +1462,25 @@
 3826	No block: all blocks of a game have the same size, these pictures have another one.
 3827	%d new characters, %d cells use characters that are there
 3828	The set is full: %d characters find no room.
+3829	Figure editor: the sprites of all movements
+3830	Figure editor: the sprites of all movements …
+3831	Figure editor (F10) …
+3832	All movements of all figures in a large window
+3833	Only the %d sprites the game needs are exported (of %d).
+3834	empty: takes “%s”
+3835	empty: takes another direction
+3836	empty: the right one, mirrored
+3837	played in a loop
+3838	not on the map
+3839	the player does not shoot
+3840	no grenades
+3841	Click: choose this place, then a sprite on the right · right click: empty
+3842	Paint (F6) …
+3843	No sprites yet: import a picture or paint them.
+3844	Click a place, then the sprites one after the other: the next place follows by itself. Or drag a sprite onto a place.
+3845	%d of %d sprites are needed in the game (green dot); only these are exported.
+3846	Only sprites that are not needed yet
+3847	Selection → new block
+3848	The size of the next new block in characters: across and down. Every block has its own size.
+3849	The size of this block in characters: across and down. Blocks already stamped on the map stay as they are.
+3850	No block: a block has at least 2 and at most 16 × 16 characters.

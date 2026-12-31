@@ -104,6 +104,10 @@ func (a *App) edClosed(k int) {
 	case linkSprites:
 		a.ge.linkSpr = false
 		a.spr.dirty = false
+		if a.figBack {
+			a.figBack = false
+			a.openFigures()
+		}
 	case linkChars:
 		a.ge.linkFnt = false
 		a.fnt.dirty = false

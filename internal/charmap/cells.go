@@ -1,5 +1,7 @@
 package charmap
 
+import "sort"
+
 // NoColor: a map cell or a block cell without a colour of its own shows the colour of its character.
 const NoColor = 255
 
@@ -65,6 +67,8 @@ type TilePhase struct {
 
 // TileInfo: what a block has besides the characters of its first picture (Project.Tiles).
 type TileInfo struct {
+	W      int         `json:"w,omitempty"` // its size (0: Project.TileW, TileH)
+	H      int         `json:"h,omitempty"`
 	Colors []byte      `json:"colors,omitempty"` // own colours of the first picture
 	Time   int         `json:"time,omitempty"`   // frames the first picture shows
 	More   []TilePhase `json:"more,omitempty"`   // pictures 2 … 8
@@ -104,7 +108,8 @@ func (p *Project) Phases(k int) int {
 
 // Phase: picture n (0 …) of block k. Colors has an entry for every cell.
 func (p *Project) Phase(k, n int) TilePhase {
-	size := p.TileW * p.TileH
+	tw, th := p.TileSize(k)
+	size := tw * th
 	var ph TilePhase
 	in := p.Info(k)
 	if n <= 0 || n > len(in.More) {
@@ -144,10 +149,13 @@ func blankColors(n int) []byte {
 
 // SetPhaseCell changes cell i of picture n of block k.
 func (p *Project) SetPhaseCell(k, n, i int, c uint16, color byte) {
-	if k < 0 || k >= len(p.Tiles) || i < 0 || i >= p.TileW*p.TileH {
+	if k < 0 || k >= len(p.Tiles) {
 		return
 	}
 	ph := p.Phase(k, n) // (complete slices)
+	if i < 0 || i >= len(ph.Cells) {
+		return
+	}
 	ph.Cells[i], ph.Colors[i] = c, color
 	in := p.Info(k)
 	if n <= 0 || n > len(in.More) {
@@ -214,7 +222,12 @@ func (p *Project) PhaseAt(k, t int) int {
 }
 
 // Placed: a block with several pictures that stands on the map.
-type Placed struct{ Tile, X, Y int }
+type Placed struct{ Tile, X, Y, W, H int }
+
+// Has: the cell (x, y) of the map belongs to it.
+func (b *Placed) Has(x, y int) bool {
+	return x >= b.X && y >= b.Y && x < b.X+b.W && y < b.Y+b.H
+}
 
 // Alive: block k changes its picture in the game.
 func (p *Project) Alive(k int) bool { return p.Phases(k) > 1 }
@@ -223,10 +236,17 @@ func (p *Project) Alive(k int) bool { return p.Phases(k) > 1 }
 func (p *Project) PlacedTiles() []Placed {
 	var out []Placed
 	var taken []bool
+	var order []int // the largest first: a small one may look like a part of it
 	for k := range p.Tiles {
-		if !p.Alive(k) {
-			continue
+		if p.Alive(k) {
+			order = append(order, k)
 		}
+	}
+	sort.SliceStable(order, func(i, j int) bool {
+		return len(p.Phase(order[i], 0).Cells) > len(p.Phase(order[j], 0).Cells)
+	})
+	for _, k := range order {
+		tw, th := p.TileSize(k)
 		cells := p.Phase(k, 0).Cells
 		blank := true
 		for _, c := range cells {
@@ -238,18 +258,18 @@ func (p *Project) PlacedTiles() []Placed {
 		if taken == nil {
 			taken = make([]bool, p.W*p.H)
 		}
-		for y := 0; y+p.TileH <= p.H; y++ {
+		for y := 0; y+th <= p.H; y++ {
 		next:
-			for x := 0; x+p.TileW <= p.W; x++ {
+			for x := 0; x+tw <= p.W; x++ {
 				for i, c := range cells {
-					if j := (y+i/p.TileW)*p.W + x + i%p.TileW; taken[j] || p.Map[j] != c {
+					if j := (y+i/tw)*p.W + x + i%tw; taken[j] || p.Map[j] != c {
 						continue next
 					}
 				}
 				for i := range cells {
-					taken[(y+i/p.TileW)*p.W+x+i%p.TileW] = true
+					taken[(y+i/tw)*p.W+x+i%tw] = true
 				}
-				out = append(out, Placed{k, x, y})
+				out = append(out, Placed{k, x, y, tw, th})
 			}
 		}
 	}

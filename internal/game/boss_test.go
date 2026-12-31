@@ -95,7 +95,7 @@ func TestBoss(t *testing.T) {
 func TestBossMirror(t *testing.T) {
 	p := Demo(DemoAction, false, HUDBottom, 2, 2)
 	g := &gen{p: p, rep: &Report{}, local: map[uint16]byte{}, sprIdx: map[int]int{}}
-	f, s := g.enemyFrames(&p.Enemies[4])
+	f, s := g.enemyFrames(&p.Enemies[4], allDirs)
 	r, l := DirRight*4, DirLeft*4
 	for _, c := range [][2]int{{f[l], s[0][r]}, {s[0][l], f[r]}, {s[1][l], s[2][r]}, {s[2][l], s[1][r]}} {
 		a, b := g.sprList[c[0]-ptr0], g.sprList[c[1]-ptr0]

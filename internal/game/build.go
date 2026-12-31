@@ -114,6 +114,7 @@ func preprocess(src string, flags map[string]bool) string {
 type gen struct {
 	p        *Project
 	rep      *Report
+	types    []typeInfo
 	local    map[uint16]byte // map character → character of the set
 	chars    []uint16
 	glyph0   int         // side HUD: first of the HUD glyphs in the map set
@@ -247,7 +248,7 @@ func (p *Project) Source() (string, *Report, error) {
 		{"AICHASE", AIChase}, {"AIRANDOM", AIRandom}, {"AIWAIT", AIWait}, {"AIFLEE", AIFlee}, {"AISTORY", AIStory},
 		{"AIPATROLH", AIPatrolH}, {"AIPATROLV", AIPatrolV}, {"AIWALK", AIWalk}, {"AIGUARD", AIGuard}, {"AISENTRY", AISentry}, {"ACTGREN", ActGren}, {"ACTSTAT", ActStation}, {"ACTAMMO", ActAmmo},
 		{"ACTKEY", ActKey}, {"ACTLOCK", ActLock}, {"ACTSWITCH", ActSwitch}, {"ACTGATE", ActGate}, {"ACTCHECK", ActCheck},
-		{"SONG0", song0}, {"HISCORES", hiscores}, {"GOD", map[bool]int{false: 0, true: 1}[p.God]}, {"ANIMS", len(g.anims())}, {"CANIMS", len(g.colAnims())}, {"CAMAX", MaxColorCells}, {"BLKW", p.Map.TileW}, {"BLKH", p.Map.TileH},
+		{"SONG0", song0}, {"HISCORES", hiscores}, {"GOD", map[bool]int{false: 0, true: 1}[p.God]}, {"ANIMS", len(g.anims())}, {"CANIMS", len(g.colAnims())}, {"CAMAX", MaxColorCells},
 		{"BORDER", int(p.Border & 15)}, {"BG", int(p.BG & 15)}, {"SPRMC1", int(p.SprMC1 & 15)}, {"SPRMC2", int(p.SprMC2 & 15)},
 		{"D16MAP", d16map}, {"MC1", int(p.Map.MC1 & 15)}, {"MC2", int(p.Map.MC2 & 15)},
 		{"BLANKSYS", 0x20}, {"HUDCELLS", hw * hh},

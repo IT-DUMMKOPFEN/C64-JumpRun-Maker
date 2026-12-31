@@ -93,8 +93,8 @@ func shape(r int, multi bool, col byte) c64.Sprite {
 
 // enemyFrames: the sprites of an enemy: the first and – for the big ones – the second one. A long
 // figure that is mirrored has its halves the other way round.
-func (g *gen) enemyFrames(a *Actor) (first [36]int, parts [3][36]int) {
-	first = g.actorFrames(a, -2)
+func (g *gen) enemyFrames(a *Actor, dirs int) (first [36]int, parts [3][36]int) {
+	first = g.actorFrames(a, -2, dirs)
 	if a.Size == SizeOne {
 		return
 	}
@@ -105,7 +105,7 @@ func (g *gen) enemyFrames(a *Actor) (first [36]int, parts [3][36]int) {
 	for i, fr := range rows {
 		b := *a
 		b.Frames = fr
-		parts[i] = g.actorFrames(&b, -2)
+		parts[i] = g.actorFrames(&b, -2, dirs)
 	}
 	if (a.Size == SizeLong || a.Size == SizeBig) && a.Mirror {
 		empty := func(d int) bool {
@@ -132,9 +132,74 @@ func (g *gen) enemyFrames(a *Actor) (first [36]int, parts [3][36]int) {
 	return
 }
 
-// actorFrames: the sprites of each direction and phase (1 2 3 2), with fallbacks.
-func (g *gen) actorFrames(a *Actor, fallback int) [36]int {
+// allDirs: a figure that looks to all sides.
+const allDirs = 1<<Dirs - 1
+
+// needs: what the game shows. The sprites of all others do not go into the program.
+type needs struct {
+	dirs        [5]int // of every enemy type: the directions it looks to (bits); 0: it is not on the map
+	shot, eshot bool
+	climb       bool
+}
+
+func (p *Project) needs() needs {
+	n := needs{shot: p.Hero.Control == CtrlShoot}
+	for i := range p.Actions {
+		a := &p.Actions[i]
+		if a.Change && CanChange(a) && p.Map.Prop(a.After) == PropLadder {
+			n.climb = true
+		}
+		if a.Kind != ActEnemy {
+			continue
+		}
+		t := clamp(a.Enemy, 0, len(n.dirs)-1)
+		d := 1 << DirStand // (as it appears)
+		switch {
+		case a.AI == AIStory:
+		case a.AI == AIPatrolH || IsGround(a.AI):
+			d |= 1<<DirLeft | 1<<DirRight
+		case a.AI == AIPatrolV:
+			d |= 1<<DirUp | 1<<DirDown
+		default:
+			d = allDirs
+		}
+		n.dirs[t] |= d
+		n.eshot = n.eshot || p.Enemies[t].Shoots || p.Enemies[t].Boss
+	}
+	ladder := func(l []uint16) {
+		for _, c := range l {
+			n.climb = n.climb || p.Map.Prop(c) == PropLadder
+		}
+	}
+	ladder(p.Map.Map)
+	for k := range p.Map.Tiles {
+		for i := 1; i < p.Map.Phases(k); i++ {
+			ladder(p.Map.Phase(k, i).Cells)
+		}
+	}
+	return n
+}
+
+// UsedSprites: the sprites of the project that go into the program.
+func (p *Project) UsedSprites() map[int]bool {
+	g := &gen{p: p, rep: &Report{}, local: map[uint16]byte{}, sprIdx: map[int]int{}}
+	g.sprites() // (too many: they are counted all the same)
+	out := map[int]bool{}
+	for k := range g.sprIdx {
+		if i := k >> 2; i >= 0 && i < len(p.Sprites) {
+			out[i] = true
+		}
+	}
+	return out
+}
+
+// actorFrames: the sprites of each direction and phase (1 2 3 2), with fallbacks; only those of the
+// directions in dirs (bits), -1 for a figure that is never seen.
+func (g *gen) actorFrames(a *Actor, fallback, dirs int) [36]int {
 	var out [36]int
+	for i := range out {
+		out[i] = -1
+	}
 	list := func(d int) []sref {
 		var l []sref
 		for _, f := range a.Frames[d] {
@@ -146,6 +211,9 @@ func (g *gen) actorFrames(a *Actor, fallback int) [36]int {
 	}
 	mirrorOf := map[int]int{DirLeft: DirRight, DirUpLeft: DirUpRight, DirDownLeft: DirDownRight}
 	for d := 0; d < Dirs; d++ {
+		if dirs>>d&1 == 0 {
+			continue
+		}
 		l := list(d)
 		if len(l) == 0 && a.Mirror {
 			if r, ok := mirrorOf[d]; ok {
@@ -174,6 +242,13 @@ func (g *gen) actorFrames(a *Actor, fallback int) [36]int {
 		}
 		for ph, r := range seq {
 			out[d*4+ph] = g.addSprite(r)
+		}
+	}
+	for _, d := range []int{DirRight, DirUp, DirStand} { // never seen: another direction
+		for i := range out {
+			if out[i] < 0 && dirs>>d&1 != 0 {
+				out[i] = out[d*4+i%4]
+			}
 		}
 	}
 	return out
@@ -219,26 +294,40 @@ func (g *gen) box(frames [36]int) (int, int, int, int) {
 	return x0, x1, y0, y1
 }
 
-var typesCache []typeInfo
-
 // sprites: all sprites the game uses, in the order of their pointers
 func (g *gen) sprites() error {
 	p := g.p
+	need := p.needs()
+	never := func() (f [36]int) { // the first sprite, whichever it is
+		for i := range f {
+			f[i] = ptr0
+		}
+		return
+	}
 	var ts []typeInfo
 	var pl typeInfo // the player: see hero.go
 	pairs := p.Hero.Pairs(p.Sprites)
 	if !pairs {
-		pl.frames[0] = g.heroSprites()
+		pl.frames[0] = g.heroSprites(need.climb)
 	}
 	ts = append(ts, pl)
 	for i := range p.Enemies {
 		e := &p.Enemies[i]
-		first, parts := g.enemyFrames(e)
+		first, parts := never(), [3][36]int{never(), never(), never()}
+		if need.dirs[i] != 0 {
+			first, parts = g.enemyFrames(e, need.dirs[i])
+		}
 		ts = append(ts, typeInfo{frames: first, parts: parts, speed: clamp(e.Speed, 0, MaxEnemySpeed), hits: clamp(e.Hits, 1, 255),
 			dmg: clamp(e.Damage, 0, 255), points: clamp(e.Points, 0, 9999), shoots: e.Shoots, boss: e.Boss, shots: clamp(e.Shots, 0, ShotKinds-1)})
 	}
-	ts = append(ts, typeInfo{frames: g.shotFrames(&p.Shot, -3), speed: clamp(p.Shot.Speed, 1, 7)})
-	ts = append(ts, typeInfo{frames: g.shotFrames(&p.EShot, -3), speed: clamp(p.EShot.Speed, 1, 7)})
+	shot, eshot := never(), never()
+	if need.shot {
+		shot = g.shotFrames(&p.Shot, -3)
+	}
+	if need.eshot {
+		eshot = g.shotFrames(&p.EShot, -3)
+	}
+	ts = append(ts, typeInfo{frames: shot, speed: clamp(p.Shot.Speed, 1, 7)}, typeInfo{frames: eshot, speed: clamp(p.EShot.Speed, 1, 7)})
 	if p.Hero.Grenades {
 		ts = append(ts, typeInfo{frames: g.shotFrames(&p.Grenade, -3), speed: 1}, typeInfo{frames: g.shotFrames(&p.Blast, -4), speed: 1})
 	}
@@ -246,7 +335,7 @@ func (g *gen) sprites() error {
 		for len(g.sprList) < underIO {
 			g.sprList = append(g.sprList, c64.Sprite{})
 		}
-		pl.frames[0] = g.heroSprites()
+		pl.frames[0] = g.heroSprites(need.climb)
 	}
 	for i := range pl.frames {
 		pl.frames[i] = pl.frames[0]
@@ -270,7 +359,7 @@ func (g *gen) sprites() error {
 			t.x0, t.x1, t.y0, t.y1 = min(t.x0, x0+dx), max(t.x1, x1+dx), min(t.y0, y0-dy), max(t.y1, y1-dy)
 		}
 	}
-	typesCache = ts
+	g.types = ts
 	g.rep.Sprites = len(g.sprList)
 	return nil
 }
@@ -517,7 +606,7 @@ func byteList(name string, v []int) string {
 // tables: types, directions, sections, starts, goals, story
 func (g *gen) tables(w func(string, ...any), starts, goals map[int]*Action) {
 	p := g.p
-	ts := typesCache
+	ts := g.types
 	col := func(f func(t typeInfo) int) []int {
 		var v []int
 		for _, t := range ts {

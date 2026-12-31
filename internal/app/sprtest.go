@@ -51,12 +51,50 @@ func (a *App) testPicture(n int) (parts []testPart, w, h int) {
 		}
 		return parts, w, h
 	}
+	return a.figurePicture(t.figure, t.pose, t.dir, n)
+}
+
+// noFrames: an enemy without pictures for a direction.
+func noFrames(ac *game.Actor, dir int) bool {
+	for _, f := range ac.Frames[dir] {
+		if f >= 0 {
+			return false
+		}
+	}
+	return true
+}
+
+// frameAt: the picture an enemy shows at step n (1 2 3 2, without the empty ones).
+func frameAt(ac *game.Actor, dir, n int) int {
+	var l []int
+	for k, f := range ac.Frames[dir] {
+		if f >= 0 {
+			l = append(l, k)
+		}
+	}
+	switch len(l) {
+	case 0:
+		return n % 3
+	case 3:
+		return []int{0, 1, 2, 1}[n%4]
+	}
+	return l[n%len(l)]
+}
+
+// figurePicture: picture n of a figure of the game: 1 the player (pose), 2 … the enemies (dir).
+func (a *App) figurePicture(figure, pose, dir, n int) (parts []testPart, w, h int) {
 	p := a.ge.p
-	if t.figure == 1 {
+	if figure == 1 {
 		hero := &p.Hero
+		frames := func(ps int) []int { // (an empty pose takes another one)
+			if from := hero.PoseFrom(ps, len(p.Sprites)); from >= 0 {
+				return hero.Poses[from]
+			}
+			return nil
+		}
 		if hero.Pairs(p.Sprites) && !hero.Tall { // pictures of two sprites in a frame of 48 × 42
 			w, h = 2*c64.SpriteW, 2*c64.SpriteH
-			if l := hero.Poses[t.pose]; len(l) > 0 {
+			if l := frames(pose); len(l) > 0 {
 				i := l[n%len(l)]
 				switch {
 				case !game.IsPair(p.Sprites, i):
@@ -72,24 +110,24 @@ func (a *App) testPicture(n int) (parts []testPart, w, h int) {
 		}
 		w, h = c64.SpriteW, c64.SpriteH
 		at := func(pose, dy int) {
-			if l := hero.Poses[pose]; len(l) > 0 {
+			if l := frames(pose); len(l) > 0 {
 				parts = append(parts, testPart{spr: l[n%len(l)], y: dy})
 			}
 		}
 		if hero.Tall {
 			h += hero.Split
-			if up := heroUpper[t.pose]; up >= 0 {
+			if up := heroUpper[pose]; up >= 0 {
 				at(up, 0)
 			} else if up == upperOnly { // (he stands)
-				at(t.pose, 0)
+				at(pose, 0)
 				at(game.PoseStand, h-c64.SpriteH)
 				return parts, w, h
 			}
 		}
-		at(t.pose, h-c64.SpriteH)
+		at(pose, h-c64.SpriteH)
 		return parts, w, h
 	}
-	ac := &p.Enemies[t.figure-2]
+	ac := &p.Enemies[figure-2]
 	w, h = c64.SpriteW, c64.SpriteH
 	if ac.Size == game.SizeLong || ac.Size == game.SizeBig {
 		w *= 2
@@ -97,15 +135,16 @@ func (a *App) testPicture(n int) (parts []testPart, w, h int) {
 	if ac.Size == game.SizeTall || ac.Size == game.SizeBig {
 		h *= 2
 	}
-	dir, mirror := t.dir, false
-	if ac.Mirror && (dir == 5 || dir == 6 || dir == 7) {
+	mirror := false
+	if ac.Mirror && noFrames(ac, dir) && (dir == 5 || dir == 6 || dir == 7) {
 		dir, mirror = map[int]int{5: 3, 6: 2, 7: 1}[dir], true
 	}
+	n = frameAt(ac, dir, n)
 	add := func(f game.Frames, x, y int) {
 		if mirror {
 			x = w - c64.SpriteW - x
 		}
-		parts = append(parts, testPart{spr: f[n%3], x: x, y: y, mirror: mirror})
+		parts = append(parts, testPart{spr: f[n], x: x, y: y, mirror: mirror})
 	}
 	switch ac.Size {
 	case game.SizeOne:

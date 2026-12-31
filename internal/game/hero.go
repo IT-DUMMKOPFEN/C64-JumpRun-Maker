@@ -215,7 +215,7 @@ func (h *Hero) PoseHint(pose int) string {
 }
 
 // frames: the sprites of a pose that exist; else those of the pose nearest to it.
-func (h *Hero) frames(pose, n int) []int {
+func (h *Hero) frames(pose, n int) ([]int, int) {
 	own := func(ps int) []int {
 		var l []int
 		for _, f := range h.Poses[ps] {
@@ -245,14 +245,21 @@ func (h *Hero) frames(pose, n int) []int {
 		chain[ps] = []int{PoseRunAimSide, aim, PoseRun, PoseStand}
 	}
 	if l := own(pose); len(l) > 0 {
-		return l
+		return l, pose
 	}
 	for _, ps := range chain[pose] {
 		if l := own(ps); len(l) > 0 {
-			return l
+			return l, ps
 		}
 	}
-	return nil
+	return nil, -1
+}
+
+// PoseFrom: the pose whose sprites a pose shows: itself, or the nearest one when it is empty (-1:
+// there is none).
+func (h *Hero) PoseFrom(pose, n int) int {
+	_, ps := h.frames(pose, n)
+	return ps
 }
 
 // HasSprites: at least one pose has a picture.
@@ -269,11 +276,11 @@ func (h *Hero) HasSprites(n int) bool {
 
 // heroSprites collects the sprites of the poses (and their mirrored ones) and makes the pose
 // tables; it returns the pointer of the first sprite.
-func (g *gen) heroSprites() int {
+func (g *gen) heroSprites(climb bool) int {
 	h := &g.p.Hero
 	used := map[int]bool{}
 	for _, ps := range h.UsedPoses() {
-		used[ps] = true
+		used[ps] = climb || ps != PoseClimb && ps != PoseClimbUpper // (no ladder: he never climbs)
 	}
 	g.pfr = nil
 	for ps := 0; ps < Poses; ps++ {
@@ -281,7 +288,7 @@ func (g *gen) heroSprites() int {
 			g.psr, g.psl, g.pscn = append(g.psr, 0), append(g.psl, 0), append(g.pscn, 1)
 			continue
 		}
-		fr := h.frames(ps, len(g.p.Sprites))
+		fr, _ := h.frames(ps, len(g.p.Sprites))
 		if len(fr) == 0 {
 			fr = []int{-1}
 		}
@@ -453,7 +460,7 @@ func (g *gen) heroTables(put func(string, []int)) {
 	}
 	put("crl", cl)
 	put("crh", ch)
-	shot := typesCache[6]
+	shot := g.types[6]
 	cx, cy := (shot.x0+shot.x1)/2, (shot.y0+shot.y1)/2
 	mx, my := []int{5, 9, 10, 9, 5}, []int{32, 28, 21, 14, 9}
 	if !h.Tall {
@@ -490,7 +497,7 @@ func (g *gen) groundTables(put func(string, []int)) {
 	p := g.p
 	var p2, sight, mem, rush, vl, vh, drop, angry []int
 	most := p.FollowSpeed()
-	for t := range typesCache {
+	for t := range g.types {
 		if t < 1 || t > len(p.Enemies) {
 			p2, sight, mem, rush, vl, vh, drop = append(p2, 0), append(sight, 0), append(mem, 0), append(rush, 0), append(vl, 0), append(vh, 0), append(drop, 0)
 			angry = append(angry, 0)
@@ -524,7 +531,7 @@ func (g *gen) groundTables(put func(string, []int)) {
 	if !h.Grenades {
 		return
 	}
-	gr := typesCache[8]
+	gr := g.types[8]
 	cy := (gr.y0 + gr.y1) / 2
 	put("gty", []int{h.Height*3/4 + cy, min(h.Low, h.Height)*2/3 + 2 + cy})
 	up := []int{-h.Throw * 32 * 3 / 2, -h.Throw * 32 / 2} // ducked: flatter

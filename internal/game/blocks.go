@@ -25,7 +25,7 @@ func (p *Project) livingBlocks(placed []charmap.Placed, sx, sy int, pick map[[2]
 	fw, fh := FieldSize(p.HUD.Pos)
 	var out []blockAt
 	for _, b := range placed {
-		if b.X < sx*fw || b.Y < sy*fh || b.X+p.Map.TileW > (sx+1)*fw || b.Y+p.Map.TileH > (sy+1)*fh {
+		if b.X < sx*fw || b.Y < sy*fh || b.X+b.W > (sx+1)*fw || b.Y+b.H > (sy+1)*fh {
 			continue
 		}
 		o := blockAt{Placed: b}
@@ -49,7 +49,7 @@ func (p *Project) doorAction(b charmap.Placed) *Action {
 	for i := range p.Actions {
 		a := &p.Actions[i]
 		if (a.Kind == ActDoor || a.Kind == ActGate || a.Kind == ActLock) &&
-			a.X >= b.X && a.Y >= b.Y && a.X < b.X+p.Map.TileW && a.Y < b.Y+p.Map.TileH {
+			b.Has(a.X, a.Y) {
 			return a
 		}
 	}
@@ -59,7 +59,7 @@ func (p *Project) doorAction(b charmap.Placed) *Action {
 // DoorBlockAt: the placed door block over the cell (nil: none).
 func (p *Project) DoorBlockAt(x, y int) *charmap.Placed {
 	for _, b := range p.Map.PlacedTiles() {
-		if p.Map.Info(b.Tile).Door && x >= b.X && y >= b.Y && x < b.X+p.Map.TileW && y < b.Y+p.Map.TileH {
+		if p.Map.Info(b.Tile).Door && b.Has(x, y) {
 			return &b
 		}
 	}
@@ -135,11 +135,13 @@ func (g *gen) blockData(w func(string, ...any), pick map[[2]int]int) {
 	}
 	g.labelList(w, "bllo", lo)
 	g.labelList(w, "blhi", hi)
-	var n, door, sol []int
+	var n, door, sol, bw, bh []int
 	lo, hi = nil, nil
 	for i, k := range kinds {
 		fl := p.phaseFlags(k)
 		n = append(n, p.Map.Phases(k))
+		tw, th := p.Map.TileSize(k)
+		bw, bh = append(bw, tw), append(bh, th)
 		door = append(door, map[bool]int{true: 1}[p.Map.Info(k).Door])
 		solid := 0
 		w("bdp%d", i)
@@ -163,7 +165,7 @@ func (g *gen) blockData(w func(string, ...any), pick map[[2]int]int) {
 	}
 	g.labelList(w, "bdpl", lo)
 	g.labelList(w, "bdph", hi)
-	w("%s", strings.TrimRight(byteList("bdn", n)+byteList("bddoor", door)+byteList("bdsol", sol), "\n"))
+	w("%s", strings.TrimRight(byteList("bdn", n)+byteList("bddoor", door)+byteList("bdsol", sol)+byteList("bdw", bw)+byteList("bdh", bh), "\n"))
 }
 
 func (g *gen) labelList(w func(string, ...any), name string, v []string) {
@@ -366,7 +368,12 @@ bldraw  jsr blphase
         iny
         lda (blpt),y
         sta blr
-        lda #BLKH
+        iny                     ; its size
+        lda (blpt),y
+        tay
+        lda bdw,y
+        sta blw
+        lda bdh,y
         sta blh
 bldrow  ldx blr
         lda scrl+FOY,x
@@ -420,7 +427,7 @@ bldrow  ldx blr
         bcc +
         inc bldat+1
 +       inx
-        cpx #BLKW
+        cpx blw
         bne -
         inc blr
         dec blh
@@ -542,12 +549,16 @@ blover  lda t3
         lda t6
         cmp t0
         bcc blno
+        ldy #2
+        lda (blpt),y
+        tay
         lda t0
         clc
-        adc #BLKW-1
+        adc bdw,y               ; the column behind it
         cmp t5
         bcc blno
-        iny
+        beq blno
+        ldy #1
         lda (blpt),y            ; rows (+ 4)
         clc
         adc #4
@@ -560,9 +571,13 @@ blover  lda t3
         lsr
         cmp t0
         bcc blno
+        ldy #2
+        lda (blpt),y
+        tay
         lda t0
         clc
-        adc #BLKH-1
+        adc bdh,y
+        sbc #0                  ; (c clear: the last row)
         sta t0
         lda py
         sec

@@ -60,6 +60,14 @@ type sheetDialog struct {
 	n      int // figures that are used
 	key    string
 	scroll int
+	back   *figDialog // opened from the figure editor
+}
+
+func (d *sheetDialog) Back() Modal {
+	if d.back == nil {
+		return nil
+	}
+	return d.back
 }
 
 // gameImportSheet: sprites from a picture.
@@ -172,6 +180,9 @@ func (d *sheetDialog) apply(a *App) {
 		e.figure = d.use - 1
 	}
 	e.sprSel = at
+	if d.back != nil {
+		d.back.pick = 1 << 30
+	}
 	e.stripScroll, e.pickScroll = at/9*28, at/2/5*48 // (about where they are; the lists limit it)
 	a.closeModal(false)
 	if inSpr {

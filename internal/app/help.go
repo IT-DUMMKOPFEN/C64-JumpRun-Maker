@@ -9,6 +9,7 @@ import (
 )
 
 type helpDialog struct {
+	parent  Modal // the dialog it was opened from
 	topic   string
 	scroll  int
 	history []string
@@ -17,6 +18,8 @@ type helpDialog struct {
 	listScroll int
 	listShown  string // topic the list was last scrolled to
 }
+
+func (h *helpDialog) Back() Modal { return h.parent }
 
 func (a *App) openHelp(topic string) {
 	if topic == "" {
@@ -30,6 +33,10 @@ func (a *App) openHelp(topic string) {
 		return
 	}
 	a.menuOpen = -1
+	if d, ok := a.modal.(*figDialog); ok {
+		a.modal = &helpDialog{topic: topic, parent: d}
+		return
+	}
 	a.modal = &helpDialog{topic: topic}
 }
 

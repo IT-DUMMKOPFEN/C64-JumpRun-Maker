@@ -115,27 +115,23 @@ func (a *App) mapBlocksSection(x, y, w int) int {
 	th := a.th
 	pal := a.pal.Colors
 	p := e.p
-	m.TextL(font.UI, gfx.Rect{X: x, Y: y, W: 90, H: 22}, "Size", th.Text)
-	tw := u.Spinner("mp_tw", gfx.Rect{X: x + 92, Y: y, W: (w - 100) / 2, H: 22}, p.TileW, 1, charmap.MaxTileDim, 1, "")
-	th2 := u.Spinner("mp_th", gfx.Rect{X: x + 96 + (w-100)/2, Y: y, W: (w - 100) / 2, H: 22}, p.TileH, 1, charmap.MaxTileDim, 1, "")
-	if tw != p.TileW || th2 != p.TileH {
-		e.push()
-		e.p.SetTileSize(tw, th2)
-	}
-	y += 28
-	bwPx, bhPx := p.TileW*8, p.TileH*8
-	s := 1
-	if bwPx <= 32 && bhPx <= 32 {
-		s = 2
-	}
-	cw, chh := bwPx*s+6, bhPx*s+6
-	cols := max(1, w/cw)
+	// the blocks, each in its size, one beside the other
+	cx, rowH := x, 0
 	for k := range p.Tiles {
-		cx, cy := x+(k%cols)*cw, y+(k/cols)*chh
-		r := gfx.Rect{X: cx, Y: cy, W: cw - 2, H: chh - 2}
+		tw, thh := p.TileSize(k)
+		s := 1
+		if tw <= 4 && thh <= 4 {
+			s = 2
+		}
+		bw, bh := tw*8*s+4, thh*8*s+4
+		if cx > x && cx+bw > x+w {
+			cx, y, rowH = x, y+rowH+2, 0
+		}
+		r := gfx.Rect{X: cx, Y: y, W: bw, H: bh}
+		cx, rowH = cx+bw+2, max(rowH, bh)
 		m.Fill(r, pal[p.BG&15])
 		ph := p.Phase(k, p.PhaseAt(k, a.ticks()))
-		a.mapCells(cx+2, cy+2, s, p.TileW, ph.Cells, ph.Colors)
+		a.mapCells(r.X+2, r.Y+2, s, tw, ph.Cells, ph.Colors)
 		if p.Alive(k) {
 			a.needAnim = true
 			m.Fill(gfx.Rect{X: r.Right() - 5, Y: r.Y + 1, W: 4, H: 4}, 0xFFD040)
@@ -149,13 +145,19 @@ func (a *App) mapBlocksSection(x, y, w int) int {
 			e.tool = mapBlock
 			e.pasting = false
 		}
-		u.Tip("mp_blk"+itoa(k), r, e.tileLabel(k))
+		u.Tip("mp_blk"+itoa(k), r, e.tileLabel(k)+fmt.Sprintf(" · %d × %d", tw, thh))
 	}
 	if len(p.Tiles) > 0 {
-		y += ((len(p.Tiles)+cols-1)/cols)*chh + 4
+		y += rowH + 8
 	} else {
 		y = a.panelText(x, y, w, "No blocks yet. Make one with “New block” or from a selection on the map (Ctrl+B).", true)
 	}
+	tw, th2 := a.sizeRow(x, y, w, "New block", "mp_tw", "mp_th", p.TileW, p.TileH, "The size of the next new block in characters: across and down. Every block has its own size.")
+	if tw != p.TileW || th2 != p.TileH {
+		e.push()
+		e.p.SetTileSize(tw, th2)
+	}
+	y += 26
 	bw := (w - 4) / 2
 	if u.Button("mp_bnew", gfx.Rect{X: x, Y: y, W: bw, H: 22}, "New block") {
 		e.push()
@@ -163,7 +165,7 @@ func (a *App) mapBlocksSection(x, y, w int) int {
 		for i := range t {
 			t[i] = p.Empty
 		}
-		e.block, e.phase = e.p.AddTile(t), 0
+		e.block, e.phase = e.p.AddTileOf(p.TileW, p.TileH, t), 0
 	}
 	if u.ButtonEx("mp_bsel", gfx.Rect{X: x + bw + 4, Y: y, W: bw, H: 22}, "From selection", false, e.sel) && e.sel {
 		if n := e.selToBlocks(); n > 0 {
@@ -226,6 +228,13 @@ func (a *App) mapBlockEditor(x, y, w int) int {
 		e.nameUndo = 0
 	}
 	y += 30
+	tw, thh := p.TileSize(k)
+	if nw, nh := a.sizeRow(x, y, w, "Size", "mp_bw", "mp_bh", tw, thh, "The size of this block in characters: across and down. Blocks already stamped on the map stay as they are."); nw != tw || nh != thh {
+		e.push()
+		p.ResizeTile(k, nw, nh)
+		tw, thh = nw, nh
+	}
+	y += 28
 	// the pictures
 	n := p.Phases(k)
 	m.TextL(font.UI, gfx.Rect{X: x, Y: y, W: 110, H: 22}, "Pictures", th.Text)
@@ -291,26 +300,26 @@ func (a *App) mapBlockEditor(x, y, w int) int {
 	if n > 1 {
 		avail = w * 2 / 3
 	}
-	s := clampI(avail/(p.TileW*8), 1, 6)
-	s = min(s, max(1, 240/(p.TileH*8)))
-	br := gfx.Rect{X: x, Y: y, W: p.TileW * 8 * s, H: p.TileH * 8 * s}
+	s := clampI(avail/(tw*8), 1, 6)
+	s = min(s, max(1, 240/(thh*8)))
+	br := gfx.Rect{X: x, Y: y, W: tw * 8 * s, H: thh * 8 * s}
 	m.Fill(br, pal[p.BG&15])
-	a.mapCells(x, y, s, p.TileW, ph.Cells, ph.Colors)
+	a.mapCells(x, y, s, tw, ph.Cells, ph.Colors)
 	m.Frame(br.Inset(-1), th.Border)
 	u.mark("mp_bedit", br)
 	if n > 1 {
 		a.needAnim = true
 		now := p.Phase(k, p.PhaseAt(k, a.ticks()))
-		ps := clampI((w-br.W-10)/(p.TileW*8), 1, 3)
-		pr := gfx.Rect{X: br.Right() + 10, Y: y, W: p.TileW * 8 * ps, H: p.TileH * 8 * ps}
+		ps := clampI((w-br.W-10)/(tw*8), 1, 3)
+		pr := gfx.Rect{X: br.Right() + 10, Y: y, W: tw * 8 * ps, H: thh * 8 * ps}
 		m.Fill(pr, pal[p.BG&15])
-		a.mapCells(pr.X, pr.Y, ps, p.TileW, now.Cells, now.Colors)
+		a.mapCells(pr.X, pr.Y, ps, tw, now.Cells, now.Colors)
 		m.Frame(pr.Inset(-1), th.Border)
 	}
 	if u.hover(br) && !u.blocked {
 		cx, cy := (in.MX-x)/(8*s), (in.MY-y)/(8*s)
 		m.Frame(gfx.Rect{X: x + cx*8*s, Y: y + cy*8*s, W: 8 * s, H: 8 * s}, 0xFFFFFF)
-		if i := cy*p.TileW + cx; i >= 0 && i < len(ph.Cells) {
+		if i := cy*tw + cx; i >= 0 && i < len(ph.Cells) {
 			c, v := ph.Cells[i], ph.Colors[i]
 			switch {
 			case in.Down[0] && in.Mods.Alt:
@@ -369,4 +378,19 @@ func (e *mapEditor) useColorBrush() {
 	if e.penCol < 0 {
 		e.penCol = 1
 	}
+}
+
+// sizeRow: a label and two numbers (across × down) for the size of a block.
+func (a *App) sizeRow(x, y, w int, label, idW, idH string, tw, th int, tip string) (int, int) {
+	u := &a.ui
+	a.img.TextL(font.UI, gfx.Rect{X: x, Y: y, W: 90, H: 22}, label, a.th.Text)
+	bw := (w - 108) / 2
+	r := gfx.Rect{X: x + 92, Y: y, W: bw, H: 22}
+	nw := u.Spinner(idW, r, tw, 1, charmap.MaxTileDim, 1, "")
+	u.Tip(idW, r, tip)
+	a.img.TextC(font.UI, gfx.Rect{X: r.Right(), Y: y, W: 16, H: 22}, "×", a.th.Text)
+	r.X += bw + 16
+	nh := u.Spinner(idH, r, th, 1, charmap.MaxTileDim, 1, "")
+	u.Tip(idH, r, tip)
+	return nw, nh
 }

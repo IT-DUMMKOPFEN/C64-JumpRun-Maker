@@ -440,6 +440,7 @@ func readCTM9(data []byte, rep *Report) (*Project, error) {
 // cells to whole blocks. It returns the blocks, the map of block numbers (mw × mh) and the
 // number of new blocks.
 func (p *Project) CutTiles() (tiles [][]uint16, mapv []int, mw, mh, added int) {
+	p = p.oneSize()
 	tw, th := p.TileW, p.TileH
 	mw, mh = (p.W+tw-1)/tw, (p.H+th-1)/th
 	index := map[string]int{}
@@ -483,6 +484,7 @@ func (p *Project) CutTiles() (tiles [][]uint16, mapv []int, mw, mh, added int) {
 // character). With blocks larger than 1×1 the map is saved as blocks (see CutTiles), otherwise
 // as characters. added is the number of blocks that were made from the map.
 func (p *Project) WriteCTM(version int) (data []byte, added int, err error) {
+	p = p.oneSize()
 	n := p.UsedChars()
 	if version == 5 && n > SetChars {
 		if p.Wide() {

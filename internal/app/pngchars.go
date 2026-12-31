@@ -84,7 +84,7 @@ func (d *tileDialog) add(a *App, p *sheet.Pic) {
 	d.frames = append(d.frames, sheet.Phases(p))
 	d.key = ""
 	d.ask = !a.charTarget().Multi && sheet.Colourful(d.pics, a.ge.p.BG&15)
-	d.block = d.blocksOK(a)
+	d.block = d.blocksOK()
 }
 
 // multi: the characters are for a multicolour set.
@@ -104,38 +104,14 @@ func (d *tileDialog) blockSize(i int) (int, int) {
 	return w / d.frames[i], h
 }
 
-// blockDim: the size of the blocks: the one of the game, or that of the smallest picture when there
-// are no blocks yet.
-func (d *tileDialog) blockDim(a *App) (w, h int) {
-	m := a.charTarget()
-	if len(m.Tiles) > 0 {
-		return m.TileW, m.TileH
-	}
+// blocksOK: every picture can become a block of its size.
+func (d *tileDialog) blocksOK() bool {
 	for i := range d.pics {
-		bw, bh := d.blockSize(i)
-		if i == 0 {
-			w, h = bw, bh
-		}
-		w, h = min(w, bw), min(h, bh)
-	}
-	return w, h
-}
-
-// blocksOK: the pictures can become blocks: each is as large as a block or some of them.
-func (d *tileDialog) blocksOK(a *App) bool {
-	if len(d.pics) == 0 {
-		return false
-	}
-	w, h := d.blockDim(a)
-	if w > charmap.MaxTileDim || h > charmap.MaxTileDim || w*h < 2 {
-		return false
-	}
-	for i := range d.pics {
-		if bw, bh := d.blockSize(i); bw%w != 0 || bh%h != 0 {
+		if w, h := d.blockSize(i); w > charmap.MaxTileDim || h > charmap.MaxTileDim || w*h < 2 {
 			return false
 		}
 	}
-	return true
+	return len(d.pics) > 0
 }
 
 func (d *tileDialog) update(a *App) {
@@ -267,41 +243,29 @@ func (d *tileDialog) apply(a *App) {
 	if m.Multi && !d.keep {
 		m.MC1, m.MC2 = d.mc1, d.mc2
 	}
-	if d.block && d.blocksOK(a) {
-		tw, thh := d.blockDim(a)
-		if len(m.Tiles) == 0 {
-			m.SetTileSize(tw, thh)
-		}
+	if d.block && d.blocksOK() {
 		for i, p := range d.pics {
 			w, _ := sheet.Cells(p)
 			bw, bh := d.blockSize(i)
-			for part := 0; part < bw/tw*(bh/thh); part++ { // a larger picture is some blocks
-				px, py := part%(bw/tw)*tw, part/(bw/tw)*thh
-				cells := func(n int) []uint16 {
-					var l []uint16
-					for y := 0; y < thh; y++ {
-						o := (py+y)*w + n*bw + px
-						l = append(l, d.plan.ids[i][o:o+tw]...)
-					}
-					return l
+			cells := func(n int) []uint16 {
+				var l []uint16
+				for y := 0; y < bh; y++ {
+					l = append(l, d.plan.ids[i][y*w+n*bw:y*w+n*bw+bw]...)
 				}
-				name := blockName(p.Name)
-				if bw > tw || bh > thh {
-					name += " " + itoa(part+1)
-				}
-				k := m.AddTile(cells(0))
-				m.SetTileInfo(k, name, 0)
-				if n := d.frames[i]; n > 1 {
-					m.SetPhases(k, n)
-					for f := 0; f < n; f++ {
-						for j, c := range cells(f) {
-							m.SetPhaseCell(k, f, j, c, charmap.NoColor)
-						}
+				return l
+			}
+			k := m.AddTileOf(bw, bh, cells(0))
+			m.SetTileInfo(k, blockName(p.Name), 0)
+			if n := d.frames[i]; n > 1 {
+				m.SetPhases(k, n)
+				for f := 0; f < n; f++ {
+					for j, c := range cells(f) {
+						m.SetPhaseCell(k, f, j, c, charmap.NoColor)
 					}
 				}
-				if inMap && part == 0 {
-					a.mp.block = k
-				}
+			}
+			if inMap {
+				a.mp.block = k
 			}
 		}
 	}
@@ -413,7 +377,7 @@ func (d *tileDialog) Draw(a *App, r gfx.Rect) {
 			}
 			if n >= 1 && n <= 8 && w%n == 0 {
 				d.frames[i] = n
-				d.block = d.block && d.blocksOK(a)
+				d.block = d.block && d.blocksOK()
 			}
 		}
 		y += 36
@@ -483,12 +447,12 @@ func (d *tileDialog) Draw(a *App, r gfx.Rect) {
 	hdr("Afterwards")
 	d.stamp = u.Checkbox("tl_stamp", gfx.Rect{X: x, Y: y, W: w, H: 20}, "Stamp the picture onto the map", d.stamp)
 	y += 24
-	if d.blocksOK(a) {
+	if d.blocksOK() {
 		d.block = u.Checkbox("tl_block", gfx.Rect{X: x, Y: y, W: w, H: 20}, "Make a block of every picture", d.block)
 		y += 24
 	} else {
 		d.block = false
-		y = a.panelText(x, y, w, "No block: all blocks of a game have the same size, these pictures have another one.", true)
+		y = a.panelText(x, y, w, "No block: a block has at least 2 and at most 16 × 16 characters.", true)
 	}
 	by := r.Bottom() - 30
 	s := fmt.Sprintf(T("%d new characters, %d cells use characters that are there"), len(d.plan.fresh), d.plan.old)

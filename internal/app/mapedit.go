@@ -211,7 +211,8 @@ func (e *mapEditor) deleteSel() {
 	}
 }
 
-// selToBlocks makes blocks from the selection: one block per block-sized part (from its top left).
+// selToBlocks makes a block as large as the selection (more than one when it is larger than a block
+// can be).
 func (e *mapEditor) selToBlocks() int {
 	if !e.sel {
 		return 0
@@ -219,9 +220,10 @@ func (e *mapEditor) selToBlocks() int {
 	e.push()
 	x0, y0, x1, y1 := e.selRect()
 	n := 0
-	for y := y0; y <= y1; y += e.p.TileH {
-		for x := x0; x <= x1; x += e.p.TileW {
-			e.block = e.p.NewTile(x, y)
+	const most = charmap.MaxTileDim
+	for y := y0; y <= y1; y += most {
+		for x := x0; x <= x1; x += most {
+			e.block, e.phase = e.p.NewTileOf(x, y, min(most, x1-x+1), min(most, y1-y+1)), 0
 			n++
 		}
 	}
@@ -271,7 +273,8 @@ func (e *mapEditor) flood(x, y int, c uint16) {
 // blockPos: where the block goes for the cell under the mouse.
 func (e *mapEditor) blockPos(x, y int) (int, int) {
 	if e.snap {
-		return x / e.p.TileW * e.p.TileW, y / e.p.TileH * e.p.TileH
+		w, h := e.p.TileSize(e.block)
+		return x / w * w, y / h * h
 	}
 	return x, y
 }
@@ -402,10 +405,9 @@ func (a *App) mapCanvasInput() {
 			bx, by := e.blockPos(x, y)
 			if bx != e.lx || by != e.ly {
 				if right {
-					for ty := 0; ty < e.p.TileH; ty++ {
-						for tx := 0; tx < e.p.TileW; tx++ {
-							e.p.Set(bx+tx, by+ty, e.p.Empty)
-						}
+					w, h := e.p.TileSize(e.block)
+					for i := 0; i < w*h; i++ {
+						e.p.Set(bx+i%w, by+i/w, e.p.Empty)
 					}
 				} else {
 					e.p.Stamp(e.block, bx, by)
@@ -643,8 +645,12 @@ func (a *App) mapDrawCanvas() {
 	if e.grid && z >= 2 {
 		lines(8, 0x808080, 90, false)
 	}
-	if e.blockGrid && p.TileW*p.TileH > 1 {
-		bw, bh := p.TileW*8, p.TileH*8
+	gw, gh := p.TileW, p.TileH
+	if e.tool == mapBlock && e.block < len(p.Tiles) { // the raster of the block in the hand
+		gw, gh = p.TileSize(e.block)
+	}
+	if e.blockGrid && gw*gh > 1 {
+		bw, bh := gw*8, gh*8
 		if bw == bh {
 			lines(bw, 0xFFFFFF, 70, true)
 		} else { // different steps across and down
@@ -721,10 +727,11 @@ func (a *App) mapDrawCanvas() {
 			dashedFrame(m, cellRect(e.hx, e.hy, e.clip.w, e.clip.h), 0xFFFFFF, 0, 0)
 		case e.tool == mapBlock && len(p.Tiles) > 0 && e.block < len(p.Tiles):
 			bx, by := e.blockPos(e.hx, e.hy)
+			w, h := p.TileSize(e.block)
 			if !e.stroke {
-				a.mapGhost(p.Tiles[e.block], p.Info(e.block).Colors, p.TileW, p.TileH, bx, by)
+				a.mapGhost(p.Tiles[e.block], p.Info(e.block).Colors, w, h, bx, by)
 			}
-			dashedFrame(m, cellRect(bx, by, p.TileW, p.TileH), 0xFFFFFF, 0, 0)
+			dashedFrame(m, cellRect(bx, by, w, h), 0xFFFFFF, 0, 0)
 		case e.tool == mapDraw && !e.stroke:
 			a.mapGhost([]uint16{e.ch}, []byte{e.penColor()}, 1, 1, e.hx, e.hy)
 			dashedFrame(m, cellRect(e.hx, e.hy, 1, 1), 0xFFFFFF, 0, 0)

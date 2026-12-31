@@ -277,6 +277,9 @@ func (a *App) tutWindow(s *tutStep, done bool) {
 	}
 	// below in the map area, to the left; can be moved by its title bar
 	x := edLeftW + 16 + t.off[0]
+	if a.mp != nil && a.mp.open {
+		x += a.mapLeftW() - edLeftW
+	}
 	y := a.H - edStatusH - h - 16 + t.off[1]
 	if a.ge.view == 1 && a.ge.p.HUD.Pos == game.HUDBottom && !a.otherEditorOpen() {
 		y = edMenuH + 16 + t.off[1] // the screen view: keep the HUD below free

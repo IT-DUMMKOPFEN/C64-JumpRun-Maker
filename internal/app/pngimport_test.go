@@ -102,7 +102,7 @@ func TestImportTiles(t *testing.T) {
 		}
 	}
 	shotTo(a, "tiles")
-	if !d.toMC || !d.blocksOK(a) || !d.block {
+	if !d.toMC || !d.blocksOK() || !d.block {
 		t.Error("no multicolour or no blocks")
 	}
 	d.apply(a)
@@ -130,13 +130,13 @@ func TestImportTiles(t *testing.T) {
 	shotTo(a, "fan")
 	d.apply(a)
 	shotTo(a, "fan_map")
-	if d.blocksOK(a) != true || !a.mp.p.Alive(len(a.mp.p.Tiles)-1) {
+	if d.blocksOK() != true || !a.mp.p.Alive(len(a.mp.p.Tiles)-1) {
 		t.Error("the fan is not a moving block")
 	}
 	a.mp.pasteAt(10, 4)
 	shotTo(a, "fan_stamped")
 	a.closeMapEditor()
-	if m := a.ge.p.Map; !m.Multi || len(m.Tiles) != 6+6 {
+	if m := a.ge.p.Map; !m.Multi || len(m.Tiles) != 6 {
 		t.Errorf("not in the game: %v, %d blocks", m.Multi, len(m.Tiles))
 	}
 	for c := 0; c < charmap.FontChars; c++ {

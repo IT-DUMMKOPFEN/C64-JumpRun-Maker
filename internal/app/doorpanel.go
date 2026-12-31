@@ -19,8 +19,8 @@ func (a *App) doorSame(t *game.Action, f func(*game.Action), changed bool) {
 	seen := map[[2]int]bool{{t.X, t.Y}: true}
 	todo := [][2]int{{t.X, t.Y}}
 	if b := e.p.DoorBlockAt(t.X, t.Y); b != nil {
-		for y := 0; y < e.p.Map.TileH; y++ {
-			for x := 0; x < e.p.Map.TileW; x++ {
+		for y := 0; y < b.H; y++ {
+			for x := 0; x < b.W; x++ {
 				todo = append(todo, [2]int{b.X + x, b.Y + y})
 			}
 		}

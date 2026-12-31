@@ -66,6 +66,9 @@ type gameEditor struct {
 	sprSel       int // sprite chosen in the strip
 	stripScroll  int // the lists of the sprites
 	pickScroll   int
+	used         map[int]bool // the sprites that go into the game (of usedOf at usedGen)
+	usedOf       *game.Project
+	usedGen      int
 	slotPend     string // a figure place clicked before a sprite ("" none)
 	slotPick     bool   // … and a sprite has been clicked for it
 	figure       int    // 0 player, 1..5 enemies, 6 shot, 7 enemy shot
@@ -290,6 +293,7 @@ func (a *App) gameMenus() []*Menu {
 		}},
 		{Title: "Tools", Items: []MenuItem{
 			item("Sprite editor: sprites of the game …", "F6", func() { a.later(a.gameEditSprites) }),
+			item("Figure editor: the sprites of all movements …", "F10", func() { a.later(a.openFigures) }),
 			item("Character editor: characters of the map …", "F7", func() { a.later(a.gameEditChars) }),
 			item("PETSCII editor: HUD of the game …", "F8", func() { a.later(a.gameEditHUD) }),
 			item("Map editor: the map of the game …", "F9", func() { a.later(a.gameEditMap) }),
@@ -366,6 +370,8 @@ func (a *App) gameKeys() {
 			a.saveSettings()
 		case k.Key == KeyF9:
 			a.later(a.gameEditMap)
+		case k.Key == KeyF10:
+			a.later(a.openFigures)
 		case k.Key == KeyF4:
 			a.later(a.openRooms)
 		case k.Key == KeyF8:
@@ -540,8 +546,8 @@ func (a *App) gamePutAction(x, y int, erase bool) {
 	ac.X, ac.Y, ac.Kind = x, y, e.kind
 	if ac.Kind == game.ActDoor || ac.Kind == game.ActGate || ac.Kind == game.ActLock {
 		if b := e.p.DoorBlockAt(x, y); b != nil { // the whole door block
-			for ty := 0; ty < e.p.Map.TileH; ty++ {
-				for tx := 0; tx < e.p.Map.TileW; tx++ {
+			for ty := 0; ty < b.H; ty++ {
+				for tx := 0; tx < b.W; tx++ {
 					ac.X, ac.Y = b.X+tx, b.Y+ty
 					e.p.SetAction(ac)
 				}

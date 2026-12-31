@@ -46,24 +46,7 @@ func (a *App) gameHero(x, y, w int) int {
 			if v == old {
 				continue
 			}
-			h = &e.p.Hero // (undo has made a copy)
-			l := append([]int(nil), h.Poses[ps]...)
-			switch {
-			case v < 0:
-				l = append(l[:k], l[min(k+1, len(l)):]...)
-			case k < len(l):
-				l[k] = v
-			default:
-				l = append(l, v)
-			}
-			was := h.Pairs(e.p.Sprites)
-			h.Poses[ps] = l
-			if game.IsPair(e.p.Sprites, v) { // a figure of two sprites is a whole one
-				h.SetTall(false)
-			}
-			if h.Pairs(e.p.Sprites) != was {
-				e.p.HeroSize()
-			}
+			a.setPose(ps, k, v)
 			break
 		}
 		y += ((show+per-1)/per)*48 + 4

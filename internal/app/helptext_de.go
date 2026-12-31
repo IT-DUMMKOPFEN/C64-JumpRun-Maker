@@ -178,6 +178,32 @@ Das **Rand-Werkzeug (4)**: nahe am Rand eines Raums klicken. Eine **rote Linie**
 - Sein **Ausgang** ist ein **Ziel**, das zum **Start** des nächsten Levels führt.
 - Ein Ziel mit Start **0** gewinnt das Spiel.
 `},
+	{id: "figures", title: "Der Figuren-Editor", body: `
+# Der Figuren-Editor
+
+**Werkzeuge → Figuren-Editor: die Sprites aller Bewegungen … (F10)** – oder der Knopf unter **Spieler, Gegner, Schüsse**.
+
+- **Links** die Figuren: Spieler, fünf Gegner, Schüsse, Granate, Explosion. Darunter läuft die gewählte Bewegung groß.
+- **Mitte**: eine Reihe für jede Bewegung (beim Spieler) oder Richtung (bei Gegnern) mit ihren Bildern und einer Vorschau. Große Gegner sind so zusammengesetzt, wie sie im Spiel stehen.
+- **Rechts** alle Sprites. Ein grüner Punkt: Das Spiel braucht es. **Nur Sprites, die noch nicht gebraucht werden** blendet die anderen aus.
+
+## Bilder zuweisen
+
+1. Klicke auf einen **Platz**.
+2. Klicke rechts nacheinander auf die **Sprites**: Der nächste Platz folgt von selbst.
+
+- Oder **ziehe** ein Sprite auf einen Platz.
+- **Rechtsklick** oder **Entf** leert den Platz. Die **Pfeiltasten** wählen einen anderen.
+- **Strg+Z** nimmt zurück, **Strg+Y** stellt wieder her.
+- Eine Figur aus zwei Sprites füllt beide Plätze auf einmal.
+- **Leere** Bewegungen nehmen die nächstliegende; welche, steht in der Reihe. Bleibt **Links** leer, spiegelt das Spiel **Rechts**.
+
+## Neue Sprites
+
+**Aus einem Bild (PNG) …** importiert einen Bogen, **Malen (F6) …** öffnet das Sprite des gewählten Platzes im Sprite-Editor. Danach bist du wieder hier.
+
+Tempo, Treffer und Verhalten stellst du weiter rechts im Game Editor ein.
+`},
 	{id: "sprites", title: "Die Spielfigur und Sprites", body: `
 # Die Spielfigur und Sprites
 
@@ -187,6 +213,13 @@ Das **Rand-Werkzeug (4)**: nahe am Rand eines Raums klicken. Eine **rote Linie**
 -> spritesed | Sprite-Editor
 
 Das Spiel hat Platz für etwa **158 Sprites**, gespiegelte mitgezählt.
+
+Ins fertige Spiel kommen nur die Sprites, die es **wirklich braucht**: die der Bewegungen des Spielers (Klettern nur mit einer Leiter auf der Karte, Schießen nur mit Schüssen), die der Gegner, die auf der Karte stehen, und nur in den Richtungen, in die sie schauen. Alle anderen bleiben in deiner Datei, aber nicht im Export.
+
+## Der Figuren-Editor
+
+**Werkzeuge → Figuren-Editor (F10)** zeigt alle Figuren und ihre Bewegungen in einem großen Fenster.
+-> figures | Der Figuren-Editor
 
 ## Sprites aus einem Bild (PNG)
 
@@ -745,7 +778,7 @@ Im Spiele-Editor findest du dasselbe links unter **Zeichen: Wände, Leitern …*
 - Links: das **Zeichen** mit seinem Pixel-Editor (spiegeln, drehen, invertieren, verschieben, kopieren, einfügen, leeren) und seiner **Farbe** – überall auf der Karte. In einem Multicolor-Spiel: „Multicolor-Zeichen“ und die vier Stifte BG, MC1, MC2 und die Zeichenfarbe.
 - Der **Zeichensatz** (16 × 16): Klick wählt. Q / W: vorheriges / nächstes Zeichen.
 - Hintergrund, Multicolor 1 und 2 und der Rahmen des Spiels.
-- Rechts: **Blöcke** aus Zeichen (bis 16 × 16): neu, aus einer Auswahl, duplizieren, löschen; der Block-Editor darunter füllt ihre Zellen.
+- Rechts: **Blöcke** aus Zeichen: neu, aus einer Auswahl, duplizieren, löschen; der Block-Editor darunter füllt ihre Zellen. **Jeder Block hat seine eigene Größe** (1 × 1 bis 16 × 16): **Neuer Block** nimmt die Größe daneben, **Aus Auswahl** die der Auswahl, und **Größe** im Block-Editor ändert einen vorhandenen. Schon gestempelte bleiben, wie sie sind.
 
 ## Blöcke mit Namen, Bildern und Türen
 
@@ -760,7 +793,7 @@ Im Spiele-Editor findest du dasselbe links unter **Zeichen: Wände, Leitern …*
 
 - **Datei → Zeichen aus Bildern (PNG, 8 × 8) …** oder der Knopf unter dem Zeichensatz: Bilder werden in 8 × 8 Pixel zerschnitten. Neue Zeichen kommen hinter die vorhandenen, gleiche werden wieder benutzt; Reste rechts und unten (etwa eine Palettenzeile) fallen weg. Danach stempelst du das Bild auf die Karte; auf Wunsch wird es ein Block, Animationsbilder nebeneinander ein bewegter Block. Multicolor: Hintergrund und zwei Farben gelten für alle Zeichen, die vierte ist je Zeichen eine der ersten acht Farben. Andere Farben ersetzt der Import durch die ähnlichsten.
 - **Datei → CharPad-Projekt importieren (.ctm)** ersetzt die Karte (angepasst an den Modus des Spiels und an ganze Räume); **Zeichensatz importieren** nimmt .c64font, .ctm, .64c, .bin oder .chr.
-- **Datei → Export**: CharPad 9 oder CharPad 5 (die Karte wird in Blöcke zerlegt), die Karte als PNG.
+- **Datei → Export**: CharPad 9 oder CharPad 5 (die Karte wird in Blöcke zerlegt; CharPad kennt nur eine Blockgröße, es bekommt die Blöcke der häufigsten), die Karte als PNG.
 
 = Strg+Z / Strg+Y | rückgängig / wiederholen
 = Strg+C / Strg+X / Strg+V | kopieren / ausschneiden / einfügen
@@ -807,6 +840,7 @@ Im Spiele-Editor findest du dasselbe links unter **Zeichen: Wände, Leitern …*
 = F2 / F3 | Karte und Aktionen / Bildschirm mit HUD
 = F4 | Raumübersicht
 = F5 | Spiel testen
+= F10 | Figuren-Editor
 = F12 | Kurzanleitungen mit bewegten Bildern (noch einmal: Fenster einklappen)
 = Umschalt+F5 | Test ab dem Raum unter der Maus
 = Umschalt+F7 | Spiel prüfen
