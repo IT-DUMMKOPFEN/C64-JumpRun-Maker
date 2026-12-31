@@ -96,7 +96,8 @@ jobs:
           tag_name: ${{ inputs.release_tag || github.ref_name }}
           target_commitish: ${{ github.sha }}
           name: C64 JumpRun Maker ${{ inputs.release_tag || github.ref_name }}
-          prerelease: true
+          prerelease: false
+          make_latest: "true"
           body_path: packaging/jumprun/RELEASE_NOTES.md
           generate_release_notes: true
           files: dist/*
